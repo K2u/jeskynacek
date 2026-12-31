@@ -36,7 +36,7 @@ function drawFly(t){
     G.drawImage(a,PX-a.width/2,y-a.height/2)}
   if(g.phase==='ready'){G.font='bold 13px "Trebuchet MS",sans-serif';G.textAlign='center';G.fillStyle='#2a1a2c';G.fillText('Klepni a leť!',118,62);G.textAlign='left'}
 }
-MINIHRY.let={n:'Létání',popis:'proleť mezi sloupy',ikona:'radost',rekord:'best',body:'Překážky',vyhra:'Skvělý let!',prohra:'Konec letu',
+MINIHRY.let={n:'Létání',popis:'proleť mezi sloupy',ikona:'radost',rekord:'best',body:'Překážky',vyhra:'Skvělý let!',prohra:'Konec letu',cil:GOAL,
   nova:newGame,krok:gStep,kresli:drawFly,
   efekt(g,e){if(e==='bod'){snd('coin');burst(PX,g.y,['#f2b63d','#fff'],8)}},
   panel:()=>`<p>Klepej na obrázek nebo na tlačítko, na počítači stačí mezerník. Proleť mezi sloupy, první náraz let ukončí.</p><button type="button" class="b go" id="flap" tabindex="-1">Mávnout</button>`,

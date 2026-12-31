@@ -24,7 +24,7 @@ function pNotice(n){
   if(n.k==='lose')return`<h2>${esc(n.m)} vyhrává</h2><p>${esc(S.name)} se vrací domů. Bolí to, kručí v břiše, všude je bláto a nálada je pryč.</p>${n.fb&&n.fb.rule?fbBox(n.fb):''}<p>Ztracená kořist: ${esc(lootT({coins:n.c,items:n.lost.reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{})})).replace('zatím nic','žádná')}. Zkušenosti zůstávají.</p>${btn('ok','Domů',{c:'go'})}`;
   return`<h2>${n.boss===FLOORS.length&&n.first?'Podzemí je zachráněné!':`${esc(n.m)} je pryč!`}</h2><p>${ico('mince')} ${coinsT(n.c)} &nbsp; ${ico('hvezda')} ${n.x} zkušeností${n.it?` &nbsp; ${ico(n.it)} ${ITEMS[n.it].n}`:''}</p>
   ${n.up?`<div class="fb ok"><strong>Nová úroveň ${n.lvl}!</strong> Větší síla, obrana i zdraví.</div>`:''}
-  ${n.boss?`<p>Domů si nesete: ${esc(lootT(n.loot))}.${n.first&&n.boss<FLOORS.length?` Otevírá se patro ${n.boss+1}: ${FLOORS[n.boss].n}.`:n.boss===FLOORS.length?' Všechna patra můžeš procházet znovu.':''}</p>`:''}${btn('ok','Pokračovat',{c:'go'})}`}
+  ${n.boss?`<p>Domů si nesete: ${esc(lootT(n.loot))}.${n.first&&n.boss<FLOORS.length?` Otevírá se patro ${n.boss+1}: ${FLOORS[n.boss].n}.`:n.boss===FLOORS.length?' Všechna patra můžeš procházet znovu.':''}</p>${n.konzole?`<div class="fb nalez">${ico('konzole')}<strong>${n.konzole==='nova'?'V pokladu leží něco zvláštního… herní konzole i s baterií! Najdeš ji doma v pokoji.':'V pokladu je baterie do herní konzole!'}</strong></div>`:''}`:''}${btn('ok','Pokračovat',{c:'go'})}`}
 function pSleep(){const l=napLeft(S,Date.now());return`<h2>${esc(S.name)} spí</h2>${l?`<p class="q num" id="nap">${mmss(l)}</p><p>Potom půjde vzbudit. Spánek běží, i když hru zavřeš, a může trvat, jak dlouho chceš.</p>`:'<p>Energie je zpátky. Můžete vstávat, nebo ještě chvíli odpočívat.</p>'}${btn('wake','Vzbudit',{c:'go',d:l>0})}`}
 function pHome(){const g=canGo(S);return`<div class="row"><h2>${esc(S.name)}</h2><strong>${ico('mince')} ${S.coins}</strong></div>
  <p>Úroveň ${S.lvl}, zkušenosti ${S.xp} z ${need(S)}. </p>${malus(S)?`<p class="malus">${malus(S)}</p>`:''}
@@ -32,9 +32,10 @@ function pHome(){const g=canGo(S);return`<div class="row"><h2>${esc(S.name)}</h2
  ${btn('bandage','Obvázat',{i:'obvaz',s:`máš ${S.items.obvaz}`,d:!S.items.obvaz||S.hp>=maxHp(S)})}${btn('herb','Bylinkový obklad',{i:'srdce',s:'za správnou odpověď',d:S.hp>=maxHp(S)})}
  ${btn('wash','Umýt',{i:'kapka',s:'zdarma',d:S.clean>=100})}${btn('games','Hrát si',{i:'radost',s:'zvedne radost'})}</div>
  ${btn('floors','Na výpravu',{i:'mec',c:'go',d:!!g,s:g})}<div class="btns">${btn('shop','Obchod',{i:'mince',s:'jídlo, léky, výbava'})}${btn('sleep','Jít spát',{i:'mesic',s:`nejméně ${NAP/MIN} minut`})}</div>`}
-function pGames(){return`<h2>Co si zahrajete?</h2><div class="btns one">${Object.entries(MINIHRY).map(([k,h])=>btn('play:'+k,h.n,{i:h.ikona,s:`${h.popis}, rekord ${S[h.rekord]}`})).join('')}</div>${btn('home','Zpátky')}`}
-function pGame(){const g=game,h=MINIHRY[g.type];if(g.done)return`<h2>${g.score>=GOAL?h.vyhra:h.prohra}</h2><p>${h.body}: ${g.score} z ${GOAL}. ${g.done.rec?'To je nový rekord!':`Rekord je ${S[h.rekord]}.`}</p><div class="fb ${g.score?'ok':''}"><strong>${g.score?`Radost ${g.done.joy?`+${g.done.joy} %`:'je na maximu'}`:'Bez bodu se radost nezvedne. Zkus to znovu!'}</strong></div><div class="btns">${btn('play:'+g.type,'Ještě jednou')}${btn('games','Jiná hra')}</div>${btn('home','Domů',{c:'go'})}`;
- return`<div class="row"><h2>${h.n}</h2><strong>${h.body}: <span id="gs">${g.score}</span> z ${GOAL}</strong></div>${h.panel()}${btn('gend','Skončit')}`}
+const bateriiT=()=>S.baterie?`Máš ${pl(S.baterie,'baterii','baterie','baterií')}`:'Baterie je vybitá, další hlídá boss';
+function pGames(){return`<h2>Co si zahrajete?</h2><div class="btns one">${Object.entries(MINIHRY).filter(([,h])=>!h.objevena||h.objevena(S)).map(([k,h])=>btn('play:'+k,h.n,{i:h.ikona,d:!hratelna(k),s:`${h.popis}, rekord ${S[h.rekord]}${h.hratelna?`. ${bateriiT()}`:''}`})).join('')}</div>${btn('home','Zpátky')}`}
+function pGame(){const g=game,h=MINIHRY[g.type];if(g.done)return`<h2>${vyhral(g)?h.vyhra:h.prohra}</h2><p>${h.body}: ${g.score}${h.cil?` z ${h.cil}`:''}. ${g.done.rec?'To je nový rekord!':`Rekord je ${S[h.rekord]}.`}</p><div class="fb ${g.score?'ok':''}"><strong>${g.score?`Radost ${g.done.joy?`+${g.done.joy} %`:'je na maximu'}`:'Bez bodu se radost nezvedne. Zkus to znovu!'}</strong></div><div class="btns">${btn('play:'+g.type,'Ještě jednou',{d:!hratelna(g.type),s:h.hratelna?bateriiT():''})}${btn('games','Jiná hra')}</div>${btn('home','Domů',{c:'go'})}`;
+ return`<div class="row"><h2>${h.n}</h2><strong>${h.body}: <span id="gs">${g.score}</span>${h.cil?` z ${h.cil}`:''}</strong></div>${h.panel()}${btn('gend','Skončit')}`}
 function pSleepQ(){return`<h2>Uložit ke spánku?</h2><p>${esc(S.name)} pak bude spát nejméně ${NAP/MIN} minut.</p><div class="btns">${btn('sleepyes','Dobrou noc',{c:'go'})}${btn('home','Ještě ne')}</div>`}
 function pCare(){const c=S.care;return c.q?`<h2>Bylinkový obklad</h2>${qBox(c.q,'care')}`:`<h2>Bylinkový obklad</h2>${fbBox(c.fb)}<div class="btns">${btn('herb','Další obklad',{d:S.hp>=maxHp(S)})}${btn('home','Hotovo',{c:'go'})}</div>`}
 function pShop(){return`<div class="row"><h2>Obchod</h2><strong>${ico('mince')} ${S.coins}</strong></div><div class="btns">
@@ -90,7 +91,7 @@ function doAct(a){
   else if(k==='herb'){if(S.hp<maxHp(S))S.care={q:nextQ(S,R)}}
   else if(k==='care'){const q=S.care&&S.care.q;if(q){const ok=+v===q.ok;mark(S,q,ok,+v);if(ok){const h=heal(S,maxHp(S)*.2);S.care={fb:{k:'ok',t:`Správně! Zdraví +${h}.`}};num(84,60,'+'+h,'#9be08a');pet(['#9be08a','#fff']);snd('ok')}else{S.care={fb:miss(q,+v)};snd('no')}}}
   else if(k==='games'){game=null;view=k}
-  else if(k==='play'){if(!S.run&&MINIHRY[v]){game=MINIHRY[v].nova();gAcc=0;gLast=performance.now();cv.classList.add('fly');kb=false}}
+  else if(k==='play'){if(!S.run&&hratelna(v)){game=MINIHRY[v].nova();gAcc=0;gLast=performance.now();cv.classList.add('fly');kb=false}}
   else if(k==='gend')endGame();
   else if(k==='home'){S.care=null;game=null;view='home'}
   else if(k==='shop'||k==='floors'||k==='sleep')view=k;
@@ -111,9 +112,11 @@ const live=()=>game&&!game.done&&S&&S.sleep==null&&!$('dlg').open;
 /* pošle ovládání rozehrané minihře */
 const send=(k,e)=>{const f=game&&MINIHRY[game.type][k];if(f)f(game,e)};
 const tap=e=>{if(live())send('stisk',e)};
+/* klepnutí na konzoli v pokoji otevře nabídku her */
+cv.addEventListener('click',e=>{if(!S||game||S.run||S.notice||S.sleep!=null||S.care||!S.konzole)return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;if(x<50&&y>60)doAct('games')});
 cv.addEventListener('pointermove',e=>{if(live())send('pohyb',e)});
 for(const x of['pointerup','pointercancel','blur'])addEventListener(x,e=>send('pusteni',e));
-addEventListener('contextmenu',e=>{if(live()&&(e.target===cv||e.target.closest('#flap,[data-dir]')))e.preventDefault()});
+addEventListener('contextmenu',e=>{if(live()&&(e.target===cv||e.target.closest('#flap,.hold')))e.preventDefault()});
 cv.addEventListener('pointerdown',tap);$('panel').addEventListener('pointerdown',tap);
 addEventListener('keydown',e=>{if(live())send('klavesa',e)},true);
 addEventListener('keyup',e=>{if(!live())return;if(e.key===' ')e.preventDefault();send('klavesaKonec',e)},true);
@@ -149,4 +152,4 @@ addEventListener('storage',e=>{if(e.key===KEY){game=null;S=read();render()}});
 
 S=read();late();render();draw();requestAnimationFrame(loop);setInterval(second,1000);
 /* pro testy */
-window.HRA={MINIHRY,czQ,kindOf,poolOf,miss,weak,malus,BAL,newTennis,tStep,newGame,flap,gStep,reward,GOAL,get game(){return game},KINDS,ITEMS,MON,FLOORS,BANK,LIMIT,NAP,forms,mathId,mixG,mathQ,nextQ,build,mark,fresh,maxHp,canGo,feed,wash,bandage,buy,heal,tick,goSleep,wake,napLeft,makeRun,dist,move,act,answer,bank,validate,need,cond,save,second,get S(){return S},set S(x){S=x;render()},doAct,render};
+window.HRA={MINIHRY,newPravek,pStep,skok,uder,PRAMON,PLOS,czQ,kindOf,poolOf,miss,weak,malus,BAL,newTennis,tStep,newGame,flap,gStep,reward,GOAL,get game(){return game},KINDS,ITEMS,MON,FLOORS,BANK,LIMIT,NAP,forms,mathId,mixG,mathQ,nextQ,build,mark,fresh,maxHp,canGo,feed,wash,bandage,buy,heal,tick,goSleep,wake,napLeft,makeRun,dist,move,act,answer,bank,validate,need,cond,save,second,get S(){return S},set S(x){S=x;render()},doAct,render};

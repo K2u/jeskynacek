@@ -60,6 +60,7 @@ const ICO={
  maso:'..........|...rrrr...|..roorrr..|.roorrrrr.|.rorrrrrr.|.rrrrrrr..|..rrrrs...|......ss..|.......sss|........s.',
  radost:'..........|..gggggg..|.gggggggg.|.ggkggkgg.|.ggkggkgg.|.gggggggg.|.gkggggkg.|.ggkkkkgg.|..gggggg..|..........',
  mesic:'...ttt....|..tt......|.tt.......|.tt.......|.tt.......|.ttt....t.|..tttttt..|...tttt...|..........|..........',
+ konzole:'..........|....k.....|....k.....|.pppppppp.|pwppppprpp|wwwppprppp|pwppppprpp|pppppppppp|ppp....ppp|.p......p.',
  stit:'.ssssssss.|.sttttwts.|.stttwwts.|.sttwwtts.|.stwwttts.|.sttttts..|..stttts..|...stts...|....ss....|..........',
  hvezda:'....g.....|....g.....|...ggg....|ggggggggg.|.ggggggg..|..ggggg...|..ggggg...|.ggg.ggg..|.g.....g..|..........'};
 const icoUrl={};
@@ -94,6 +95,13 @@ function sign(x,y,night){
   let cx=x+4;for(const ch of 'Tankabank♥'){const g=GLYPH[ch];if(ch==='♥')cx+=2;
     g.forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='#')rc(cx+i,y+4+j,1,1,ch==='♥'?(night?'#8f2f3a':'#c93c22'):'#4a2e1a')}));cx+=g[0].length+1}
 }
+/* herní konzole v pokoji: televize, krabička a ovladač */
+function konzole(night){
+  rc(6,96,40,4,'#4a2e1a');rc(9,100,4,14,'#4a2e1a');rc(39,100,4,14,'#4a2e1a');
+  rc(10,68,32,28,'#1c101f');rc(11,69,30,26,'#6d625c');rc(13,71,22,20,'#1c101f');
+  if(night)rc(14,72,20,18,'#241a38');else{rc(14,72,20,18,'#f0b46a');rc(14,86,20,4,'#6ea34d');rc(18,81,5,2,'#cbbfae');rc(25,79,3,7,'#e0693a');rc(28,77,3,3,'#9fb0b8')}
+  rc(37,73,2,2,'#f2b63d');rc(37,78,2,2,'#cbbfae');rc(17,104,18,7,'#1c101f');rc(18,105,16,5,'#c0477a');rc(20,107,3,1,'#fff6df');rc(30,107,2,2,S.baterie?'#9be08a':'#5e3f5b');
+}
 function room(night){
   const a=night?'#3a2b52':'#b5654a',b=night?'#33254a':'#a95a42';
   rc(0,0,W,88,a);for(let x=0;x<W;x+=16)rc(x,0,8,88,b);
@@ -106,6 +114,7 @@ function room(night){
   rc(84,30,34,3,'#4a2e1a');rc(87,20,4,10,'#24706b');rc(92,18,5,12,'#f2b63d');rc(98,22,4,8,'#c93c22');rc(106,23,8,7,'#9fb0b8');rc(108,19,4,4,'#6ea34d');
   rc(134,62,54,6,'#4a2e1a');rc(184,44,5,50,'#4a2e1a');rc(132,54,5,40,'#4a2e1a');rc(137,68,47,18,night?'#24555a':'#24706b');rc(137,68,47,4,night?'#b5a88c':'#f3e3bf');rc(168,60,15,9,'#fff6df');
   sign(127,5,night);
+  if(S&&S.konzole)konzole(night);
   G.fillStyle=night?'#43305c':'#c93c22';G.beginPath();for(let y=-9;y<=9;y++){const w=Math.round(42*Math.sqrt(1-y*y/100));G.rect(84-w,110+y,w*2,1)}G.fill();
   G.fillStyle=night?'#574070':'#f2b63d';for(let y=-6;y<=6;y++){const w=Math.round(33*Math.sqrt(1-y*y/49));G.fillRect(84-w,110+y,2,1);G.fillRect(84+w,110+y,2,1)}
 }

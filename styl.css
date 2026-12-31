@@ -25,6 +25,8 @@ canvas{display:block;image-rendering:pixelated}
 .ico{width:20px;height:20px;image-rendering:pixelated;flex:none;vertical-align:-4px}
 #panel{background:var(--paper);color:var(--ink);color-scheme:light;padding:18px;box-shadow:inset 0 0 0 4px var(--paper2),0 6px 0 var(--deep);display:grid;gap:14px;align-content:start}
 .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pad{grid-template-columns:1fr 1fr 1.2fr 1.2fr}.pad .b{padding:8px 4px}
+.fb.nalez{display:flex;align-items:center;gap:12px;background:var(--gold)}.nalez .ico{width:44px;height:44px;flex:none}
 .one{grid-template-columns:minmax(0,1fr)}
 .b{min-height:54px;padding:8px 12px;border:0;background:#fff6df;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink),0 4px 0 var(--ink);display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;font-weight:700;line-height:1.2;touch-action:manipulation}
 .b small{display:block;font-weight:400;font-size:14px}

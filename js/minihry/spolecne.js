@@ -5,6 +5,7 @@
      nova() = počáteční stav, vždy s type (stejný jako klíč), phase:'ready' a score:0;
      krok(g,r) = jeden krok, 60 za sekundu, vrací '' | název události | 'konec';
      efekt(g,e) = zvuk a jiskry k události; kresli(t) = celý obrázek;
+     cil = kolik bodů je výhra (null = hraje se jen o rekord), nepovinně objevena(s) a hratelna(s) = kdy je v nabídce a kdy jde spustit;
      body = slovo u skóre, vyhra a prohra = nadpis po konci, panel() = návod a tlačítka;
      ovládání: stisk(g,e), klavesa(g,e), nepovinně pohyb(g,e), klavesaKonec(g,e), pusteni(g). */
 const GOAL=15, MINIHRY={};
@@ -18,6 +19,8 @@ function stepGame(t){
   if($('dlg').open)gAcc=0;else gAcc+=dt;
   while(gAcc>=16.6){gAcc-=16.6;const e=MINIHRY[g.type].krok(g,Math.random);
     if(e&&e!=='konec'){MINIHRY[g.type].efekt(g,e);if($('gs'))$('gs').textContent=g.score}
-    if(e==='konec'){if(g.score<GOAL)shake=10;endGame();save();render();break}}
+    if(e==='konec'){if(!vyhral(g))shake=10;endGame();save();render();break}}
 }
-function endGame(){if(!game||game.done)return;game.phase='over';game.done=reward(S,game);cv.classList.remove('fly');snd(game.score>=GOAL?'win':'no')}
+const hratelna=k=>{const h=MINIHRY[k];return!!h&&(!h.objevena||h.objevena(S))&&(!h.hratelna||h.hratelna(S))};
+const vyhral=g=>{const c=MINIHRY[g.type].cil;return c?g.score>=c:!!(g.done&&g.done.rec)};
+function endGame(){if(!game||game.done)return;game.phase='over';game.done=reward(S,game);cv.classList.remove('fly');snd(vyhral(game)?'win':'no')}

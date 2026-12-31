@@ -32,7 +32,7 @@ function drawTennis(){
 }
 const aimAt=(g,e)=>{const b=cv.getBoundingClientRect();g.to=(e.clientY-b.top)/b.height*H;g.dir=0};
 const KD={ArrowUp:-1,w:-1,W:-1,ArrowDown:1,s:1,S:1};
-MINIHRY.tenis={n:'Tenis',popis:'ubraň svou zeď',ikona:'stit',rekord:'best2',body:'Body',vyhra:'Zeď je ubráněná!',prohra:'Míček trefil zeď',
+MINIHRY.tenis={n:'Tenis',popis:'ubraň svou zeď',ikona:'stit',rekord:'best2',body:'Body',vyhra:'Zeď je ubráněná!',prohra:'Míček trefil zeď',cil:GOAL,
   nova:newTennis,krok:tStep,kresli:drawTennis,
   efekt(g,e){
     if(e==='bod'){snd('coin');burst(PADX+6,g.by,['#f2b63d','#fff'],8)}
