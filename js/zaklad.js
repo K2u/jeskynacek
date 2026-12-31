@@ -1,6 +1,8 @@
 'use strict';
 /* ===== Konstanty a pravidla ===== */
-const KEY='jeskynacek', MIN=60000, LIMIT=30*MIN, NAP=30*MIN;
+/* adresa s ?dev = zkušební režim s vlastním uložením, viz dev.js */
+const DEV=new URLSearchParams(location.search).has('dev');
+const KEY=DEV?'jeskynacek-dev':'jeskynacek', MIN=60000, LIMIT=30*MIN, NAP=30*MIN;
 const KINDS={
   drak:{n:'Dráček',d:'Silný útok',atk:11,def:2,hp:50,sp:'Ohnivý dech',sd:'velké poškození'},
   golem:{n:'Golem',d:'Pevná obrana',atk:8.5,def:4,hp:62,sp:'Kamenný štít',sd:'úder a blok příštího zásahu'},

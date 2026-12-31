@@ -41,6 +41,8 @@ for(const k in H.MON)T('příšera '+k,H.MON[k].n&&H.MON[k].hp>0&&H.MON[k].atk>0
 H.FLOORS.forEach(f=>T('patro '+f.n,/^#[0-9a-f]{6}$/i.test(f.hue)&&f.mon.length&&[...f.mon,f.boss[0]].every(k=>H.MON[k])));
 for(const k in H.MINIHRY){const h=H.MINIHRY[k],g=h.nova();T('minihra '+k,g.type===k&&g.phase==='ready'&&g.score===0&&h.n&&h.popis&&['krok','efekt','kresli','panel','stisk','klavesa'].every(m=>typeof h[m]==='function')&&H.fresh('a','drak')[h.rekord]===0)}
 {const s=H.fresh('a','drak');s.coins=239;T('první vylepšení za 80',H.buy(s,'pow')&&s.coins===159&&s.pow===1);T('druhé za 160 nemá',!H.buy(s,'pow')&&s.coins===159);T('brnění zvlášť',H.buy(s,'arm')&&s.coins===79&&s.arm===1)}
+// zkušební režim se bez ?dev neukáže
+T('dev skrytý',!document.getElementById('dev'));
 // hlášky
 {let n=0;for(const k in H.HLASKY){T('klíč '+k,/^[a-z-]+$/.test(k)&&H.HLASKY[k].length>1);for(const t of H.HLASKY[k]){n++;T('závorky: '+t,!/[\[\]{}]/.test(t.replace(/\[[^|\[\]]*\|[^|\[\]]*\]/g,'').replace(/\{[134p]\}/g,''))&&t.length<75&&/[.!?…“]$/.test(t))}
  const druhy=/-(drak|golem|vila)$/.exec(k);for(const p of druhy&&k.includes('spec')?[druhy[1]]:Object.keys(H.KINDS)){let m='';for(let i=0;i<30;i++){const t=H.hlaska(k,p,'Krysa');T('opakování '+k,t&&t!==m&&!/[\[\]{}|]|undefined/.test(t));m=t}}}
