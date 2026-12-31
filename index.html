@@ -45,6 +45,8 @@ canvas{display:block;image-rendering:pixelated}
 header .b{min-height:44px;background:#4a3048;color:var(--paper);box-shadow:none;font-size:15px}
 header .b:hover{background:#5e3f5b!important}
 .opts .b{justify-content:center;text-align:center;font-size:21px;min-height:62px}
+.opts.wide .b{font-size:18px;min-height:52px}
+.zle,.dobre{padding:1px 8px;color:#fff;background:#7c2413}.dobre{background:var(--teal)}
 .q{font-size:21px;font-weight:700}.q.num{font-size:42px;line-height:1.1;text-align:center}
 .fb{padding:12px 14px;background:var(--paper2)}
 .fb.ok{background:var(--teal);color:#fff}.fb.no{background:#7c2413;color:#fff}
@@ -178,10 +180,23 @@ function mathId(g,r){
   if(r()<.5)return`${ri(10,Math.floor((1000-b)/10),r)*10}+${b}`;
   return`${ri(Math.ceil((b+10)/10),100,r)*10}-${b}`;
 }
-function czQ(t,r){
-  const e=BANK.find(x=>x.t===t),f=forms(t),opts=shuffle(f,r);
-  return{id:'c:'+t,text:/ /.test(t)&&/\.$/.test(t)?'Která věta je napsaná správně?':'Co je napsané správně?',opts,ok:opts.indexOf(f[0]),right:f[0],rule:e.rule};
+const sent=t=>/ /.test(t)&&/\.$/.test(t);
+/* druh učiva: do jedné čtveřice patří jen úlohy se stejným chytákem */
+const kindOf=e=>e.shoda?'shoda':e.t.split('[').length>2?'':sent(e.t)?'věta':/\[[úů]/.test(e.t)?'ú':/\[[iyíý]/.test(e.t)?'i':/\[(ě|je|m?ně)\|/.test(e.t)?'ě':'hláska';
+const poolOf=e=>BANK.filter(x=>x!==e&&kindOf(x)===kindOf(e)&&(sent(e.t)||(x.g<=e.g&&x.g>=e.g-1)));
+const dot=t=>/\.$/.test(t)?t:t+'.';
+/* k: 'dva' = tvary jednoho slova, 'zle' = najdi chybu mezi čtyřmi, 'dobre' = najdi jediné správné */
+function czQ(t,r,k){
+  const e=BANK.find(x=>x.t===t),f=forms(t),v=sent(t);
+  if(!k){const x=r();k=f.length>2||x<.2?'dva':x<.75?'zle':'dobre'}
+  if(k==='dva'){const opts=shuffle(f,r);return{id:'c:'+t,text:v?'Která věta je napsaná správně?':'Co je napsané správně?',opts,ok:opts.indexOf(f[0]),right:f[0],rule:e.rule}}
+  const zle=k==='zle',all=shuffle([e,...shuffle(poolOf(e),r).slice(0,3)],r),ok=all.indexOf(e);
+  return{id:'c:'+t,wide:v,ask:[v?'Která věta je napsaná':'Které slovo je napsané',zle?'špatně':'správně'],zle,text:`${v?'Která věta je napsaná':'Které slovo je napsané'} ${zle?'špatně':'správně'}?`,
+    opts:all.map(x=>forms(x.t)[(x===e)===zle?1:0]),ok,right:f[0],rule:e.rule,
+    tips:all.map(x=>zle?{t:`Chyba je tady: ${dot(f[1])} Správně píšeme: ${dot(f[0])}`,rule:e.rule,id:'c:'+t}:{t:`Tady je chyba: ${dot(forms(x.t)[1])} Správně píšeme: ${dot(forms(x.t)[0])} Bez chyby je: ${dot(f[0])}`,rule:x.rule,id:'c:'+x.t})};
 }
+/* vysvětlení po chybné odpovědi */
+const miss=(q,i)=>{const x=q.tips&&q.tips[i];return{k:'no',t:`Vedle. ${x?x.t:'Správně je: '+q.right}`,rule:x?x.rule:q.rule}};
 /* podíl tříd v mixu: 70 % třetí, 20 % druhá, 10 % první */
 const mixG=r=>{const x=r();return x<.7?3:x<.9?2:1};
 const okCz=(s,e)=>e&&(!e.shoda||s.shoda);
@@ -199,9 +214,9 @@ function nextQ(s,r){
   s.recent=[...s.recent,id].slice(-12);
   return build(id,r);
 }
-function mark(s,q,ok){
+function mark(s,q,ok,i){
   s.stats[ok?0:1]++;
-  if(!ok){s.wrong[q.id]={n:2};const k=Object.keys(s.wrong);if(k.length>40)delete s.wrong[k[0]]}
+  if(!ok){s.wrong[q.tips&&q.tips[i]?q.tips[i].id:q.id]={n:2};const k=Object.keys(s.wrong);if(k.length>40)delete s.wrong[k[0]]}
   else if(s.wrong[q.id]&&--s.wrong[q.id].n<=0)delete s.wrong[q.id];
 }
 
@@ -288,8 +303,8 @@ function act(s,a,r){
 }
 function answer(s,i,r){
   const f=s.run&&s.run.fight;if(!f||!f.q)return null;
-  const q=f.q,ok=i===q.ok,ev=[],run=s.run;f.q=null;mark(s,q,ok);
-  if(!ok){run.streak=0;if(f.act==='spec')f.charge=1;if(f.act==='obrana')f.guard=BAL.bad;f.fb={k:'no',t:`Vedle. Správně je: ${q.right}`,rule:q.rule,wait:true};return foeTurn(s,r,[{t:f.act==='obrana'?'bad':'miss'}])}
+  const q=f.q,ok=i===q.ok,ev=[],run=s.run;f.q=null;mark(s,q,ok,i);
+  if(!ok){run.streak=0;if(f.act==='spec')f.charge=1;if(f.act==='obrana')f.guard=BAL.bad;f.fb={...miss(q,i),wait:true};return foeTurn(s,r,[{t:f.act==='obrana'?'bad':'miss'}])}
   const bonus=1+Math.min(run.streak,5)*.1;run.streak++;
   if(f.act==='obrana'){f.guard=BAL.guard;f.charge=Math.min(3,f.charge+1);f.fb={k:'ok',t:'Správně! Zásah je z velké části vykrytý a schopnost se nabíjí rychleji.'};return foeTurn(s,r,[{t:'good'}])}
   let mul=1,t='';
@@ -602,7 +617,7 @@ function bars(){
   $('rest').textContent=S.sleep!=null?'':left?`Do spánku ${Math.ceil(left/MIN)} min`:'Po souboji spát';
 }
 const fbBox=f=>f?`<div class="fb ${f.k}"><p><strong>${esc(f.t)}</strong></p>${f.rule?`<p>${esc(f.rule)}</p>`:''}</div>`:'';
-const qBox=(q,a)=>`<p class="q ${q.num?'num':''}">${esc(q.text)}${q.num?' = ?':''}</p><div class="btns opts ${q.opts.length>2?'':'one'}">${q.opts.map((o,i)=>btn(a+':'+i,esc(o))).join('')}</div>`;
+const qBox=(q,a)=>`<p class="q ${q.num?'num':''}">${q.ask?`${esc(q.ask[0])} <span class="${q.zle?'zle':'dobre'}">${esc(q.ask[1])}</span>?`:esc(q.text)}${q.num?' = ?':''}</p><div class="btns opts ${q.opts.length>2&&!q.wide?'':'one'}${q.wide?' wide':''}">${q.opts.map((o,i)=>btn(a+':'+i,esc(o))).join('')}</div>`;
 function pCreate(){return`<h2>Vyber si parťáka</h2><p>Doma se o něj staráš, v podzemí spolu bojujete. Útok se povede, když správně odpovíš.</p>
  <div class="btns pets">${Object.keys(KINDS).map(k=>`<button type="button" class="b ${draft.kind===k?'on':''}" data-a="kind:${k}" aria-pressed="${draft.kind===k}"><canvas width="48" height="48" data-pet="${k}"></canvas><span>${KINDS[k].n}<small>${KINDS[k].d}</small></span></button>`).join('')}</div>
  <label>Jméno<input type="text" id="name" maxlength="14" autocomplete="off" value="${esc(draft.name)}" placeholder="${KINDS[draft.kind].n}"></label>
@@ -676,7 +691,7 @@ function doAct(a){
   else if(k==='wash'){if(wash(S)){pet(['#8fd0dc','#fff']);snd('wash')}}
   else if(k==='bandage'){if(bandage(S)){pet(['#fff','#9be08a']);snd('coin')}}
   else if(k==='herb'){if(S.hp<maxHp(S))S.care={q:nextQ(S,R)}}
-  else if(k==='care'){const q=S.care&&S.care.q;if(q){const ok=+v===q.ok;mark(S,q,ok);if(ok){const h=heal(S,maxHp(S)*.2);S.care={fb:{k:'ok',t:`Správně! Zdraví +${h}.`}};num(84,60,'+'+h,'#9be08a');pet(['#9be08a','#fff']);snd('ok')}else{S.care={fb:{k:'no',t:`Vedle. Správně je: ${q.right}`,rule:q.rule}};snd('no')}}}
+  else if(k==='care'){const q=S.care&&S.care.q;if(q){const ok=+v===q.ok;mark(S,q,ok,+v);if(ok){const h=heal(S,maxHp(S)*.2);S.care={fb:{k:'ok',t:`Správně! Zdraví +${h}.`}};num(84,60,'+'+h,'#9be08a');pet(['#9be08a','#fff']);snd('ok')}else{S.care={fb:miss(q,+v)};snd('no')}}}
   else if(k==='games'){game=null;view=k}
   else if(k==='play'){if(!S.run){game=v==='tenis'?newTennis():newGame();gAcc=0;gLast=performance.now();cv.classList.add('fly');kb=false}}
   else if(k==='gend')endGame();
@@ -741,7 +756,7 @@ addEventListener('pagehide',save);
 addEventListener('storage',e=>{if(e.key===KEY){game=null;S=read();render()}});
 
 S=read();late();render();draw();requestAnimationFrame(loop);setInterval(second,1000);
-window.HRA={weak,malus,BAL,newTennis,tStep,newGame,flap,gStep,reward,GOAL,get game(){return game},KINDS,ITEMS,MON,FLOORS,BANK,LIMIT,NAP,forms,mathId,mixG,mathQ,nextQ,build,mark,fresh,maxHp,canGo,feed,wash,bandage,buy,heal,tick,goSleep,wake,napLeft,makeRun,dist,move,act,answer,bank,validate,need,cond,save,second,get S(){return S},set S(x){S=x;render()},doAct,render};
+window.HRA={czQ,kindOf,poolOf,miss,weak,malus,BAL,newTennis,tStep,newGame,flap,gStep,reward,GOAL,get game(){return game},KINDS,ITEMS,MON,FLOORS,BANK,LIMIT,NAP,forms,mathId,mixG,mathQ,nextQ,build,mark,fresh,maxHp,canGo,feed,wash,bandage,buy,heal,tick,goSleep,wake,napLeft,makeRun,dist,move,act,answer,bank,validate,need,cond,save,second,get S(){return S},set S(x){S=x;render()},doAct,render};
 }
 </script>
 </body>
