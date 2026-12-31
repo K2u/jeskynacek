@@ -41,6 +41,13 @@ for(const k in H.MON)T('příšera '+k,H.MON[k].n&&H.MON[k].hp>0&&H.MON[k].atk>0
 H.FLOORS.forEach(f=>T('patro '+f.n,/^#[0-9a-f]{6}$/i.test(f.hue)&&f.mon.length&&[...f.mon,f.boss[0]].every(k=>H.MON[k])));
 for(const k in H.MINIHRY){const h=H.MINIHRY[k],g=h.nova();T('minihra '+k,g.type===k&&g.phase==='ready'&&g.score===0&&h.n&&h.popis&&['krok','efekt','kresli','panel','stisk','klavesa'].every(m=>typeof h[m]==='function')&&H.fresh('a','drak')[h.rekord]===0)}
 {const s=H.fresh('a','drak');s.coins=239;T('první vylepšení za 80',H.buy(s,'pow')&&s.coins===159&&s.pow===1);T('druhé za 160 nemá',!H.buy(s,'pow')&&s.coins===159);T('brnění zvlášť',H.buy(s,'arm')&&s.coins===79&&s.arm===1)}
+// ztráta úrovně
+{T('záchyty',[5,7,10,14,20,29,30,47].map(H.zachyt).join()==='5,5,10,10,20,20,30,40');
+const pad=(l)=>{const s=H.fresh('a','drak');s.lvl=l;for(let i=0;i<50;i++)H.dolu(s);return s.lvl};T('pád se zastaví',[1,4,5,9,10,19,20,29,39].map(pad).join()==='1,4,5,5,10,10,20,20,30');
+const s=H.fresh('a','drak');s.lvl=12;s.xp=Math.round(H.need(s)/2);H.dolu(s);T('zkušenosti v poměru',s.lvl===11&&Math.abs(s.xp/H.need(s)-.5)<.02);
+const prohra=(t,l)=>{const s=H.fresh('a','drak');s.lvl=l;s.food=s.clean=s.joy=90;s.run=H.makeRun(1,R);const i=s.run.rooms.findIndex(q=>q.t===t);s.run.at=s.run.rooms[i].l[0];H.move(s,i,R);s.hp=1;s.run.fight.m.atk=999;H.act(s,'utok',R);H.answer(s,(s.run.fight.q.ok+1)%s.run.fight.q.opts.length,R);return s};
+const a=prohra('boj',12),b=prohra('boss',12),c=prohra('boss',10),d=prohra('boss',3);T('běžná příšera úroveň nebere',a.lvl===12&&!a.notice.dolu&&a.food===15&&a.clean===15&&a.joy===15&&a.hp===Math.round(H.maxHp(a)*.15));T('boss bere úroveň',b.lvl===11&&b.notice.dolu&&b.joy===15);T('boss na záchytu nebere',c.lvl===10&&!c.notice.dolu&&d.lvl===3);T('po prohře nesmí ven',!!H.canGo(a));
+const v=H.fresh('a','drak');v.lvl=12;v.food=v.clean=0;v.joy=5;T('dvě nuly nevadí',!H.vycerpani(v)&&v.lvl===12);v.joy=0;T('tři nuly berou úroveň',H.vycerpani(v)&&v.lvl===11);T('ale jen jednou',!H.vycerpani(v)&&v.lvl===11);v.joy=10;H.vycerpani(v);v.joy=0;T('po zotavení znovu',H.vycerpani(v)&&v.lvl===10)}
 // proměny
 {T('stupně',[1,4,5,9,10,19,20,60].map(H.stupen).join()==='0,0,1,1,2,2,3,3');
 for(const k in H.KINDS)for(const m of['ok','sad','hurt','sleep','blink']){const o=[0,1,2,3].map(s=>H.petArt(k,m,s).toDataURL());T('proměna '+k+' '+m,new Set(o).size===4)}

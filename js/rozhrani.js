@@ -21,9 +21,10 @@ function pCreate(){return`<h2>Vyber si parťáka</h2><p>Doma se o něj staráš,
  <label>Jméno<input type="text" id="name" maxlength="14" autocomplete="off" value="${esc(draft.name)}" placeholder="${KINDS[draft.kind].n}"></label>
  ${btn('create','Začít hrát',{c:'go'})}`}
 function pNotice(n){
-  if(n.k==='lose')return`<h2>${esc(n.m)} vyhrává</h2><p>${esc(S.name)} se vrací domů. Bolí to, kručí v břiše, všude je bláto a nálada je pryč.</p>${n.fb&&n.fb.rule?fbBox(n.fb):''}<p>Ztracená kořist: ${esc(lootT({coins:n.c,items:n.lost.reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{})})).replace('zatím nic','žádná')}. Zkušenosti zůstávají.</p>${btn('ok','Domů',{c:'go'})}`;
+  if(n.k==='lose')return`<h2>${esc(n.m)} vyhrává</h2><p>${esc(S.name)} se vrací domů. Bolí to, kručí v břiše, všude je bláto a nálada je pryč.</p>${n.fb&&n.fb.rule?fbBox(n.fb):''}<p>Ztracená kořist: ${esc(lootT({coins:n.c,items:n.lost.reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{})})).replace('zatím nic','žádná')}. ${n.dolu?'':'Zkušenosti zůstávají.'}</p>${n.dolu?`<div class="fb no"><strong>Úroveň klesla na ${n.lvl}.</strong> Dalšími výhrami ji získáš zpátky.</div>`:''}${btn('ok','Domů',{c:'go'})}`;
   return`<h2>${n.boss===FLOORS.length&&n.first?'Podzemí je zachráněné!':`${esc(n.m)} je pryč!`}</h2><p>${ico('mince')} ${coinsT(n.c)} &nbsp; ${ico('hvezda')} ${n.x} zkušeností${n.it?` &nbsp; ${ico(n.it)} ${ITEMS[n.it].n}`:''}</p>
   ${n.up?`<div class="fb ok"><strong>Nová úroveň ${n.lvl}!</strong> Větší síla, obrana i zdraví.</div>`:''}
+  ${n.slabost?`<div class="fb no"><strong>Úplné vyčerpání! Úroveň klesla na ${n.lvl}.</strong> Vraťte se domů odpočívat.</div>`:''}
   ${n.promena?`<div class="fb nalez promena"><canvas width="48" height="48" data-pet="${S.kind}" data-st="${n.promena}"></canvas><strong>${esc(S.name)} má novou podobu!</strong></div>`:''}
   ${n.boss?`<p>Domů si nesete: ${esc(lootT(n.loot))}.${n.first&&n.boss<FLOORS.length?` Otevírá se patro ${n.boss+1}: ${FLOORS[n.boss].n}.`:n.boss===FLOORS.length?' Všechna patra můžeš procházet znovu.':''}</p>`:''}${n.konzole?`<div class="fb nalez">${ico('konzole')}<strong>${n.konzole==='nova'?(n.boss?'V pokladu':'Na zemi')+' leží něco zvláštního… herní konzole! Čeká doma v pokoji a vystačí na jednu hru.':'Herní konzole už čeká doma v pokoji. Nejdřív si na ní zahraj, pak můžeš najít další.'}</strong></div>`:''}${btn('ok','Pokračovat',{c:'go'})}`}
 function pSleep(){const l=napLeft(S,Date.now());return`<h2>${esc(S.name)} spí</h2>${l?`<p class="q num" id="nap">${mmss(l)}</p><p>Potom půjde vzbudit. Spánek běží, i když hru zavřeš, a může trvat, jak dlouho chceš.</p>`:'<p>Energie je zpátky. Můžete vstávat, nebo ještě chvíli odpočívat.</p>'}${btn('wake','Vzbudit',{c:'go',d:l>0})}`}
@@ -46,11 +47,11 @@ function pFloors(){return`<h2>Kam se vydáte?</h2><div class="btns one">${FLOORS
 const RT={boj:['mec','příšera'],boss:['koruna','boss'],truhla:['truhla','truhla'],ohen:['ohen','ohniště'],start:['dvere','vchod']};
 function pMap(){const R=S.run,rs=R.rooms,seen=i=>rs[i].done||rs[i].l.some(j=>rs[j].done),here=rs[R.at];
  const lines=rs.flatMap((q,a)=>q.l.filter(b=>b>a&&seen(a)&&seen(b)&&(q.done||rs[b].done)).map(b=>`<line x1="${q.x+.5}" y1="${q.y+.5}" x2="${rs[b].x+.5}" y2="${rs[b].y+.5}" stroke="#a98ba4" stroke-width="6" vector-effect="non-scaling-stroke"/>`)).join('');
- return`<h2>${FLOORS[R.floor-1].n}</h2>${msg?`<div class="fb">${esc(msg)}</div>`:'<p>Vyber sousední místnost se žlutým okrajem.</p>'}
+ return`<h2>${FLOORS[R.floor-1].n}</h2>${msg?`<div class="fb">${esc(msg)}</div>`:'<p>Vyber sousední místnost se žlutým okrajem.</p>'}${muzeDolu(S)&&!S.vycerpan&&Math.max(S.food,S.clean,S.joy)<=20?'<p class="malus">Síly docházejí! Když sytost, čistota i radost klesnou na nulu, ztratíš úroveň.</p>':''}
  <div class="map"><svg viewBox="0 0 5 3" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${rs.map((q,i)=>{if(!seen(i))return'';const h=i===R.at,can=here.l.includes(i);return`<button type="button" data-a="go:${i}" class="${h?'here':can?'can':''} ${q.done?'done':''}" style="left:${(q.x+.5)*20}%;top:${(q.y+.5)*33.33}%"${can?'':' disabled'} aria-label="${RT[q.t][1]}${h?', tady jste':q.done?', hotovo':''}">${ico(h?'hvezda':RT[q.t][0])}</button>`}).join('')}</div>
  <p>Kořist: ${esc(lootT(R.loot))}</p><div class="btns">${btn('potion','Vypít lektvar',{i:'lektvar',s:`máš ${S.items.lektvar}`,d:!S.items.lektvar||S.hp>=maxHp(S)})}${btn('leave','Domů s kořistí',{i:'dvere'})}</div>`}
 function pFight(){const f=S.run.fight,K=KINDS[S.kind];
- const foe=`<div class="foe"><div class="row"><h2>${esc(f.m.n)}</h2><strong>${f.m.boss?'boss, ':f.m.pw?`síla ${f.m.pw}, `:''}${f.hp}/${f.m.max}</strong></div><i><b style="width:${f.hp/f.m.max*100}%"></b></i></div>${f.wind?`<p class="wind">${esc(f.m.n)} se napřahuje k silnému útoku! Teď se vyplatí obrana.</p>`:''}${malus(S)?`<p class="malus">${malus(S)}</p>`:''}`;
+ const foe=`<div class="foe"><div class="row"><h2>${esc(f.m.n)}</h2><strong>${f.m.boss?'boss, ':f.m.pw?`síla ${f.m.pw}, `:''}${f.hp}/${f.m.max}</strong></div><i><b style="width:${f.hp/f.m.max*100}%"></b></i></div>${f.wind?`<p class="wind">${esc(f.m.n)} se napřahuje k silnému útoku! Teď se vyplatí obrana.</p>`:''}${f.m.boss&&f.hp===f.m.max&&muzeDolu(S)?'<p class="malus">Pozor, prohra s bossem stojí jednu úroveň!</p>':''}${malus(S)?`<p class="malus">${malus(S)}</p>`:''}`;
  if(f.q)return foe+qBox(f.q,'ans');
  const l=f.last!=null&&f.fb?`<p>${f.last?`${esc(f.m.n)} ${f.big?'útočí vší silou':'útočí'}: −${f.last} zdraví.`:'Štít zásah zastavil.'}</p>`:'';
  if(f.fb&&f.fb.wait)return foe+fbBox(f.fb)+l+btn('understood','Rozumím',{c:'go'});
@@ -101,7 +102,7 @@ function doAct(a){
   else if(k==='sleepyes'){goSleep(S,Date.now());view='home';snd('sleep')}
   else if(k==='buy'){if(buy(S,v))snd('coin')}
   else if(k==='run'){if(!canGo(S)&&+v<=S.floor&&!S.run){S.run=makeRun(+v,R);msg='';view='home';snd('click')}}
-  else if(k==='go'){const e=move(S,+v,R);msg='';if(e){if(e.t==='truhla'){msg=`V truhle je ${coinsT(e.c)} a ${ITEMS[e.k].n.toLowerCase()}.`;burst(104,84,['#f2b63d','#fff'],26);snd('coin')}else if(e.t==='ohen'){msg=`Odpočinek u ohně: zdraví +${e.h}.`;snd('coin')}else snd('click')}}
+  else if(k==='go'){const e=move(S,+v,R);msg='';if(S.run&&S.run.dolu){delete S.run.dolu;toast(`Úplné vyčerpání! Úroveň klesla na ${S.lvl}.`)}if(e){if(e.t==='truhla'){msg=`V truhle je ${coinsT(e.c)} a ${ITEMS[e.k].n.toLowerCase()}.`;burst(104,84,['#f2b63d','#fff'],26);snd('coin')}else if(e.t==='ohen'){msg=`Odpočinek u ohně: zdraví +${e.h}.`;snd('coin')}else snd('click')}}
   else if(k==='potion'){if(S.run&&!S.run.fight&&S.items.lektvar&&S.hp<maxHp(S)){S.items.lektvar--;const h=heal(S,maxHp(S)*.5);msg=`Lektvar vrací ${h} zdraví.`;num(30,78,'+'+h,'#9be08a');snd('coin')}}
   else if(k==='leave'){if(S.run&&!S.run.fight){toast('Kořist je doma: '+lootT(S.run.loot).replace('zatím nic','nic'));bank(S);view='home'}}
   else if(k==='act')play(act(S,v,R));
@@ -175,4 +176,4 @@ addEventListener('storage',e=>{if(e.key===KEY){game=null;S=read();render()}});
 
 S=read();late();render();draw();requestAnimationFrame(loop);setInterval(second,1000);
 /* pro testy */
-window.HRA={petArt,stupen,PROMENY,MINIHRY,newPravek,pStep,skok,uder,PRAMON,PLOS,czQ,kindOf,poolOf,miss,weak,malus,BAL,newTennis,tStep,newGame,flap,gStep,reward,GOAL,get game(){return game},KINDS,ITEMS,MON,FLOORS,BANK,LIMIT,NAP,forms,mathId,mixG,mathQ,nextQ,build,mark,fresh,maxHp,canGo,feed,wash,bandage,buy,heal,tick,goSleep,wake,napLeft,makeRun,dist,move,act,answer,bank,validate,need,cond,save,second,get S(){return S},set S(x){S=x;render()},doAct,render};
+window.HRA={zachyt,muzeDolu,dolu,vycerpani,petArt,stupen,PROMENY,MINIHRY,newPravek,pStep,skok,uder,PRAMON,PLOS,czQ,kindOf,poolOf,miss,weak,malus,BAL,newTennis,tStep,newGame,flap,gStep,reward,GOAL,get game(){return game},KINDS,ITEMS,MON,FLOORS,BANK,LIMIT,NAP,forms,mathId,mixG,mathQ,nextQ,build,mark,fresh,maxHp,canGo,feed,wash,bandage,buy,heal,tick,goSleep,wake,napLeft,makeRun,dist,move,act,answer,bank,validate,need,cond,save,second,get S(){return S},set S(x){S=x;render()},doAct,render};

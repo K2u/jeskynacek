@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Postavička a péče ===== */
-const fresh=(name,kind)=>{const s={v:1,name,kind,shoda:true,sound:true,lvl:1,xp:0,coins:15,food:80,clean:80,joy:70,...Object.fromEntries(Object.values(MINIHRY).map(h=>[h.rekord,0])),konzole:false,items:{maso:1,obvaz:1,lektvar:1},pow:0,arm:0,floor:1,won:false,played:0,warn:0,sleep:null,wrong:{},recent:[],stats:[0,0],run:null,care:null,notice:null};s.hp=maxHp(s);return s};
+const fresh=(name,kind)=>{const s={v:1,name,kind,shoda:true,sound:true,lvl:1,xp:0,coins:15,food:80,clean:80,joy:70,...Object.fromEntries(Object.values(MINIHRY).map(h=>[h.rekord,0])),konzole:false,vycerpan:false,items:{maso:1,obvaz:1,lektvar:1},pow:0,arm:0,floor:1,won:false,played:0,warn:0,sleep:null,wrong:{},recent:[],stats:[0,0],run:null,care:null,notice:null};s.hp=maxHp(s);return s};
 const maxHp=s=>Math.round(KINDS[s.kind].hp+(s.lvl-1)*7);
 /* postihy začínají pod 50 % a plynule rostou k nule: hlad ubírá útok, špína obranu, nuda obojí; dohromady nejvýš 90 % */
 const lack=(v,max)=>v>=50?0:max*(50-v)/50;
@@ -16,7 +16,14 @@ const tire=(s,f,c)=>{s.food=clamp(s.food-f,0,100);s.clean=clamp(s.clean-c,0,100)
 const bored=(s,n)=>{s.joy=clamp(s.joy-n,0,100)};
 const canGo=s=>s.food<20?'Nejdřív nakrmit, hlad je moc velký.':s.hp<maxHp(s)*.3?'Nejdřív ošetřit, zranění je moc velké.':s.clean<20?'Nejdřív umýt, špíny je moc.':s.joy<20?'Nejdřív si spolu zahrát, nálada je moc špatná.':'';
 /* po prohře klesne sytost, čistota i radost na LOW, takže je před další výpravou nutná celá péče */
-const LOW=10;
+const LOW=15;
+/* záchytné úrovně: proměny a pak každých deset; pod ně postavička neklesne a do první z nich neztrácí nic */
+const zachyt=l=>Math.max(l>=30?Math.floor(l/10)*10:0,...PROMENY.filter(x=>l>=x));
+const muzeDolu=s=>s.lvl>PROMENY[0]&&s.lvl>zachyt(s.lvl);
+/* o úroveň dolů, rozdělané zkušenosti zůstanou ve stejném poměru */
+function dolu(s){if(!muzeDolu(s))return false;const p=s.xp/need(s);s.lvl--;s.xp=Math.floor(p*need(s));s.hp=Math.min(s.hp,maxHp(s));return true}
+/* vyčerpání: sytost, čistota i radost na nule najednou stojí jednu úroveň, znovu až po zotavení */
+function vycerpani(s){const v=!s.food&&!s.clean&&!s.joy,n=v&&!s.vycerpan;s.vycerpan=v;return n&&dolu(s)}
 function feed(s,meat){if(s.food>=100)return false;if(meat){if(!s.items.maso)return false;s.items.maso--;s.food=clamp(s.food+60,0,100);heal(s,maxHp(s)*.15)}else s.food=clamp(s.food+25,0,100);s.clean=clamp(s.clean-6,0,100);return true}
 function wash(s){if(s.clean>=100)return false;s.clean=100;bored(s,8);return true}
 function bandage(s){if(!s.items.obvaz||s.hp>=maxHp(s))return false;s.items.obvaz--;heal(s,maxHp(s)*.5);return true}
@@ -68,7 +75,7 @@ function spawn(floor,boss,r,rel=0){
 const addLoot=(run,k)=>run.loot.items[k]=(run.loot.items[k]||0)+1;
 function move(s,to,r){
   const run=s.run;if(!run||run.fight||!run.rooms[run.at].l.includes(to))return null;
-  run.at=to;tire(s,2,2);const q=run.rooms[to];if(q.done)return{t:'nic'};
+  run.at=to;tire(s,2,2);if(vycerpani(s))run.dolu=true;const q=run.rooms[to];if(q.done)return{t:'nic'};
   if(q.t==='boj'||q.t==='boss'){const d=dist(run.rooms,0),m=spawn(run.floor,q.t==='boss',r,(d[to]-1)/Math.max(1,Math.max(...Object.values(d))-1));run.fight={m,hp:m.max,charge:1,guard:0,wind:false,shield:false,q:null,act:null,fb:null};return{t:'boj'}}
   q.done=true;
   if(q.t==='truhla'){const c=ri(8,14,r)+run.floor*4,k=pick(Object.keys(ITEMS),r);run.loot.coins+=c;addLoot(run,k);return{t:'truhla',c,k}}
@@ -114,7 +121,8 @@ function win(s,r,ev){
   const run=s.run,m=run.fight.m,c=ri(4,8,r)+run.floor*3+(m.boss?20:Math.round((m.rel||0)*4)),x=Math.round((10+run.floor*7)*(m.boss?2.5:1));
   const it=m.boss||r()<.3?pick(Object.keys(ITEMS),r):null;
   run.loot.coins+=c;if(it)addLoot(run,it);run.rooms[run.at].done=true;run.fight=null;tire(s,8,10);bored(s,10);
-  const byl=stupen(s.lvl),up=gainXp(s,x);s.notice={k:'win',m:m.n,c,x,it,up,lvl:s.lvl,promena:stupen(s.lvl)>byl?stupen(s.lvl):0};
+  const slabost=vycerpani(s);
+  const byl=stupen(s.lvl),up=gainXp(s,x);s.notice={k:'win',m:m.n,c,x,it,up,lvl:s.lvl,promena:stupen(s.lvl)>byl?stupen(s.lvl):0,slabost};
   if(m.boss){s.notice.boss=run.floor;s.notice.first=s.floor===run.floor&&!s.won;if(run.floor===FLOORS.length)s.won=true;s.floor=Math.max(s.floor,Math.min(FLOORS.length,run.floor+1));s.notice.loot=run.loot;bank(s);
     /* boss hlídá herní konzoli; vystačí na jednu hru a doma může být jen jedna */
     s.notice.konzole=s.konzole?'doma':'nova';s.konzole=true}
@@ -126,7 +134,7 @@ function lose(s,r,ev){
   const run=s.run,L=run.loot,c=Math.ceil(L.coins/2);L.coins-=c;
   const all=shuffle(Object.keys(L.items).flatMap(k=>Array(L.items[k]).fill(k)),r),lost=all.slice(0,Math.floor(all.length/2));
   lost.forEach(k=>L.items[k]--);
-  s.notice={k:'lose',m:run.fight.m.n,c,lost,fb:run.fight.fb};s.hp=1;for(const k of['food','clean','joy'])s[k]=Math.min(s[k],LOW);bank(s);ev.push({t:'lose'});return ev;
+  s.notice={k:'lose',m:run.fight.m.n,c,lost,fb:run.fight.fb};s.notice.dolu=run.fight.m.boss&&dolu(s);s.notice.lvl=s.lvl;s.hp=Math.max(1,Math.round(maxHp(s)*LOW/100));for(const k of['food','clean','joy'])s[k]=Math.min(s[k],LOW);bank(s);ev.push({t:'lose'});return ev;
 }
 
 /* ===== Uložení ===== */

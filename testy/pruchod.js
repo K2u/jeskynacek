@@ -23,7 +23,7 @@ dispatchEvent(new KeyboardEvent('keydown',{key:' '}));ck('úder mezerníkem',H.g
 H.S.food=H.S.clean=H.S.joy=90;H.S.hp=50;H.render();
 cl('floors');cl('run:1');n=0;while(!H.S.notice&&n++<900){const s=H.S,f=s.run.fight;s.run.loot.coins=11;s.run.loot.items={maso:2};if(!f){const c=[...document.querySelectorAll('.map .can')];c[Math.floor(Math.random()*c.length)].click();continue}s.hp=Math.min(s.hp,5);
  var before=[s.coins,s.items.maso];if(f.q)cl('ans:'+(f.q.ok?0:1));else if(f.fb&&f.fb.wait)cl('understood');else cl('act:utok')}
-ck('prohra',H.S.notice.k==='lose'&&H.S.hp===1&&H.S.coins===before[0]+5&&H.S.items.maso===before[1]+1);ck('prohra: péče',H.S.food===10&&H.S.clean===10&&H.S.joy===10);cl('ok');ck('zraněný nesmí ven',document.querySelector('[data-a=floors]').disabled);
+ck('prohra',H.S.notice.k==='lose'&&H.S.hp===Math.round(H.maxHp(H.S)*.15)&&H.S.coins===before[0]+5&&H.S.items.maso===before[1]+1);ck('prohra: péče',H.S.food<=15&&H.S.clean<=15&&H.S.joy<=15);cl('ok');ck('zraněný nesmí ven',document.querySelector('[data-a=floors]').disabled);
 cl('games');cl('play:tenis');H.S.played=H.LIMIT-100;H.S.hp=40;setTimeout(()=>{ck('usnul i během hry',H.game===null&&H.S.sleep!=null&&document.querySelector('[data-a=wake]').disabled);H.S.sleep-=H.NAP-1500;setTimeout(()=>{cl('wake');ck('probuzen',H.S.sleep===null&&H.S.played<2000);ck('uloženo',JSON.parse(localStorage.jeskynacek).sleep===null);end()},3500)},2500)
 }catch(e){o.push('EXC '+e.message);end()}
 function end(){document.body.innerHTML='<pre>'+o.join('\n').replace(/</g,'&lt;')+'</pre>'}}
