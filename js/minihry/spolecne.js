@@ -1,0 +1,22 @@
+'use strict';
+/* ===== Minihry: společná část =====
+   Nová minihra: nový soubor v js/minihry/, v něm MINIHRY.klíč={…}, a odkaz na něj v index.html.
+     n, popis, ikona = název a text v nabídce; rekord = pod jakým jménem se ukládá rekord;
+     nova() = počáteční stav, vždy s type (stejný jako klíč), phase:'ready' a score:0;
+     krok(g,r) = jeden krok, 60 za sekundu, vrací '' | název události | 'konec';
+     efekt(g,e) = zvuk a jiskry k události; kresli(t) = celý obrázek;
+     body = slovo u skóre, vyhra a prohra = nadpis po konci, panel() = návod a tlačítka;
+     ovládání: stisk(g,e), klavesa(g,e), nepovinně pohyb(g,e), klavesaKonec(g,e), pusteni(g). */
+const GOAL=15, MINIHRY={};
+function reward(s,g){const o=s.joy,b=(MINIHRY[g.type]||MINIHRY.let).rekord,rec=g.score>s[b];s.joy=clamp(s.joy+10+g.score*5,0,100);if(rec)s[b]=g.score;tire(s,6,0);return{joy:s.joy-o,rec}}
+
+let game=null,gAcc=0,gLast=0;
+const mini=k=>cache['m'+k]||(cache['m'+k]=(()=>{const a=new Art(.62);PET[k](a,'ok');return a.done()})());
+function stepGame(t){
+  const g=game,dt=clamp(t-gLast,0,60);gLast=t;
+  if($('dlg').open)gAcc=0;else gAcc+=dt;
+  while(gAcc>=16.6){gAcc-=16.6;const e=MINIHRY[g.type].krok(g,Math.random);
+    if(e&&e!=='konec'){MINIHRY[g.type].efekt(g,e);if($('gs'))$('gs').textContent=g.score}
+    if(e==='konec'){if(g.score<GOAL)shake=10;endGame();save();render();break}}
+}
+function endGame(){if(!game||game.done)return;game.phase='over';game.done=reward(S,game);cv.classList.remove('fly');snd(game.score>=GOAL?'win':'no')}

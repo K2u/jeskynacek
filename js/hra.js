@@ -1,0 +1,141 @@
+'use strict';
+/* ===== Postavička a péče ===== */
+const fresh=(name,kind)=>{const s={v:1,name,kind,shoda:true,sound:true,lvl:1,xp:0,coins:15,food:80,clean:80,joy:70,...Object.fromEntries(Object.values(MINIHRY).map(h=>[h.rekord,0])),items:{maso:1,obvaz:1,lektvar:1},pow:0,arm:0,floor:1,won:false,played:0,warn:0,sleep:null,wrong:{},recent:[],stats:[0,0],run:null,care:null,notice:null};s.hp=maxHp(s);return s};
+const maxHp=s=>Math.round(KINDS[s.kind].hp+(s.lvl-1)*7);
+/* postihy začínají pod 50 % a plynule rostou k nule: hlad ubírá útok, špína obranu, nuda obojí */
+const lack=(v,max)=>v>=50?0:max*(50-v)/50;
+const cond=s=>1-lack(s.food,.4)-lack(s.joy,.2);
+const weak=s=>1+lack(s.clean,.4)+lack(s.joy,.2);
+const malus=s=>{const a=Math.round((1-cond(s))*100),d=Math.round((weak(s)-1)*100),w=[s.food<50&&'hlad',s.clean<50&&'špína',s.joy<50&&'nuda'].filter(Boolean).join(', ');
+  return a||d?`${w[0].toUpperCase()+w.slice(1)}: ${[a&&`útok −${a} %`,d&&`zásahy od příšer +${d} %`].filter(Boolean).join(', ')}.`:''};
+const atk=s=>(KINDS[s.kind].atk+(s.lvl-1)*1.7+s.pow*1.5)*cond(s);
+const def=s=>KINDS[s.kind].def+(s.lvl-1)*.6+s.arm*.8;
+const need=s=>25+s.lvl*20;
+const heal=(s,x)=>{const o=s.hp;s.hp=clamp(Math.round(s.hp+x),0,maxHp(s));return s.hp-o};
+const tire=(s,f,c)=>{s.food=clamp(s.food-f,0,100);s.clean=clamp(s.clean-c,0,100)};
+const bored=(s,n)=>{s.joy=clamp(s.joy-n,0,100)};
+const canGo=s=>s.food<20?'Nejdřív nakrmit, hlad je moc velký.':s.hp<maxHp(s)*.3?'Nejdřív ošetřit, zranění je moc velké.':s.clean<20?'Nejdřív umýt, špíny je moc.':s.joy<20?'Nejdřív si spolu zahrát, nálada je moc špatná.':'';
+/* po prohře klesne sytost, čistota i radost na LOW, takže je před další výpravou nutná celá péče */
+const LOW=10;
+function feed(s,meat){if(s.food>=100)return false;if(meat){if(!s.items.maso)return false;s.items.maso--;s.food=clamp(s.food+60,0,100);heal(s,maxHp(s)*.15)}else s.food=clamp(s.food+25,0,100);s.clean=clamp(s.clean-6,0,100);return true}
+function wash(s){if(s.clean>=100)return false;s.clean=100;bored(s,8);return true}
+function bandage(s){if(!s.items.obvaz||s.hp>=maxHp(s))return false;s.items.obvaz--;heal(s,maxHp(s)*.5);return true}
+function buy(s,k){
+  if(k==='pow'||k==='arm'){const c=40*(s[k]+1);if(s.coins<c)return false;s.coins-=c;s[k]++;return true}
+  if(s.coins<ITEMS[k].c)return false;s.coins-=ITEMS[k].c;s.items[k]++;return true}
+function gainXp(s,x){let up=0;s.xp+=x;while(s.xp>=need(s)){s.xp-=need(s);s.lvl++;up++;heal(s,maxHp(s)*.35)}return up}
+
+/* ===== Spánek a čas ===== */
+function bank(s){if(!s.run)return;s.coins+=s.run.loot.coins;for(const k in s.run.loot.items)s.items[k]+=s.run.loot.items[k];s.run=null}
+function goSleep(s,now){bank(s);s.care=null;s.sleep=now}
+const napLeft=(s,now)=>s.sleep==null?0:Math.max(0,NAP-(now-s.sleep));
+function wake(s,now){if(s.sleep==null||napLeft(s,now)>0)return false;s.sleep=null;s.played=0;s.warn=0;heal(s,maxHp(s)*.5);s.food=Math.max(Math.min(s.food,25),s.food-15);return true}
+/* vrací 'w5' | 'w1' | 'sleep' | '' */
+function tick(s,dt,now){
+  if(s.sleep!=null){if(now<s.sleep)s.sleep=now;return''}
+  s.played+=dt;
+  if(s.played>=LIMIT){if(s.run&&s.run.fight)return'';goSleep(s,now);return'sleep'}
+  const l=LIMIT-s.played;
+  if(l<=MIN&&s.warn<2){s.warn=2;return'w1'}
+  if(l<=5*MIN&&s.warn<1){s.warn=1;return'w5'}
+  return'';
+}
+
+/* ===== Mapa ===== */
+function dist(rooms,from){const d={[from]:0},q=[from];while(q.length){const a=q.shift();for(const b of rooms[a].l)if(!(b in d)){d[b]=d[a]+1;q.push(b)}}return d}
+function makeRun(floor,r){
+  const n=Math.min(13,ri(7,9,r)+Math.floor(floor/2)),rooms=[{x:0,y:1,t:'start',done:true,l:[]}],at=(x,y)=>rooms.findIndex(q=>q.x===x&&q.y===y);
+  const link=(a,b)=>{rooms[a].l.push(b);rooms[b].l.push(a)};
+  while(rooms.length<n){
+    const a=ri(0,rooms.length-1,r),[dx,dy]=pick([[1,0],[1,0],[0,1],[0,-1]],r),x=rooms[a].x+dx,y=rooms[a].y+dy;
+    if(x>4||y<0||y>2||at(x,y)>=0)continue;
+    rooms.push({x,y,t:'boj',done:false,l:[]});link(a,rooms.length-1);
+  }
+  rooms.forEach((q,a)=>{const b=at(q.x+1,q.y);if(b>=0&&!q.l.includes(b)&&r()<.35)link(a,b)});
+  const d=dist(rooms,0),boss=+Object.keys(d).sort((a,b)=>d[b]-d[a])[0];
+  rooms[boss].t='boss';
+  const rest=shuffle(rooms.map((_,i)=>i).filter(i=>i&&i!==boss),r);
+  rooms[rest[0]].t='truhla';rooms[rest[1]].t='ohen';if(n>7)rooms[rest[2]].t='truhla';
+  return{floor,rooms,at:0,streak:0,loot:{coins:0,items:{}},fight:null};
+}
+/* rel = hloubka místnosti 0 až 1; síla plynule roste místnost od místnosti i patro od patra */
+function spawn(floor,boss,r,rel=0){
+  const F=FLOORS[floor-1],k=boss?F.boss[0]:pick(F.mon,r),b=MON[k],pos=boss?floor-1:floor-1.4+rel*.9;
+  return{k,n:boss?F.boss[1]:b.n,boss,rel,pw:boss?0:(floor-1)*3+1+Math.round(rel*2),heavy:boss||floor>1,max:Math.round(b.hp*BAL.hp*(1+pos*.52)*(boss?1.9:1)),atk:b.atk*(1+pos*.36)*(boss?1.15:1)};
+}
+const addLoot=(run,k)=>run.loot.items[k]=(run.loot.items[k]||0)+1;
+function move(s,to,r){
+  const run=s.run;if(!run||run.fight||!run.rooms[run.at].l.includes(to))return null;
+  run.at=to;tire(s,2,2);const q=run.rooms[to];if(q.done)return{t:'nic'};
+  if(q.t==='boj'||q.t==='boss'){const d=dist(run.rooms,0),m=spawn(run.floor,q.t==='boss',r,(d[to]-1)/Math.max(1,Math.max(...Object.values(d))-1));run.fight={m,hp:m.max,charge:1,guard:0,wind:false,shield:false,q:null,act:null,fb:null};return{t:'boj'}}
+  q.done=true;
+  if(q.t==='truhla'){const c=ri(8,14,r)+run.floor*4,k=pick(Object.keys(ITEMS),r);run.loot.coins+=c;addLoot(run,k);return{t:'truhla',c,k}}
+  return{t:'ohen',h:heal(s,maxHp(s)*.35)};
+}
+
+/* ===== Souboj ===== */
+/* vyvážení: síla příšer, vliv obrany postavičky, násobek mocné rány, kolik projde při správné a špatné obraně, šance na nápřah */
+const BAL={atk:1.6,def:.6,big:2.6,guard:.27,bad:.8,wind:.4,hp:1.5};
+function act(s,a,r){
+  const f=s.run&&s.run.fight;if(!f||f.q)return null;
+  if(a==='utok'||a==='obrana'||(a==='spec'&&f.charge>=3)){f.act=a;f.fb=null;f.q=nextQ(s,r);return[]}
+  if(a==='lektvar'&&s.items.lektvar>0&&s.hp<maxHp(s)){s.items.lektvar--;const h=heal(s,maxHp(s)*.5);f.fb={k:'',t:`Lektvar vrací ${h} zdraví.`};return foeTurn(s,r,[{t:'heal',n:h}])}
+  return null;
+}
+function answer(s,i,r){
+  const f=s.run&&s.run.fight;if(!f||!f.q)return null;
+  const q=f.q,ok=i===q.ok,ev=[],run=s.run;f.q=null;mark(s,q,ok,i);
+  if(!ok){run.streak=0;if(f.act==='spec')f.charge=1;if(f.act==='obrana')f.guard=BAL.bad;f.fb={...miss(q,i),wait:true};return foeTurn(s,r,[{t:f.act==='obrana'?'bad':'miss'}])}
+  const bonus=1+Math.min(run.streak,5)*.1;run.streak++;
+  if(f.act==='obrana'){f.guard=BAL.guard;f.charge=Math.min(3,f.charge+1);f.fb={k:'ok',t:'Správně! Zásah je z velké části vykrytý a schopnost se nabíjí rychleji.'};return foeTurn(s,r,[{t:'good'}])}
+  let mul=1,t='';
+  if(f.act==='spec'){
+    f.charge=-1;
+    if(s.kind==='drak')mul=2.3;
+    if(s.kind==='golem'){mul=1.4;f.shield=true;t=' Štít zastaví příští zásah.'}
+    if(s.kind==='vila'){mul=.8;const h=heal(s,maxHp(s)*.4);ev.push({t:'heal',n:h});t=` Zdraví +${h}.`}
+  }
+  const d=Math.max(1,Math.round(atk(s)*mul*bonus*(.9+r()*.2)));f.hp=Math.max(0,f.hp-d);
+  ev.push({t:'hit',n:d,spec:f.act==='spec'});
+  f.fb={k:'ok',t:`Správně! Zásah za ${d}.${t}`+(run.streak>1?` Série ${run.streak}.`:'')};
+  return f.hp?foeTurn(s,r,ev):win(s,r,ev);
+}
+function foeTurn(s,r,ev){
+  const f=s.run.fight,big=!!f.wind;let d=Math.max(1,Math.round((f.m.atk*BAL.atk*(.85+r()*.3)-def(s)*BAL.def)*(big?BAL.big:1)*weak(s)));
+  if(f.shield){d=0;f.shield=false}else if(f.guard)d=Math.max(1,Math.round(d*f.guard));
+  f.guard=0;f.big=big;f.wind=!!f.m.heavy&&!big&&r()<BAL.wind;f.charge=Math.min(3,f.charge+1);s.hp=Math.max(0,s.hp-d);f.last=d;ev.push({t:'foe',n:d,big});
+  return s.hp?ev:lose(s,r,ev);
+}
+function win(s,r,ev){
+  const run=s.run,m=run.fight.m,c=ri(4,8,r)+run.floor*3+(m.boss?20:Math.round((m.rel||0)*4)),x=Math.round((10+run.floor*7)*(m.boss?2.5:1));
+  const it=m.boss||r()<.3?pick(Object.keys(ITEMS),r):null;
+  run.loot.coins+=c;if(it)addLoot(run,it);run.rooms[run.at].done=true;run.fight=null;tire(s,8,10);bored(s,10);
+  const up=gainXp(s,x);s.notice={k:'win',m:m.n,c,x,it,up,lvl:s.lvl};
+  if(m.boss){s.notice.boss=run.floor;s.notice.first=s.floor===run.floor&&!s.won;if(run.floor===FLOORS.length)s.won=true;s.floor=Math.max(s.floor,Math.min(FLOORS.length,run.floor+1));s.notice.loot=run.loot;bank(s)}
+  ev.push({t:'win'});return ev;
+}
+function lose(s,r,ev){
+  const run=s.run,L=run.loot,c=Math.ceil(L.coins/2);L.coins-=c;
+  const all=shuffle(Object.keys(L.items).flatMap(k=>Array(L.items[k]).fill(k)),r),lost=all.slice(0,Math.floor(all.length/2));
+  lost.forEach(k=>L.items[k]--);
+  s.notice={k:'lose',m:run.fight.m.n,c,lost,fb:run.fight.fb};s.hp=1;for(const k of['food','clean','joy'])s[k]=Math.min(s[k],LOW);bank(s);ev.push({t:'lose'});return ev;
+}
+
+/* ===== Uložení ===== */
+function validate(s){
+  if(!s||s.v!==1||!KINDS[s.kind]||typeof s.name!=='string')return null;delete s.grade;
+  const b=fresh(s.name,s.kind);
+  for(const k in b)if(b[k]!==null&&(typeof s[k]!==typeof b[k]||s[k]===null||(typeof b[k]==='number'&&!isFinite(s[k]))))s[k]=b[k];
+  for(const k in ITEMS)if(!(s.items[k]>=0))s.items[k]=0;
+  if(!Array.isArray(s.recent))s.recent=[];if(!Array.isArray(s.stats))s.stats=[0,0];
+  s.lvl=Math.max(1,Math.floor(s.lvl));s.floor=clamp(Math.floor(s.floor),1,FLOORS.length);
+  /* kdo už hru dohrál, tomu se nově přidané patro rovnou otevře */
+  if(s.won&&s.floor<FLOORS.length){s.floor++;s.won=false}
+  s.hp=clamp(s.hp,1,maxHp(s));
+  if(s.sleep!=null&&!isFinite(s.sleep))s.sleep=null;
+  if(s.run&&!(Array.isArray(s.run.rooms)&&s.run.rooms[s.run.at]&&s.run.loot&&s.run.loot.items&&FLOORS[s.run.floor-1]))s.run=null;
+  return s;
+}
+let S=null,canSave=true;
+const read=()=>{try{return validate(JSON.parse(localStorage.getItem(KEY)))}catch(e){return null}};
+const save=()=>{if(!S)return;try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true}catch(e){canSave=false}};

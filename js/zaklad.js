@@ -1,0 +1,13 @@
+'use strict';
+/* ===== Konstanty a pravidla ===== */
+const KEY='jeskynacek', MIN=60000, LIMIT=30*MIN, NAP=30*MIN;
+const KINDS={
+  drak:{n:'Dráček',d:'Silný útok',atk:11,def:2,hp:50,sp:'Ohnivý dech',sd:'velké poškození'},
+  golem:{n:'Golem',d:'Pevná obrana',atk:8.5,def:4,hp:62,sp:'Kamenný štít',sd:'úder a blok příštího zásahu'},
+  vila:{n:'Lesní víla',d:'Umí léčit',atk:9.5,def:2.5,hp:52,sp:'Léčivá rosa',sd:'obnoví zdraví'}};
+const ITEMS={maso:{n:'Pečené maso',c:12},obvaz:{n:'Obvaz',c:15},lektvar:{n:'Lektvar',c:20}};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), pick=(a,r)=>a[Math.floor(r()*a.length)];
+const ri=(a,b,r)=>a+Math.floor(r()*(b-a+1));
+const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pl=(n,a,b,c)=>n+' '+(n===1?a:n>1&&n<5?b:c);
+const coinsT=n=>pl(n,'mince','mince','mincí');
