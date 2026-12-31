@@ -42,10 +42,10 @@ H.FLOORS.forEach(f=>T('patro '+f.n,/^#[0-9a-f]{6}$/i.test(f.hue)&&f.mon.length&&
 for(const k in H.MINIHRY){const h=H.MINIHRY[k],g=h.nova();T('minihra '+k,g.type===k&&g.phase==='ready'&&g.score===0&&h.n&&h.popis&&['krok','efekt','kresli','panel','stisk','klavesa'].every(m=>typeof h[m]==='function')&&H.fresh('a','drak')[h.rekord]===0)}
 {const s=H.fresh('a','drak');s.coins=239;T('první vylepšení za 80',H.buy(s,'pow')&&s.coins===159&&s.pow===1);T('druhé za 160 nemá',!H.buy(s,'pow')&&s.coins===159);T('brnění zvlášť',H.buy(s,'arm')&&s.coins===79&&s.arm===1)}
 // hlášky
-{let n=0;for(const k in H.HLASKY){T('klíč '+k,/^[a-z-]+$/.test(k)&&H.HLASKY[k].length>1);for(const t of H.HLASKY[k]){n++;T('závorky: '+t,!/[\[\]{}]/.test(t.replace(/\[[^|\[\]]*\|[^|\[\]]*\]/g,'').replace(/\{[134p]\}/g,''))&&t.length<125&&/[.!?…“]$/.test(t))}
+{let n=0;for(const k in H.HLASKY){T('klíč '+k,/^[a-z-]+$/.test(k)&&H.HLASKY[k].length>1);for(const t of H.HLASKY[k]){n++;T('závorky: '+t,!/[\[\]{}]/.test(t.replace(/\[[^|\[\]]*\|[^|\[\]]*\]/g,'').replace(/\{[134p]\}/g,''))&&t.length<75&&/[.!?…“]$/.test(t))}
  const druhy=/-(drak|golem|vila)$/.exec(k);for(const p of druhy&&k.includes('spec')?[druhy[1]]:Object.keys(H.KINDS)){let m='';for(let i=0;i<30;i++){const t=H.hlaska(k,p,'Krysa');T('opakování '+k,t&&t!==m&&!/[\[\]{}|]|undefined/.test(t));m=t}}}
 out.push('hlášek '+n);for(const k of['utok','obrana'])T('jsou '+k,H.HLASKY['uvod-'+k]&&H.HLASKY['chyba-'+k]);for(const k in H.KINDS)for(const p of['uvod','trefa','chyba'])T('schopnost '+k,H.HLASKY[p+'-spec-'+k]);for(const k in H.MON)T('příšera má hlášku '+k,H.HLASKY['chyba-'+k]);
-T('rody',/^(?!.*la na slizu).*/.test('')&&['drak','vila'].map(p=>{let s='';for(let i=0;i<200&&!/zakop/.test(s);i++)s=H.hlaska('chyba-utok',p,'Krysa');return s}).join('|')==='Dráček zakopl o vlastní nohu. Druhá noha se směje.|Víla zakopla o vlastní nohu. Druhá noha se směje.')}
+T('rody',/^(?!.*la na slizu).*/.test('')&&['drak','vila'].map(p=>{let s='';for(let i=0;i<200&&!/zakop/.test(s);i++)s=H.hlaska('chyba-utok',p,'Krysa');return s}).join('|')==='Dráček zakopl o kámen a spadl na břicho.|Víla zakopla o kámen a spadla na břicho.')}
 // ztráta úrovně
 {T('záchyty',[5,7,10,14,20,29,30,47].map(H.zachyt).join()==='5,5,10,10,20,20,30,40');
 const pad=(l)=>{const s=H.fresh('a','drak');s.lvl=l;for(let i=0;i<50;i++)H.dolu(s);return s.lvl};T('pád se zastaví',[1,4,5,9,10,19,20,29,39].map(pad).join()==='1,4,5,5,10,10,20,20,30');
