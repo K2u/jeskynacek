@@ -36,8 +36,8 @@ function pHome(){const g=canGo(S);return`<div class="row"><h2>${esc(S.name)}</h2
  ${btn('wash','Umýt',{i:'kapka',s:'za správnou odpověď',d:S.clean>=100})}${btn('games','Hrát si',{i:'radost',s:'zvedne radost'})}</div>
  ${btn('floors','Na výpravu',{i:'mec',c:'go',d:!!g,s:g})}<div class="btns">${btn('shop','Obchod',{i:'mince',s:'jídlo, léky, výbava'})}${btn('sleep','Jít spát',{i:'mesic',s:`nejméně ${NAP/MIN} minut`})}</div>`}
 function pGames(){return`<h2>Co si zahrajete?</h2><div class="btns one">${Object.entries(MINIHRY).filter(([k])=>hratelna(k)).map(([k,h])=>btn('play:'+k,h.n,{i:h.ikona,s:`${h.popis}, rekord ${S[h.rekord]}${h.objevena?'. Hra na konzoli':''}`})).join('')}</div>${S.konzole?'<p>Konzole vystačí jen na jednu hru. Vyber si, kterou chceš hrát.</p>':''}${btn('home','Zpátky')}`}
-function pGame(){const g=game,h=MINIHRY[g.type];if(g.done)return`<h2>${vyhral(g)?h.vyhra:h.prohra}</h2><p>${h.body}: ${g.score}${h.cil?` z ${h.cil}`:''}. ${g.done.rec?'To je nový rekord!':`Rekord je ${S[h.rekord]}.`}</p>${vtipP(g.done.h)}<div class="fb ${g.score?'ok':''}"><strong>${g.score?`Radost ${g.done.joy?`+${g.done.joy} %`:'je na maximu'}`:'Bez bodu se radost nezvedne. Zkus to znovu!'}</strong></div>${h.pak&&!hratelna(g.type)?`<p>${h.pak}</p>`:''}<div class="btns">${hratelna(g.type)?btn('play:'+g.type,'Ještě jednou'):''}${btn('games','Jiná hra')}</div>${btn('home','Domů',{c:'go'})}`;
- return`<div class="row"><h2>${h.n}</h2><strong>${h.body}: <span id="gs">${g.score}</span>${h.cil?` z ${h.cil}`:''}</strong></div>${h.panel()}${btn('gend','Skončit')}`}
+function pGame(){const g=game,h=MINIHRY[g.type];if(g.done)return`<h2>${g.done.rec?'Nový rekord!':h.prohra}</h2><p>${h.body}: ${g.score}.${g.done.rec?'':` Rekord je ${S[h.rekord]}.`}</p>${vtipP(g.done.h)}<div class="fb ${g.score?'ok':''}"><strong>${g.score?`Radost ${g.done.joy?`+${g.done.joy} %`:'je na maximu'}`:'Bez bodu se radost nezvedne. Zkus to znovu!'}</strong></div>${h.pak&&!hratelna(g.type)?`<p>${h.pak}</p>`:''}<div class="btns">${hratelna(g.type)?btn('play:'+g.type,'Ještě jednou'):''}${btn('games','Jiná hra')}</div>${btn('home','Domů',{c:'go'})}`;
+ return`<div class="row"><h2>${h.n}</h2><strong>${h.body}: <span id="gs">${g.score}</span></strong></div>${h.panel()}${btn('gend','Skončit')}`}
 function pSleepQ(){return`<h2>Uložit ke spánku?</h2><p>${esc(S.name)} pak bude spát nejméně ${NAP/MIN} minut.</p><div class="btns">${btn('sleepyes','Dobrou noc',{c:'go'})}${btn('home','Ještě ne')}</div>`}
 /* obklad i mytí jsou za správnou odpověď */
 function pCare(){const c=S.care,my=c.co==='myti',h=`<h2>${my?'Mytí':'Bylinkový obklad'}</h2>`;return c.q?h+qBox(c.q,'care'):`${h}${fbBox(c.fb)}<div class="btns">${my?(S.clean<100?btn('wash','Zkusit znovu',{i:'kapka'}):''):btn('herb','Další obklad',{d:S.hp>=maxHp(S)})}${btn('home','Hotovo',{c:'go'})}</div>`}
@@ -157,9 +157,12 @@ addEventListener('keydown',e=>{
 /* ===== Nastavení ===== */
 /* během povinného spánku začít znovu nejde, jinak by se dal obejít */
 const spi=()=>S.sleep!=null&&napLeft(S,Date.now())>0;
+/* hry na konzoli zůstanou překvapením, dokud je hráč neobjeví; jejich rekord je pak vidět i bez konzole */
+const rekordy=()=>Object.entries(MINIHRY).filter(([k,h])=>S[h.rekord]>0||hratelna(k)).map(([,h])=>[h.n,S[h.rekord]]);
 function cfg(){
   $('dlgIn').innerHTML=`<h2>Nastavení</h2>${S?`<label class="chk"><input type="checkbox" id="sz"${S.sound?' checked':''}>Zvuky</label>
-  <p>Správně ${S.stats[0]}, špatně ${S.stats[1]}.</p>
+  <h3>Rekordy v minihrách</h3><ul class="rekordy">${rekordy().map(([n,r])=>`<li><span>${n}</span><strong>${r}</strong></li>`).join('')}</ul>
+  <p>Úlohy: správně ${S.stats[0]}, špatně ${S.stats[1]}.</p>
   <p>Klávesnice: 1 až 9 vybírá tlačítka a odpovědi, mezerník mačká červené tlačítko, W A S D nebo šipky chodí po mapě, Q je zpátky (v souboji obrana), E je schopnost (na mapě lektvar).</p>`:'<p>Zvuky půjdou nastavit, až si vybereš postavičku.</p>'}
   <button type="button" class="b go" id="dc">Zavřít</button>
   ${!S?'':wipe?`<p><strong>Opravdu začít znovu?</strong> ${esc(S.name)} i celý postup se smažou a nepůjdou vrátit.</p><div class="btns"><button type="button" class="b" id="dw">Ano, smazat vše</button><button type="button" class="b" id="dn">Ne, hrát dál</button></div>`
@@ -189,4 +192,4 @@ addEventListener('storage',e=>{if(e.key===KEY){game=null;S=read();render()}});
 
 S=read();late();render();draw();requestAnimationFrame(loop);setInterval(second,1000);
 /* pro testy */
-window.HRA={newBludiste,bStep,HLASKY,hlaska,zachyt,muzeDolu,dolu,vycerpani,petArt,stupen,PROMENY,MINIHRY,newPravek,pStep,skok,uder,PRAMON,PLOS,czQ,kindOf,poolOf,miss,weak,malus,BAL,newTennis,tStep,newGame,flap,gStep,reward,GOAL,get game(){return game},KINDS,ITEMS,MON,FLOORS,BANK,LIMIT,NAP,forms,mathId,mixG,mathQ,nextQ,build,mark,fresh,maxHp,canGo,feed,wash,bandage,buy,heal,tick,goSleep,wake,napLeft,makeRun,dist,move,act,answer,bank,validate,need,cond,save,second,get S(){return S},set S(x){S=x;render()},doAct,render};
+window.HRA={newBludiste,bStep,HLASKY,hlaska,zachyt,muzeDolu,dolu,vycerpani,petArt,stupen,PROMENY,MINIHRY,newPravek,pStep,skok,uder,PRAMON,PLOS,czQ,kindOf,poolOf,miss,weak,malus,BAL,newTennis,tStep,newGame,flap,gStep,reward,get game(){return game},KINDS,ITEMS,MON,FLOORS,BANK,LIMIT,NAP,forms,mathId,mixG,mathQ,nextQ,build,mark,fresh,maxHp,canGo,feed,wash,bandage,buy,heal,tick,goSleep,wake,napLeft,makeRun,dist,move,act,answer,bank,validate,need,cond,save,second,get S(){return S},set S(x){S=x;render()},doAct,render};

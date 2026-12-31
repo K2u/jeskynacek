@@ -5,10 +5,10 @@
      nova() = počáteční stav, vždy s type (stejný jako klíč), phase:'ready' a score:0;
      krok(g,r) = jeden krok, 60 za sekundu, vrací '' | název události | 'konec';
      efekt(g,e) = zvuk a jiskry k události; kresli(t) = celý obrázek;
-     cil = kolik bodů je výhra (null = hraje se jen o rekord), nepovinně objevena(s) = kdy je v nabídce, pak = věta po dohrání, když už hrát nejde;
-     body = slovo u skóre, vyhra a prohra = nadpis po konci, panel() = návod a tlačítka;
+     každá hra běží, dokud hráč neprohraje, a hraje se o rekord; nepovinně objevena(s) = kdy je v nabídce, pak = věta po dohrání, když už hrát nejde;
+     body = slovo u skóre, prohra = nadpis po konci bez rekordu, panel() = návod a tlačítka;
      ovládání: stisk(g,e), klavesa(g,e), nepovinně pohyb(g,e), klavesaKonec(g,e), pusteni(g). */
-const GOAL=15, MINIHRY={};
+const MINIHRY={};
 /* bez jediného bodu se radost nezvedne (a neubude ani sytost) */
 function reward(s,g){if(!g.score)return{joy:0,rec:false};const o=s.joy,b=(MINIHRY[g.type]||MINIHRY.let).rekord,rec=g.score>s[b];s.joy=clamp(s.joy+10+g.score*5,0,100);if(rec)s[b]=g.score;tire(s,6,0);return{joy:s.joy-o,rec}}
 
@@ -19,11 +19,10 @@ function stepGame(t){
   if($('dlg').open)gAcc=0;else gAcc+=dt;
   while(gAcc>=16.6){gAcc-=16.6;const e=MINIHRY[g.type].krok(g,Math.random);
     if(e&&e!=='konec'){MINIHRY[g.type].efekt(g,e);if($('gs'))$('gs').textContent=g.score}
-    if(e==='konec'){if(!vyhral(g))shake=10;endGame();save();render();break}}
+    if(e==='konec'){shake=10;endGame();save();render();break}}
 }
 const hratelna=k=>{const h=MINIHRY[k];return!!h&&(!h.objevena||h.objevena(S))};
-const vyhral=g=>{const c=MINIHRY[g.type].cil;return c?g.score>=c:!!(g.done&&g.done.rec)};
-function endGame(){if(!game||game.done)return;game.phase='over';game.done=reward(S,game);game.done.t=performance.now();game.done.h=hlaska(game.score?'hra':'hra-nula',S.kind);cv.classList.remove('fly');snd(vyhral(game)?'win':'no')}
+function endGame(){if(!game||game.done)return;game.phase='over';game.done=reward(S,game);game.done.t=performance.now();game.done.h=hlaska(game.score?'hra':'hra-nula',S.kind);cv.classList.remove('fly');snd(game.done.rec?'win':'no')}
 /* hry na konzoli: hráč si vybere jednu,
    první dotek nebo klávesa ji spustí a teprve tím konzoli spotřebuje */
 const zacni=g=>{if(g.phase==='ready'){g.phase='run';S.konzole=false;save()}};

@@ -12,11 +12,11 @@ function tStep(g,r){
   const px=g.bx;g.bx+=g.vx;g.by+=g.vy;
   if(g.by<13){g.by=13;g.vy=Math.abs(g.vy);e='odraz'}
   if(g.by>115){g.by=115;g.vy=-Math.abs(g.vy);e='odraz'}
-  const hit=(y,s)=>{g.sp=Math.min(2.1,g.sp+.05);g.vx=s*g.sp;g.vy=clamp((g.by-y)/PADH*g.sp*.8+(r()-.5)*.3,-g.sp*.85,g.sp*.85)};
+  const hit=(y,s)=>{g.sp=Math.min(3.2,g.sp+(g.sp<2.1?.05:.02));g.vx=s*g.sp;g.vy=clamp((g.by-y)/PADH*g.sp*.8+(r()-.5)*.3,-g.sp*.85,g.sp*.85)};
   if(g.vx<0&&px-3>=PADX+4&&g.bx-3<PADX+4&&Math.abs(g.by-g.y)<=PADH+3){g.bx=PADX+7;hit(g.y,1);g.aim=(r()-.5)*24;g.score++;e='bod'}
   else if(g.vx>0&&px+3<=OPPX&&g.bx+3>OPPX&&Math.abs(g.by-g.oy)<=PADH+3){g.bx=OPPX-3;hit(g.oy,-1);e='odraz'}
-  if(g.bx>181){g.score=Math.min(GOAL,g.score+3);g.bx=96;g.by=64;g.vx=g.sp;g.vy=(r()-.5)*g.sp;e='gol'}
-  if(g.bx<11||g.score>=GOAL){g.phase='over';e='konec'}
+  if(g.bx>181){g.score+=3;g.bx=96;g.by=64;g.vx=g.sp;g.vy=(r()-.5)*g.sp;e='gol'}
+  if(g.bx<11){g.phase='over';e='konec'}
   return e;
 }
 function drawTennis(){
@@ -32,13 +32,13 @@ function drawTennis(){
 }
 const aimAt=(g,e)=>{const b=cv.getBoundingClientRect();g.to=(e.clientY-b.top)/b.height*H;g.dir=0};
 const KD={ArrowUp:-1,w:-1,W:-1,ArrowDown:1,s:1,S:1};
-MINIHRY.tenis={n:'Tenis',popis:'ubraň svou zeď',ikona:'stit',rekord:'best2',body:'Body',vyhra:'Zeď je ubráněná!',prohra:'Míček trefil zeď',cil:GOAL,
+MINIHRY.tenis={n:'Tenis',popis:'ubraň svou zeď',ikona:'stit',rekord:'best2',body:'Body',prohra:'Míček trefil zeď',
   nova:newTennis,krok:tStep,kresli:drawTennis,
   efekt(g,e){
     if(e==='bod'){snd('coin');burst(PADX+6,g.by,['#f2b63d','#fff'],8)}
     if(e==='odraz')snd('click');
     if(e==='gol'){snd('win');burst(180,g.oy,['#c93c22','#f2b63d'],20);num(140,40,'+3','#ffd84d')}},
-  panel:()=>`<p>Táhni prstem nebo myší po obrázku, drž tlačítka nebo šipky. Za odražený míček je bod, za zásah skřetovy zdi tři.</p><div class="btns hold"><button type="button" class="b go" data-dir="-1" tabindex="-1">Nahoru</button><button type="button" class="b go" data-dir="1" tabindex="-1">Dolů</button></div>`,
+  panel:()=>`<p>Táhni prstem nebo myší po obrázku, drž tlačítka nebo šipky. Za odražený míček je bod, za zásah skřetovy zdi tři. Hraje se, dokud míček netrefí tvou zeď.</p><div class="btns hold"><button type="button" class="b go" data-dir="-1" tabindex="-1">Nahoru</button><button type="button" class="b go" data-dir="1" tabindex="-1">Dolů</button></div>`,
   stisk(g,e){const d=e.target.closest('[data-dir]');if(e.target!==cv&&!d)return;e.preventDefault();if(g.phase==='ready')g.phase='run';if(d){g.dir=+d.dataset.dir;g.to=null}else aimAt(g,e)},
   pohyb(g,e){if(g.phase==='run')aimAt(g,e)},
   klavesa(g,e){if(e.key!==' '&&!KD[e.key])return;e.preventDefault();if(g.phase==='ready')g.phase='run';if(KD[e.key]){g.dir=KD[e.key];g.to=null}},

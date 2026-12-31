@@ -10,16 +10,16 @@ function gStep(g,r){
   if(g.phase!=='run')return'';
   g.v=Math.min(2.1,g.v+.1);g.y+=g.v;if(g.y<12){g.y=12;g.v=0}
   const l=g.pipes[g.pipes.length-1];
-  if(g.left<GOAL&&(!l||l.x+g.gap<205)){g.pipes.push({x:l?l.x+g.gap:205,c:nextGap(g.last,r),h:g.left<5?29:g.left<10?27:25,ok:false});
+  if(!l||l.x+g.gap<205){g.pipes.push({x:l?l.x+g.gap:205,c:nextGap(g.last,r),h:g.left<5?29:g.left<10?27:25,ok:false});
     g.last=[g.pipes[g.pipes.length-1].c,...g.last].slice(0,2);g.left++;g.gap=g.left<5?ri(70,80,r):g.left<10?ri(64,76,r):ri(60,72,r)}
   let e='',hit=false;
-  const sp=.95+g.score*.018;
+  const sp=Math.min(1.4,.95+g.score*.018); // od 25. překážky už nezrychluje
   for(const q of g.pipes){q.x-=sp;
     if(!q.ok&&q.x+18<PX-9){q.ok=true;g.score++;e='bod'}
     if(q.x<PX+8&&q.x+18>PX-8&&(g.y-9<q.c-q.h||g.y+9>q.c+q.h))hit=true}
   g.pipes=g.pipes.filter(q=>q.x>-20);
   if(g.y>108){g.y=108;hit=true}
-  if(hit||g.score>=GOAL){g.phase='over';e='konec'}
+  if(hit){g.phase='over';e='konec'}
   return e;
 }
 function drawFly(t){
@@ -36,9 +36,9 @@ function drawFly(t){
     G.drawImage(a,PX-a.width/2,y-a.height/2)}
   if(g.phase==='ready'){G.font='bold 13px "Trebuchet MS",sans-serif';G.textAlign='center';G.fillStyle='#2a1a2c';G.fillText('Klepni a leť!',118,62);G.textAlign='left'}
 }
-MINIHRY.let={n:'Létání',popis:'proleť mezi sloupy',ikona:'radost',rekord:'best',body:'Překážky',vyhra:'Skvělý let!',prohra:'Konec letu',cil:GOAL,
+MINIHRY.let={n:'Létání',popis:'proleť mezi sloupy',ikona:'radost',rekord:'best',body:'Překážky',prohra:'Konec letu',
   nova:newGame,krok:gStep,kresli:drawFly,
   efekt(g,e){if(e==='bod'){snd('coin');burst(PX,g.y,['#f2b63d','#fff'],8)}},
-  panel:()=>`<p>Klepej na obrázek nebo na tlačítko, na počítači stačí mezerník. Proleť mezi sloupy, první náraz let ukončí.</p><button type="button" class="b go" id="flap" tabindex="-1">Mávnout</button>`,
+  panel:()=>`<p>Klepej na obrázek nebo na tlačítko, na počítači stačí mezerník. Proleť mezi sloupy, první náraz let ukončí. Jak daleko doletíš?</p><button type="button" class="b go" id="flap" tabindex="-1">Mávnout</button>`,
   stisk(g,e){if(e.target===cv||e.target.closest('#flap')){e.preventDefault();flap(g)}},
   klavesa(g,e){if([' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();if(!e.repeat)flap(g)}}};
