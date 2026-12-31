@@ -30,13 +30,14 @@ function pHome(){const g=canGo(S);return`<div class="row"><h2>${esc(S.name)}</h2
  <p>Úroveň ${S.lvl}, zkušenosti ${S.xp} z ${need(S)}. </p>${malus(S)?`<p class="malus">${malus(S)}</p>`:''}
  <div class="btns">${btn('feed','Dát kaši',{i:'jidlo',s:'zdarma',d:S.food>=100})}${btn('meat','Dát maso',{i:'maso',s:`máš ${S.items.maso}`,d:!S.items.maso||S.food>=100})}
  ${btn('bandage','Obvázat',{i:'obvaz',s:`máš ${S.items.obvaz}`,d:!S.items.obvaz||S.hp>=maxHp(S)})}${btn('herb','Bylinkový obklad',{i:'srdce',s:'za správnou odpověď',d:S.hp>=maxHp(S)})}
- ${btn('wash','Umýt',{i:'kapka',s:'zdarma',d:S.clean>=100})}${btn('games','Hrát si',{i:'radost',s:'zvedne radost'})}</div>
+ ${btn('wash','Umýt',{i:'kapka',s:'za správnou odpověď',d:S.clean>=100})}${btn('games','Hrát si',{i:'radost',s:'zvedne radost'})}</div>
  ${btn('floors','Na výpravu',{i:'mec',c:'go',d:!!g,s:g})}<div class="btns">${btn('shop','Obchod',{i:'mince',s:'jídlo, léky, výbava'})}${btn('sleep','Jít spát',{i:'mesic',s:`nejméně ${NAP/MIN} minut`})}</div>`}
 function pGames(){return`<h2>Co si zahrajete?</h2><div class="btns one">${Object.entries(MINIHRY).filter(([k])=>hratelna(k)).map(([k,h])=>btn('play:'+k,h.n,{i:h.ikona,s:`${h.popis}, rekord ${S[h.rekord]}${h.objevena?'. Jen na jednu hru!':''}`})).join('')}</div>${btn('home','Zpátky')}`}
 function pGame(){const g=game,h=MINIHRY[g.type];if(g.done)return`<h2>${vyhral(g)?h.vyhra:h.prohra}</h2><p>${h.body}: ${g.score}${h.cil?` z ${h.cil}`:''}. ${g.done.rec?'To je nový rekord!':`Rekord je ${S[h.rekord]}.`}</p><div class="fb ${g.score?'ok':''}"><strong>${g.score?`Radost ${g.done.joy?`+${g.done.joy} %`:'je na maximu'}`:'Bez bodu se radost nezvedne. Zkus to znovu!'}</strong></div>${h.pak&&!hratelna(g.type)?`<p>${h.pak}</p>`:''}<div class="btns">${hratelna(g.type)?btn('play:'+g.type,'Ještě jednou'):''}${btn('games','Jiná hra')}</div>${btn('home','Domů',{c:'go'})}`;
  return`<div class="row"><h2>${h.n}</h2><strong>${h.body}: <span id="gs">${g.score}</span>${h.cil?` z ${h.cil}`:''}</strong></div>${h.panel()}${btn('gend','Skončit')}`}
 function pSleepQ(){return`<h2>Uložit ke spánku?</h2><p>${esc(S.name)} pak bude spát nejméně ${NAP/MIN} minut.</p><div class="btns">${btn('sleepyes','Dobrou noc',{c:'go'})}${btn('home','Ještě ne')}</div>`}
-function pCare(){const c=S.care;return c.q?`<h2>Bylinkový obklad</h2>${qBox(c.q,'care')}`:`<h2>Bylinkový obklad</h2>${fbBox(c.fb)}<div class="btns">${btn('herb','Další obklad',{d:S.hp>=maxHp(S)})}${btn('home','Hotovo',{c:'go'})}</div>`}
+/* obklad i mytí jsou za správnou odpověď */
+function pCare(){const c=S.care,my=c.co==='myti',h=`<h2>${my?'Mytí':'Bylinkový obklad'}</h2>`;return c.q?h+qBox(c.q,'care'):`${h}${fbBox(c.fb)}<div class="btns">${my?(S.clean<100?btn('wash','Zkusit znovu',{i:'kapka'}):''):btn('herb','Další obklad',{d:S.hp>=maxHp(S)})}${btn('home','Hotovo',{c:'go'})}</div>`}
 function pShop(){return`<div class="row"><h2>Obchod</h2><strong>${ico('mince')} ${S.coins}</strong></div><div class="btns">
  ${Object.keys(ITEMS).map(k=>btn('buy:'+k,ITEMS[k].n,{i:k,s:`${coinsT(ITEMS[k].c)}, máš ${S.items[k]}`,d:S.coins<ITEMS[k].c})).join('')}
  ${btn('buy:pow','Lepší drápy',{i:'mec',s:`${coinsT(40*(S.pow+1))}, útok +1,5`,d:S.coins<40*(S.pow+1)})}${btn('buy:arm','Pevnější brnění',{i:'stit',s:`${coinsT(40*(S.arm+1))}, obrana +0,8`,d:S.coins<40*(S.arm+1)})}${btn('home','Zpátky domů',{c:'go'})}</div>`}
@@ -85,10 +86,12 @@ function doAct(a){
   else if(k==='understood'){if(S.run&&S.run.fight&&S.run.fight.fb)S.run.fight.fb=null}
   else if(S.sleep!=null)return;
   else if(k==='feed'||k==='meat'){if(feed(S,k==='meat')){pet(['#e8932e','#f3e3bf']);snd('eat')}}
-  else if(k==='wash'){if(wash(S)){pet(['#8fd0dc','#fff']);snd('wash')}}
+  else if(k==='wash'){if(S.clean<100)S.care={co:'myti',q:nextQ(S,R)}}
   else if(k==='bandage'){if(bandage(S)){pet(['#fff','#9be08a']);snd('coin')}}
   else if(k==='herb'){if(S.hp<maxHp(S))S.care={q:nextQ(S,R)}}
-  else if(k==='care'){const q=S.care&&S.care.q;if(q){const ok=+v===q.ok;mark(S,q,ok,+v);if(ok){const h=heal(S,maxHp(S)*.2);S.care={fb:{k:'ok',t:`Správně! Zdraví +${h}.`}};num(84,60,'+'+h,'#9be08a');pet(['#9be08a','#fff']);snd('ok')}else{S.care={fb:miss(q,+v)};snd('no')}}}
+  else if(k==='care'){const q=S.care&&S.care.q;if(q){const ok=+v===q.ok;mark(S,q,ok,+v);
+    if(S.care.co==='myti'){if(ok){wash(S);pet(['#8fd0dc','#fff']);snd('wash')}else snd('no');S.care={co:'myti',fb:ok?{k:'ok',t:'Správně! '+S.name+' se leskne čistotou.'}:{...miss(q,+v),t:miss(q,+v).t+' Špína zůstává.'}}}
+    else if(ok){const h=heal(S,maxHp(S)*.2);S.care={fb:{k:'ok',t:`Správně! Zdraví +${h}.`}};num(84,60,'+'+h,'#9be08a');pet(['#9be08a','#fff']);snd('ok')}else{S.care={fb:miss(q,+v)};snd('no')}}}
   else if(k==='games'){game=null;view=k}
   else if(k==='play'){if(!S.run&&hratelna(v)){game=MINIHRY[v].nova();gAcc=0;gLast=performance.now();cv.classList.add('fly');kb=false}}
   else if(k==='gend')endGame();
