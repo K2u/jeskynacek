@@ -5,6 +5,8 @@ const KINDS={
   drak:{n:'Dráček',d:'Silný útok',atk:11,def:2,hp:50,sp:'Ohnivý dech',sd:'velké poškození'},
   golem:{n:'Golem',d:'Pevná obrana',atk:8.5,def:4,hp:62,sp:'Kamenný štít',sd:'úder a blok příštího zásahu'},
   vila:{n:'Lesní víla',d:'Umí léčit',atk:9.5,def:2.5,hp:52,sp:'Léčivá rosa',sd:'obnoví zdraví'}};
+/* od těchto úrovní se postavička promění; mění se jen vzhled, ne síla */
+const PROMENY=[5,10,20], stupen=lvl=>PROMENY.filter(x=>lvl>=x).length;
 const ITEMS={maso:{n:'Pečené maso',c:12},obvaz:{n:'Obvaz',c:15},lektvar:{n:'Lektvar',c:20}};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), pick=(a,r)=>a[Math.floor(r()*a.length)];
 const ri=(a,b,r)=>a+Math.floor(r()*(b-a+1));

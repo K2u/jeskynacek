@@ -13,7 +13,7 @@ const GOAL=15, MINIHRY={};
 function reward(s,g){if(!g.score)return{joy:0,rec:false};const o=s.joy,b=(MINIHRY[g.type]||MINIHRY.let).rekord,rec=g.score>s[b];s.joy=clamp(s.joy+10+g.score*5,0,100);if(rec)s[b]=g.score;tire(s,6,0);return{joy:s.joy-o,rec}}
 
 let game=null,gAcc=0,gLast=0;
-const mini=k=>cache['m'+k]||(cache['m'+k]=(()=>{const a=new Art(.62);PET[k](a,'ok');return a.done()})());
+const mini=k=>{const s=stupen(S.lvl);return cache['m'+k+s]||(cache['m'+k+s]=(()=>{const a=new Art(.62);PET[k](a,'ok',s);return a.done()})())};
 function stepGame(t){
   const g=game,dt=clamp(t-gLast,0,60);gLast=t;
   if($('dlg').open)gAcc=0;else gAcc+=dt;

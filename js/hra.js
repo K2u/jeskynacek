@@ -114,7 +114,7 @@ function win(s,r,ev){
   const run=s.run,m=run.fight.m,c=ri(4,8,r)+run.floor*3+(m.boss?20:Math.round((m.rel||0)*4)),x=Math.round((10+run.floor*7)*(m.boss?2.5:1));
   const it=m.boss||r()<.3?pick(Object.keys(ITEMS),r):null;
   run.loot.coins+=c;if(it)addLoot(run,it);run.rooms[run.at].done=true;run.fight=null;tire(s,8,10);bored(s,10);
-  const up=gainXp(s,x);s.notice={k:'win',m:m.n,c,x,it,up,lvl:s.lvl};
+  const byl=stupen(s.lvl),up=gainXp(s,x);s.notice={k:'win',m:m.n,c,x,it,up,lvl:s.lvl,promena:stupen(s.lvl)>byl?stupen(s.lvl):0};
   if(m.boss){s.notice.boss=run.floor;s.notice.first=s.floor===run.floor&&!s.won;if(run.floor===FLOORS.length)s.won=true;s.floor=Math.max(s.floor,Math.min(FLOORS.length,run.floor+1));s.notice.loot=run.loot;bank(s);
     /* boss hlídá herní konzoli; vystačí na jednu hru a doma může být jen jedna */
     s.notice.konzole=s.konzole?'doma':'nova';s.konzole=true}

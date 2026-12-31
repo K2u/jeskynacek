@@ -24,6 +24,7 @@ function pNotice(n){
   if(n.k==='lose')return`<h2>${esc(n.m)} vyhrává</h2><p>${esc(S.name)} se vrací domů. Bolí to, kručí v břiše, všude je bláto a nálada je pryč.</p>${n.fb&&n.fb.rule?fbBox(n.fb):''}<p>Ztracená kořist: ${esc(lootT({coins:n.c,items:n.lost.reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{})})).replace('zatím nic','žádná')}. Zkušenosti zůstávají.</p>${btn('ok','Domů',{c:'go'})}`;
   return`<h2>${n.boss===FLOORS.length&&n.first?'Podzemí je zachráněné!':`${esc(n.m)} je pryč!`}</h2><p>${ico('mince')} ${coinsT(n.c)} &nbsp; ${ico('hvezda')} ${n.x} zkušeností${n.it?` &nbsp; ${ico(n.it)} ${ITEMS[n.it].n}`:''}</p>
   ${n.up?`<div class="fb ok"><strong>Nová úroveň ${n.lvl}!</strong> Větší síla, obrana i zdraví.</div>`:''}
+  ${n.promena?`<div class="fb nalez promena"><canvas width="48" height="48" data-pet="${S.kind}" data-st="${n.promena}"></canvas><strong>${esc(S.name)} má novou podobu!</strong></div>`:''}
   ${n.boss?`<p>Domů si nesete: ${esc(lootT(n.loot))}.${n.first&&n.boss<FLOORS.length?` Otevírá se patro ${n.boss+1}: ${FLOORS[n.boss].n}.`:n.boss===FLOORS.length?' Všechna patra můžeš procházet znovu.':''}</p>`:''}${n.konzole?`<div class="fb nalez">${ico('konzole')}<strong>${n.konzole==='nova'?(n.boss?'V pokladu':'Na zemi')+' leží něco zvláštního… herní konzole! Čeká doma v pokoji a vystačí na jednu hru.':'Herní konzole už čeká doma v pokoji. Nejdřív si na ní zahraj, pak můžeš najít další.'}</strong></div>`:''}${btn('ok','Pokračovat',{c:'go'})}`}
 function pSleep(){const l=napLeft(S,Date.now());return`<h2>${esc(S.name)} spí</h2>${l?`<p class="q num" id="nap">${mmss(l)}</p><p>Potom půjde vzbudit. Spánek běží, i když hru zavřeš, a může trvat, jak dlouho chceš.</p>`:'<p>Energie je zpátky. Můžete vstávat, nebo ještě chvíli odpočívat.</p>'}${btn('wake','Vzbudit',{c:'go',d:l>0})}`}
 function pHome(){const g=canGo(S);return`<div class="row"><h2>${esc(S.name)}</h2><strong>${ico('mince')} ${S.coins}</strong></div>
@@ -57,7 +58,7 @@ function pFight(){const f=S.run.fight,K=KINDS[S.kind];
 function render(){
   bars();
   $('panel').innerHTML=!S?pCreate():S.notice?pNotice(S.notice):S.sleep!=null?pSleep():S.run?(S.run.fight?pFight():pMap()):game?pGame():S.care?pCare():view==='shop'?pShop():view==='floors'?pFloors():view==='games'?pGames():view==='sleep'?pSleepQ():pHome();
-  $('panel').querySelectorAll('[data-pet]').forEach(c=>c.getContext('2d').drawImage(petArt(c.dataset.pet,'ok'),0,0));
+  $('panel').querySelectorAll('[data-pet]').forEach(c=>c.getContext('2d').drawImage(petArt(c.dataset.pet,'ok',+c.dataset.st||0),0,0));
   if(kb){const b=$('panel').querySelector('button:not(:disabled)');if(b)b.focus()}
 }
 function play(ev){
@@ -174,4 +175,4 @@ addEventListener('storage',e=>{if(e.key===KEY){game=null;S=read();render()}});
 
 S=read();late();render();draw();requestAnimationFrame(loop);setInterval(second,1000);
 /* pro testy */
-window.HRA={MINIHRY,newPravek,pStep,skok,uder,PRAMON,PLOS,czQ,kindOf,poolOf,miss,weak,malus,BAL,newTennis,tStep,newGame,flap,gStep,reward,GOAL,get game(){return game},KINDS,ITEMS,MON,FLOORS,BANK,LIMIT,NAP,forms,mathId,mixG,mathQ,nextQ,build,mark,fresh,maxHp,canGo,feed,wash,bandage,buy,heal,tick,goSleep,wake,napLeft,makeRun,dist,move,act,answer,bank,validate,need,cond,save,second,get S(){return S},set S(x){S=x;render()},doAct,render};
+window.HRA={petArt,stupen,PROMENY,MINIHRY,newPravek,pStep,skok,uder,PRAMON,PLOS,czQ,kindOf,poolOf,miss,weak,malus,BAL,newTennis,tStep,newGame,flap,gStep,reward,GOAL,get game(){return game},KINDS,ITEMS,MON,FLOORS,BANK,LIMIT,NAP,forms,mathId,mixG,mathQ,nextQ,build,mark,fresh,maxHp,canGo,feed,wash,bandage,buy,heal,tick,goSleep,wake,napLeft,makeRun,dist,move,act,answer,bank,validate,need,cond,save,second,get S(){return S},set S(x){S=x;render()},doAct,render};
