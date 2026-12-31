@@ -46,7 +46,8 @@ T('valid null',H.validate({v:1})===null&&H.validate(null)===null);
 let w=0;for(let n=0;n<300;n++){const s=mk(1,'boj');for(let i=0;i<8;i++){H.act(s,'obrana',R);H.answer(s,s.run.fight.q.ok,R);if(s.run.fight.wind)w++}}T('1. patro bez napřahování',w===0);
 const avg=(wind,mode)=>{let x=0;for(let n=0;n<600;n++){const s=mk(3,'boj'),f=s.run.fight;f.hp=9999;f.wind=wind;H.act(s,mode[0],R);H.answer(s,mode[1]?f.q.ok:(f.q.ok+1)%f.q.opts.length,R);x+=f.last}return (x/600).toFixed(1)};
 out.push('zásah běžný/silný: útok '+avg(false,['utok',1])+'/'+avg(true,['utok',1])+' obrana správně '+avg(false,['obrana',1])+'/'+avg(true,['obrana',1])+' špatně '+avg(false,['obrana',0])+'/'+avg(true,['obrana',0]));
-const by={};for(let n=0;n<4000;n++){const s=mk(1+n%5,'boj'),m=s.run.fight.m;(by[m.pw]=by[m.pw]||[]).push(m.atk)}out.push('síla→útok '+Object.keys(by).map(k=>k+':'+(by[k].reduce((a,b)=>a+b)/by[k].length).toFixed(1)).join(' '))}
+const by={};for(let n=0;n<4000;n++){const s=mk(1+n%5,'boj'),m=s.run.fight.m;(by[m.pw]=by[m.pw]||[]).push(m.atk)}{const pr=k=>by[k].reduce((a,b)=>a+b)/by[k].length;T('2. patro je znatelně těžší',pr(4)>pr(3)*1.2)}
+out.push('síla→útok '+Object.keys(by).map(k=>k+':'+(by[k].reduce((a,b)=>a+b)/by[k].length).toFixed(1)).join(' '))}
 
 {const s=H.fresh('a','drak');s.food=s.clean=s.joy=50;T('bez postihu',H.cond(s)===1&&H.weak(s)===1&&H.malus(s)==='');
 s.food=0;T('hlad jen útok',Math.abs(H.cond(s)-.4)<1e-9&&H.weak(s)===1);s.food=50;s.clean=0;T('špína jen obrana',H.cond(s)===1&&Math.abs(H.weak(s)-1.6)<1e-9);

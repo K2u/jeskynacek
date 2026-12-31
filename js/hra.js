@@ -60,8 +60,8 @@ function makeRun(floor,r){
 }
 /* rel = hloubka místnosti 0 až 1; síla plynule roste místnost od místnosti i patro od patra */
 function spawn(floor,boss,r,rel=0){
-  const F=FLOORS[floor-1],k=boss?F.boss[0]:pick(F.mon,r),b=MON[k],pos=boss?floor-1:floor-1.4+rel*.9;
-  return{k,n:boss?F.boss[1]:b.n,boss,rel,pw:boss?0:(floor-1)*3+1+Math.round(rel*2),heavy:boss||floor>1,max:Math.round(b.hp*BAL.hp*(1+pos*.52)*(boss?1.9:1)),atk:b.atk*(1+pos*.36)*(boss?1.15:1)};
+  const F=FLOORS[floor-1],k=boss?F.boss[0]:pick(F.mon,r),b=MON[k],up=floor>1?BAL.deep:1,pos=boss?floor-1:floor-1.4+rel*.9;
+  return{k,n:boss?F.boss[1]:b.n,boss,rel,pw:boss?0:(floor-1)*3+1+Math.round(rel*2),heavy:boss||floor>1,max:Math.round(b.hp*BAL.hp*(1+pos*BAL.hpUp)*up*(boss?1.9:1)),atk:b.atk*(1+pos*BAL.atkUp)*up*(boss?1.15:1)};
 }
 const addLoot=(run,k)=>run.loot.items[k]=(run.loot.items[k]||0)+1;
 function move(s,to,r){
@@ -74,8 +74,9 @@ function move(s,to,r){
 }
 
 /* ===== Souboj ===== */
-/* vyvážení: síla příšer, vliv obrany postavičky, násobek mocné rány, kolik projde při správné a špatné obraně, šance na nápřah */
-const BAL={atk:1.6,def:.6,big:2.6,guard:.27,bad:.8,wind:.4,hp:1.5};
+/* vyvážení: síla příšer, vliv obrany postavičky, násobek mocné rány, kolik projde při správné a špatné obraně, šance na nápřah;
+   hpUp a atkUp = růst zdraví a útoku příšer za každé patro, deep = skok od 2. patra dál, streak = o kolik zesílí útok každá správná odpověď v řadě (nejvýš pětkrát) */
+const BAL={atk:1.6,def:.6,big:2.6,guard:.27,bad:.8,wind:.4,hp:1.5,hpUp:.6,atkUp:.55,deep:1.3,streak:.2};
 function act(s,a,r){
   const f=s.run&&s.run.fight;if(!f||f.q)return null;
   if(a==='utok'||a==='obrana'||(a==='spec'&&f.charge>=3)){f.act=a;f.fb=null;f.q=nextQ(s,r);return[]}
@@ -86,7 +87,7 @@ function answer(s,i,r){
   const f=s.run&&s.run.fight;if(!f||!f.q)return null;
   const q=f.q,ok=i===q.ok,ev=[],run=s.run;f.q=null;mark(s,q,ok,i);
   if(!ok){run.streak=0;if(f.act==='spec')f.charge=1;if(f.act==='obrana')f.guard=BAL.bad;f.fb={...miss(q,i),wait:true};return foeTurn(s,r,[{t:f.act==='obrana'?'bad':'miss'}])}
-  const bonus=1+Math.min(run.streak,5)*.1;run.streak++;
+  const bonus=1+Math.min(run.streak,5)*BAL.streak;run.streak++;
   if(f.act==='obrana'){f.guard=BAL.guard;f.charge=Math.min(3,f.charge+1);f.fb={k:'ok',t:'Správně! Zásah je z velké části vykrytý a schopnost se nabíjí rychleji.'};return foeTurn(s,r,[{t:'good'}])}
   let mul=1,t='';
   if(f.act==='spec'){

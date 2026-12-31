@@ -1,7 +1,8 @@
 #!/bin/bash
 # Spustí testy hry v Chromu bez okna. Potřebuje jen google-chrome.
 #   testy/spust.sh             rychlé testy
-#   testy/spust.sh obtiznost   simulace obtížnosti celé hry (jen vypíše čísla)
+#   testy/spust.sh obtiznost   simulace obtížnosti celé hry (jen vypíše čísla),
+#                              za ním lze zkusit jiné vyvážení, třeba '{"deep":1.3}'
 cd "$(dirname "$0")/.." || exit 1
 hra=$PWD; tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 stranka(){ # název testu, název stránky: hra s testem přidaným na konec
@@ -11,7 +12,8 @@ pust(){ # test, část za #, výstup
     --dump-dom "file://$tmp/$1.html$2" 2>/dev/null | sed -n '/<pre/,/<\/pre/p' | sed 's/<[^>]*>//g' > "$tmp/$3.txt"; }
 if [ "$1" = obtiznost ]; then
   stranka obtiznost
-  for k in drak golem vila; do pust obtiznost "#$k@%7B%7D" "$k" & done; wait
+  b=${2:-\{\}}; b=${b//\"/%22}; b=${b//\{/%7B}; b=${b//\}/%7D}
+  for k in drak golem vila; do pust obtiznost "#$k@$b" "$k" & done; wait
   cat "$tmp"/{drak,golem,vila}.txt; exit
 fi
 testy="logika pruchod minihry letani-cesta"
