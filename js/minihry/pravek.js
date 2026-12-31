@@ -81,7 +81,7 @@ function drawPravek(){
 }
 /* první dotek nebo klávesa hru spustí a teprve tím spotřebuje konzoli */
 const zacni=g=>{if(g.phase==='ready'){g.phase='run';S.konzole=false;save()}};
-const PKL={ArrowLeft:'vlevo',a:'vlevo',A:'vlevo',ArrowRight:'vpravo',d:'vpravo',D:'vpravo',ArrowUp:'skok',w:'skok',W:'skok',' ':'uder',x:'uder',X:'uder'};
+const PKL={ArrowLeft:'vlevo',a:'vlevo',A:'vlevo',ArrowRight:'vpravo',d:'vpravo',D:'vpravo',ArrowUp:'skok',w:'skok',W:'skok',' ':'uder',x:'uder',X:'uder',e:'uder',E:'uder'};
 const povel=(g,a)=>{zacni(g);if(a==='skok')skok(g);if(a==='uder')uder(g)};
 MINIHRY.pravek={n:'Pravěk',popis:'braň se palcátem a přežij co nejdéle',ikona:'konzole',rekord:'best3',body:'Body',vyhra:'Nový rekord!',prohra:'Konec hry',cil:null,
   objevena:s=>s.konzole,pak:'Konzole dohrála a zmizela. Další hlídá boss a v hlubších patrech ji občas mají i jiné příšery.',

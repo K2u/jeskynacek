@@ -122,12 +122,32 @@ addEventListener('contextmenu',e=>{if(live()&&(e.target===cv||e.target.closest('
 cv.addEventListener('pointerdown',tap);$('panel').addEventListener('pointerdown',tap);
 addEventListener('keydown',e=>{if(live())send('klavesa',e)},true);
 addEventListener('keyup',e=>{if(!live())return;if(e.key===' ')e.preventDefault();send('klavesaKonec',e)},true);
-addEventListener('keydown',e=>{if($('dlg').open||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT/.test(e.target.tagName))return;const n=+e.key;if(n>=1&&n<=9){const b=$('panel').querySelectorAll('.btns .b')[n-1];if(b&&!b.disabled){kb=true;doAct(b.dataset.a)}}});
+/* zkratky mimo minihry; e.code = místo na klávesnici, takže čísla fungují i na české */
+const SMER={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
+let tab=false;addEventListener('pointerdown',()=>tab=false,true);
+/* najde tlačítko, které klávese v dané chvíli odpovídá */
+function zkratka(c){
+  const P=$('panel'),akce=(...a)=>a.map(k=>P.querySelector(`[data-a="${k}"]`)).find(b=>b),n=/^(Digit|Numpad)([1-9])$/.exec(c);
+  if(n)return P.querySelectorAll('.btns .b')[n[2]-1];
+  if(c==='Space')return P.querySelector('.b.go');
+  if(c==='KeyQ')return akce('act:obrana','home');
+  if(c==='KeyE')return akce('act:spec','potion');
+  const m=SMER[c],r=S&&S.run;
+  if(m&&r&&P.querySelector('.map')){const h=r.rooms[r.at],i=h.l.find(i=>r.rooms[i].x===h.x+m[0]&&r.rooms[i].y===h.y+m[1]);return i==null?null:akce('go:'+i)}
+}
+addEventListener('keydown',e=>{
+  if(e.key==='Tab')tab=true;
+  if($('dlg').open||live()||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT/.test(e.target.tagName))return;
+  if(e.code==='Space'&&tab&&e.target.tagName==='BUTTON')return; // kdo chodí tabulátorem, tomu mezerník mačká vybrané tlačítko
+  if(game&&game.done&&performance.now()-game.done.t<900)return e.preventDefault(); // dobíhající bušení z minihry nesmí zavřít výsledek
+  if(SMER[e.code]&&$('panel').querySelector('.map'))e.preventDefault();
+  const b=zkratka(e.code);if(b&&!b.disabled&&b.dataset.a){e.preventDefault();kb=true;doAct(b.dataset.a)}});
 
 /* ===== Nastavení ===== */
 function cfg(){
   $('dlgIn').innerHTML=`<h2>Nastavení</h2>${S?`<label class="chk"><input type="checkbox" id="ss"${S.shoda?' checked':''}>Shoda podmětu s přísudkem</label><label class="chk"><input type="checkbox" id="sz"${S.sound?' checked':''}>Zvuky</label>
-  <p>Správně ${S.stats[0]}, špatně ${S.stats[1]}. Odpovědi lze volit i klávesami 1 až 4.</p>`:'<p>Zvuky a úlohy půjdou nastavit, až si vybereš postavičku.</p>'}
+  <p>Správně ${S.stats[0]}, špatně ${S.stats[1]}.</p>
+  <p>Klávesnice: 1 až 9 vybírá tlačítka a odpovědi, mezerník mačká červené tlačítko, W A S D nebo šipky chodí po mapě, Q je zpátky (v souboji obrana), E je schopnost (na mapě lektvar).</p>`:'<p>Zvuky a úlohy půjdou nastavit, až si vybereš postavičku.</p>'}
   <button type="button" class="b go" id="dc">Zavřít</button>
   ${S&&S.sleep==null&&!(S.run&&S.run.fight)?`<button type="button" class="b" id="dw">${wipe?'Opravdu smazat postavičku i celý postup?':'Začít znovu s jinou postavičkou'}</button>`:''}`;
 }

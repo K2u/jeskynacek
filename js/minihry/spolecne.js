@@ -23,4 +23,4 @@ function stepGame(t){
 }
 const hratelna=k=>{const h=MINIHRY[k];return!!h&&(!h.objevena||h.objevena(S))};
 const vyhral=g=>{const c=MINIHRY[g.type].cil;return c?g.score>=c:!!(g.done&&g.done.rec)};
-function endGame(){if(!game||game.done)return;game.phase='over';game.done=reward(S,game);cv.classList.remove('fly');snd(vyhral(game)?'win':'no')}
+function endGame(){if(!game||game.done)return;game.phase='over';game.done=reward(S,game);game.done.t=performance.now();cv.classList.remove('fly');snd(vyhral(game)?'win':'no')}

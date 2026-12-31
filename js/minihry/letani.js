@@ -41,4 +41,4 @@ MINIHRY.let={n:'Létání',popis:'proleť mezi sloupy',ikona:'radost',rekord:'be
   efekt(g,e){if(e==='bod'){snd('coin');burst(PX,g.y,['#f2b63d','#fff'],8)}},
   panel:()=>`<p>Klepej na obrázek nebo na tlačítko, na počítači stačí mezerník. Proleť mezi sloupy, první náraz let ukončí.</p><button type="button" class="b go" id="flap" tabindex="-1">Mávnout</button>`,
   stisk(g,e){if(e.target===cv||e.target.closest('#flap')){e.preventDefault();flap(g)}},
-  klavesa(g,e){if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();if(!e.repeat)flap(g)}}};
+  klavesa(g,e){if([' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();if(!e.repeat)flap(g)}}};
