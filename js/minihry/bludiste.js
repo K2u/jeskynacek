@@ -24,7 +24,7 @@ function noveBludiste(r){
 const volno=(g,x,y)=>y>=0&&y<BR&&!g.mapa[y][(x+BS)%BS];
 /* všichni zpátky na svá místa */
 function rozestav(g){
-  Object.assign(g,{x:9,y:5,p:0,d:null,chce:null,strach:0,cekej:70});
+  Object.assign(g,{x:9,y:5,stoji:0,p:0,d:null,chce:null,strach:0,cekej:70});
   g.mon=BPRISERY.slice(0,Math.min(4,g.kolo+1)).map(([k,x,y])=>({k,x,y,p:0,d:null,pryc:0,boji:false}));
 }
 function noveKolo(g,r){
@@ -40,7 +40,16 @@ function posun(g,o,v,kudy){
   o.p+=v;
   if(o.p>=1){o.x=(o.x+o.d[0]+BS)%BS;o.y+=o.d[1];o.p-=1;o.d=kudy();if(!o.d)o.p=0}
 }
+/* první krok nejkratší cesty z políčka x, y k hráči */
+function nejkratsi(g,x,y){
+  const v={[x+','+y]:1};let f=[[x,y,null]];
+  while(f.length){const n=[];for(const[a,b,d]of f){if(a===g.x&&b===g.y)return d;
+    for(const s of Object.values(BSMER)){const X=(a+s[0]+BS)%BS,Y=b+s[1];if(volno(g,X,Y)&&!v[X+','+Y]){v[X+','+Y]=1;n.push([X,Y,d||s])}}}f=n}
+  return null;
+}
 function kudyPrisera(g,m,r){
+  /* kdo stojí déle než 8 vteřin, k tomu jdou příšery najisto */
+  if(g.stoji>480&&!m.boji){const d=nejkratsi(g,m.x,m.y);if(d)return d}
   let c=Object.values(BSMER).filter(([a,b])=>volno(g,m.x+a,m.y+b));
   const dal=c.filter(([a,b])=>!m.d||a!==-m.d[0]||b!==-m.d[1]);if(dal.length)c=dal;
   if(r()>(m.boji?.8:Math.min(.8,.35+g.kolo*.1)))return pick(c,r);
@@ -54,7 +63,7 @@ function bStep(g,r){
   /* otočit se na místě jde hned, zahnout až na křižovatce */
   if(g.chce&&g.d&&g.chce[0]===-g.d[0]&&g.chce[1]===-g.d[1]){g.x=(g.x+g.d[0]+BS)%BS;g.y+=g.d[1];g.d=g.chce;g.p=1-g.p}
   posun(g,g,.085,()=>{const jde=d=>d&&volno(g,g.x+d[0],g.y+d[1]);return jde(g.chce)?g.chce:jde(g.d)?g.d:null});
-  if(g.d&&g.d[0])g.kouka=g.d[0];
+  g.stoji=g.d?0:g.stoji+1;if(g.d&&g.d[0])g.kouka=g.d[0];
   const[px,py]=poloha(g),k=(Math.round(px)+BS)%BS+','+Math.round(py),j=g.jidlo[k];
   if(j){delete g.jidlo[k];g.zbyva--;g.score+=j===2?5:1;g.ev.push([j===2?'malina':'drobek',px,py]);
     if(j===2){g.strach=Math.max(200,STRACH-g.kolo*30);g.serie=0;for(const m of g.mon)m.boji=!m.pryc}}
