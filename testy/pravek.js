@@ -14,6 +14,7 @@ for(const b in bots){let t=0,s=0,mx=0;const N=60;for(let i=0;i<N;i++){const g=ru
 {const g=H.newPravek();g.phase='run';g.spawn=1e9;H.pStep(g,R);H.skok(g);let min=999;for(let i=0;i<60;i++){H.pStep(g,R);min=Math.min(min,g.y)}const vys=114-min;out.push('skok do výšky '+vys.toFixed(0));H.PLOS.forEach(([x,y])=>T('plošinka '+x,[114,...H.PLOS.map(p=>p[1])].some(q=>q>y&&q-y<vys-2)))}
 /* stát se dá i na plošince, příšery tam vyskočí */
 {let t=0;for(let i=0;i<30;i++){const g=H.newPravek();g.phase='run';g.x=122;g.y=61;while(g.phase==='run'&&g.n<60*300)H.pStep(g,R);t+=g.n/60;T('na plošince se nedá schovat',g.phase==='over')}out.push('schovaný na plošince přežije '+(t/30).toFixed(0)+' s')}
-const s=H.fresh('a','drak');T('na začátku bez konzole',!s.konzole&&s.baterie===0);const o=JSON.parse(JSON.stringify(s));delete o.konzole;delete o.baterie;delete o.best3;const v=H.validate(o);T('starý postup',v.konzole===false&&v.baterie===0&&v.best3===0);
+const s=H.fresh('a','drak');T('na začátku bez konzole',!s.konzole);const o=JSON.parse(JSON.stringify(s));delete o.konzole;delete o.best3;const v=H.validate(o);T('starý postup',v.konzole===false&&v.best3===0);
+for(const[b,k]of[[0,false],[2,true]]){const v=H.validate({...JSON.parse(JSON.stringify(s)),konzole:true,baterie:b});T('uložená hra s bateriemi '+b,v.konzole===k&&!('baterie' in v))}
 }catch(e){out.push('EXC '+e.stack)}
 document.body.innerHTML='<pre>PASS '+pass+'\n'+[...new Set(out)].slice(0,40).join('\n').replace(/</g,'&lt;')+'</pre>';
