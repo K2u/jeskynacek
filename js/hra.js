@@ -36,7 +36,7 @@ function gainXp(s,x){let up=0;s.xp+=x;while(s.xp>=need(s)){s.xp-=need(s);s.lvl++
 
 /* ===== Spánek a čas ===== */
 function bank(s){if(!s.run)return;s.coins+=s.run.loot.coins;for(const k in s.run.loot.items)s.items[k]+=s.run.loot.items[k];s.run=null}
-function goSleep(s,now){bank(s);s.care=null;s.sleep=now}
+function goSleep(s,now){bank(s);s.care=null;s.sleep=now;s.sen=hlaska('spanek',s.kind)}
 const napLeft=(s,now)=>s.sleep==null?0:Math.max(0,NAP-(now-s.sleep));
 function wake(s,now){if(s.sleep==null||napLeft(s,now)>0)return false;s.sleep=null;s.played=0;s.warn=0;heal(s,maxHp(s)*.5);s.food=Math.max(Math.min(s.food,25),s.food-15);return true}
 /* vrací 'w5' | 'w1' | 'sleep' | '' */
