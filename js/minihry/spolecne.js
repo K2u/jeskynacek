@@ -24,3 +24,7 @@ function stepGame(t){
 const hratelna=k=>{const h=MINIHRY[k];return!!h&&(!h.objevena||h.objevena(S))};
 const vyhral=g=>{const c=MINIHRY[g.type].cil;return c?g.score>=c:!!(g.done&&g.done.rec)};
 function endGame(){if(!game||game.done)return;game.phase='over';game.done=reward(S,game);game.done.t=performance.now();game.done.h=hlaska(game.score?'hra':'hra-nula',S.kind);cv.classList.remove('fly');snd(vyhral(game)?'win':'no')}
+/* hry na konzoli: hráč si vybere jednu,
+   první dotek nebo klávesa ji spustí a teprve tím konzoli spotřebuje */
+const zacni=g=>{if(g.phase==='ready'){g.phase='run';S.konzole=false;save()}};
+const KONZOLE_PAK='Konzole dohrála a zmizela. Další hlídá boss a v hlubších patrech ji občas mají i jiné příšery.';

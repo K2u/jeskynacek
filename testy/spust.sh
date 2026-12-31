@@ -16,7 +16,7 @@ if [ "$1" = obtiznost ]; then
   for k in drak golem vila; do pust obtiznost "#$k@$b" "$k" & done; wait
   cat "$tmp"/{drak,golem,vila}.txt; exit
 fi
-testy="logika pruchod minihry pravek letani-cesta"
+testy="logika pruchod minihry pravek bludiste letani-cesta"
 for t in $testy; do stranka $t; pust $t "" $t & done; wait
 spatne=0
 for t in $testy; do echo "== $t"; cat "$tmp/$t.txt"

@@ -73,3 +73,5 @@ dialog>div{display:grid;gap:14px}
 .promena canvas{width:96px;height:96px;flex:none;image-rendering:pixelated}
 /* hláška je vždy úplně dole v panelu, pod tlačítky */
 .vtip{order:9;margin-top:auto;font-style:italic;font-size:17px;color:#6b3f4d}
+/* směrový kříž v Bludišti */
+.kriz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:330px;margin:0 auto}.kriz .b{min-height:64px}.kriz .k-nahoru,.kriz .k-dolu{font-size:30px}.k-nahoru{grid-column:2}.k-vlevo{grid-column:1}
