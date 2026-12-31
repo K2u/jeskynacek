@@ -92,7 +92,7 @@ dialog>div{display:grid;gap:14px}
 {
 'use strict';
 /* ===== Konstanty a pravidla ===== */
-const KEY='jeskynacek', MIN=60000, LIMIT=30*MIN, NAP=15*MIN;
+const KEY='jeskynacek', MIN=60000, LIMIT=30*MIN, NAP=30*MIN;
 const KINDS={
   drak:{n:'Dráček',d:'Silný útok',atk:11,def:2,hp:50,sp:'Ohnivý dech',sd:'velké poškození'},
   golem:{n:'Golem',d:'Pevná obrana',atk:8.5,def:4,hp:62,sp:'Kamenný štít',sd:'úder a blok příštího zásahu'},
@@ -639,12 +639,12 @@ function pHome(){const g=canGo(S);return`<div class="row"><h2>${esc(S.name)}</h2
  <div class="btns">${btn('feed','Dát kaši',{i:'jidlo',s:'zdarma',d:S.food>=100})}${btn('meat','Dát maso',{i:'maso',s:`máš ${S.items.maso}`,d:!S.items.maso||S.food>=100})}
  ${btn('bandage','Obvázat',{i:'obvaz',s:`máš ${S.items.obvaz}`,d:!S.items.obvaz||S.hp>=maxHp(S)})}${btn('herb','Bylinkový obklad',{i:'srdce',s:'za správnou odpověď',d:S.hp>=maxHp(S)})}
  ${btn('wash','Umýt',{i:'kapka',s:'zdarma',d:S.clean>=100})}${btn('games','Hrát si',{i:'radost',s:'zvedne radost'})}</div>
- ${btn('floors','Na výpravu',{i:'mec',c:'go',d:!!g,s:g})}<div class="btns">${btn('shop','Obchod',{i:'mince',s:'jídlo, léky, výbava'})}${btn('sleep','Jít spát',{i:'mesic',s:'nejméně 15 minut'})}</div>`}
+ ${btn('floors','Na výpravu',{i:'mec',c:'go',d:!!g,s:g})}<div class="btns">${btn('shop','Obchod',{i:'mince',s:'jídlo, léky, výbava'})}${btn('sleep','Jít spát',{i:'mesic',s:`nejméně ${NAP/MIN} minut`})}</div>`}
 function pGames(){return`<h2>Co si zahrajete?</h2><div class="btns one">${btn('play:let','Létání',{i:'radost',s:`proleť mezi sloupy, rekord ${S.best}`})}${btn('play:tenis','Tenis',{i:'stit',s:`ubraň svou zeď, rekord ${S.best2}`})}</div>${btn('home','Zpátky')}`}
 function pGame(){const g=game,ten=g.type==='tenis';if(g.done)return`<h2>${g.score>=GOAL?(ten?'Zeď je ubráněná!':'Skvělý let!'):ten?'Míček trefil zeď':'Konec letu'}</h2><p>${ten?'Body':'Překážky'}: ${g.score} z ${GOAL}. ${g.done.rec?'To je nový rekord!':`Rekord je ${ten?S.best2:S.best}.`}</p><div class="fb ok"><strong>Radost ${g.done.joy?`+${g.done.joy} %`:'je na maximu'}</strong></div><div class="btns">${btn('play:'+g.type,'Ještě jednou')}${btn('games','Jiná hra')}</div>${btn('home','Domů',{c:'go'})}`;
  if(ten)return`<div class="row"><h2>Tenis</h2><strong>Body: <span id="gs">${g.score}</span> z ${GOAL}</strong></div><p>Táhni prstem nebo myší po obrázku, drž tlačítka nebo šipky. Za odražený míček je bod, za zásah skřetovy zdi tři.</p><div class="btns hold"><button type="button" class="b go" data-dir="-1" tabindex="-1">Nahoru</button><button type="button" class="b go" data-dir="1" tabindex="-1">Dolů</button></div>${btn('gend','Skončit')}`;
  return`<div class="row"><h2>Létání</h2><strong>Překážky: <span id="gs">${g.score}</span> z ${GOAL}</strong></div><p>Klepej na obrázek nebo na tlačítko, na počítači stačí mezerník. Proleť mezi sloupy, první náraz let ukončí.</p><button type="button" class="b go" id="flap" tabindex="-1">Mávnout</button>${btn('gend','Skončit')}`}
-function pSleepQ(){return`<h2>Uložit ke spánku?</h2><p>${esc(S.name)} pak bude spát nejméně 15 minut.</p><div class="btns">${btn('sleepyes','Dobrou noc',{c:'go'})}${btn('home','Ještě ne')}</div>`}
+function pSleepQ(){return`<h2>Uložit ke spánku?</h2><p>${esc(S.name)} pak bude spát nejméně ${NAP/MIN} minut.</p><div class="btns">${btn('sleepyes','Dobrou noc',{c:'go'})}${btn('home','Ještě ne')}</div>`}
 function pCare(){const c=S.care;return c.q?`<h2>Bylinkový obklad</h2>${qBox(c.q,'care')}`:`<h2>Bylinkový obklad</h2>${fbBox(c.fb)}<div class="btns">${btn('herb','Další obklad',{d:S.hp>=maxHp(S)})}${btn('home','Hotovo',{c:'go'})}</div>`}
 function pShop(){return`<div class="row"><h2>Obchod</h2><strong>${ico('mince')} ${S.coins}</strong></div><div class="btns">
  ${Object.keys(ITEMS).map(k=>btn('buy:'+k,ITEMS[k].n,{i:k,s:`${coinsT(ITEMS[k].c)}, máš ${S.items[k]}`,d:S.coins<ITEMS[k].c})).join('')}
