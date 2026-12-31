@@ -13,7 +13,7 @@ s.shoda=false;for(let i=0;i<3000;i++){const q=H.nextQ(s,R);H.mark(s,q,R()<.6);if
 const o=JSON.parse(JSON.stringify(H.fresh('b','vila')));o.grade=1;o.coins=99;o.wrong={'7*8':{n:2,g:3}};const v=H.validate(o);T('starý postup',v&&v.coins===99&&v.wrong['7*8'])}
 {const q=H.build('c:[ú|ů]ra[z|s]',R);out.push('úraz: '+q.opts+' | správně '+q.opts[q.ok]);T('uraz',q.opts[q.ok]==='úraz'&&q.opts.length===4)}
 H.BANK.filter(e=>H.forms(e.t).length===4).forEach(e=>out.push(H.forms(e.t)+' | '+e.g+' | '+e.rule));
-{for(const v of[0,3,10]){const s=H.fresh('a','drak');s.food=s.clean=s.joy=v;s.hp=1;s.items={maso:0,obvaz:0,lektvar:0};s.coins=0;const log=[];let n=0,m;while((m=H.canGo(s))&&n++<60){if(/nakrmit/.test(m)){log.push('jídlo');H.feed(s,false)}else if(/ošetřit/.test(m)){log.push('obklad');H.heal(s,H.maxHp(s)*.2)}else if(/umýt/.test(m)){log.push('mytí');H.wash(s)}else{log.push('hra');H.reward(s,{type:'let',score:0})}}
+{for(const v of[0,3,10]){const s=H.fresh('a','drak');s.food=s.clean=s.joy=v;s.hp=1;s.items={maso:0,obvaz:0,lektvar:0};s.coins=0;const log=[];let n=0,m;while((m=H.canGo(s))&&n++<60){if(/nakrmit/.test(m)){log.push('jídlo');H.feed(s,false)}else if(/ošetřit/.test(m)){log.push('obklad');H.heal(s,H.maxHp(s)*.2)}else if(/umýt/.test(m)){log.push('mytí');H.wash(s)}else{log.push('hra');H.reward(s,{type:'let',score:1})}}
 T('péče po prohře '+v,!H.canGo(s)&&log.includes('mytí')&&log.includes('hra')&&log.includes('jídlo'));out.unshift('po prohře z '+v+': '+log.join(', ')+' → '+[s.food,s.clean,s.joy])}}
 // ctverice
 const GOOD=new Set(H.BANK.map(x=>H.forms(x.t)[0])),BAD=new Set(H.BANK.flatMap(x=>H.forms(x.t).slice(1)));
@@ -49,13 +49,13 @@ out.push('zásah běžný/silný: útok '+avg(false,['utok',1])+'/'+avg(true,['u
 const by={};for(let n=0;n<4000;n++){const s=mk(1+n%5,'boj'),m=s.run.fight.m;(by[m.pw]=by[m.pw]||[]).push(m.atk)}out.push('síla→útok '+Object.keys(by).map(k=>k+':'+(by[k].reduce((a,b)=>a+b)/by[k].length).toFixed(1)).join(' '))}
 
 {const s=H.fresh('a','drak');s.food=s.clean=s.joy=50;T('bez postihu',H.cond(s)===1&&H.weak(s)===1&&H.malus(s)==='');
-s.food=0;T('hlad jen útok',Math.abs(H.cond(s)-.6)<1e-9&&H.weak(s)===1);s.food=50;s.clean=0;T('špína jen obrana',H.cond(s)===1&&Math.abs(H.weak(s)-1.4)<1e-9);
-s.clean=50;s.joy=0;T('nuda obojí',Math.abs(H.cond(s)-.8)<1e-9&&Math.abs(H.weak(s)-1.2)<1e-9);s.food=s.clean=25;out.push(H.malus(s));
+s.food=0;T('hlad jen útok',Math.abs(H.cond(s)-.4)<1e-9&&H.weak(s)===1);s.food=50;s.clean=0;T('špína jen obrana',H.cond(s)===1&&Math.abs(H.weak(s)-1.6)<1e-9);
+s.clean=50;s.joy=0;T('nuda obojí',Math.abs(H.cond(s)-.7)<1e-9&&Math.abs(H.weak(s)-1.3)<1e-9);s.food=s.clean=0;T('nejvýš 90 %',Math.abs(H.cond(s)-.1)<1e-9&&Math.abs(H.weak(s)-1.9)<1e-9);s.food=s.clean=25;out.push(H.malus(s));
 const hit=(f,c,j)=>{let a=0,d=0;for(let i=0;i<1500;i++){const s=H.fresh('a','drak');s.run=H.makeRun(1,R);const k=s.run.rooms.findIndex(q=>q.t==='boj');s.run.at=s.run.rooms[k].l[0];H.move(s,k,R);s.food=f;s.clean=c;s.joy=j;s.hp=9999;const x=s.run.fight;x.m.atk=20;x.hp=9999;H.act(s,'utok',R);const e=H.answer(s,x.q.ok,R);a+=e.find(q=>q.t==='hit').n;d+=e.find(q=>q.t==='foe').n}return (a/1500).toFixed(1)+'/'+(d/1500).toFixed(1)};
 out.push('útok/zásah: v pořádku '+hit(100,100,100)+' hlad 0 '+hit(0,100,100)+' špína 0 '+hit(100,0,100)+' nuda 0 '+hit(100,100,0)+' vše 0 '+hit(0,0,0))}
 
 {const s=H.fresh('a','drak');s.food=s.clean=s.joy=50;H.feed(s,false);T('jídlo špiní',s.food===75&&s.clean===44&&s.joy===50);H.wash(s);T('mytí nudí',s.clean===100&&s.joy===42&&s.food===75);
-H.reward(s,{type:'let',score:0});T('hraní hladoví',s.joy===52&&s.food===69&&s.clean===100);
+{const q=H.reward(s,{type:'let',score:0});T('bez bodu bez radosti',q.joy===0&&s.joy===42&&s.food===75)}H.reward(s,{type:'let',score:1});T('hraní hladoví',s.joy===57&&s.food===69&&s.clean===100);
 let worst=0;for(let n=0;n<200;n++){const s=H.fresh('a','drak');s.food=R()*100;s.clean=R()*100;s.joy=R()*100;let k=0;while(Math.min(s.food,s.clean,s.joy)<85&&k<100){k++;const m=Math.min(s.food,s.clean,s.joy);if(m===s.food)H.feed(s,false);else if(m===s.clean)H.wash(s);else H.reward(s,{type:'let',score:1})}worst=Math.max(worst,k)}out.push('péče do 85 %: nejvýš '+worst+' kroků');T('péče jde dokončit',worst<100)}
 }catch(e){out.push('EXC '+e.stack)}
 document.title='x';document.body.innerHTML='<pre id=o>'+'PASS '+pass+'\n'+out.slice(0,60).join('\n').replace(/</g,'&lt;')+'</pre>';
