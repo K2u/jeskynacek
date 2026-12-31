@@ -40,7 +40,7 @@ function pSleepQ(){return`<h2>Uložit ke spánku?</h2><p>${esc(S.name)} pak bude
 function pCare(){const c=S.care,my=c.co==='myti',h=`<h2>${my?'Mytí':'Bylinkový obklad'}</h2>`;return c.q?h+qBox(c.q,'care'):`${h}${fbBox(c.fb)}<div class="btns">${my?(S.clean<100?btn('wash','Zkusit znovu',{i:'kapka'}):''):btn('herb','Další obklad',{d:S.hp>=maxHp(S)})}${btn('home','Hotovo',{c:'go'})}</div>`}
 function pShop(){return`<div class="row"><h2>Obchod</h2><strong>${ico('mince')} ${S.coins}</strong></div><div class="btns">
  ${Object.keys(ITEMS).map(k=>btn('buy:'+k,ITEMS[k].n,{i:k,s:`${coinsT(ITEMS[k].c)}, máš ${S.items[k]}`,d:S.coins<ITEMS[k].c})).join('')}
- ${btn('buy:pow','Lepší drápy',{i:'mec',s:`${coinsT(40*(S.pow+1))}, útok +1,5`,d:S.coins<40*(S.pow+1)})}${btn('buy:arm','Pevnější brnění',{i:'stit',s:`${coinsT(40*(S.arm+1))}, obrana +0,8`,d:S.coins<40*(S.arm+1)})}${btn('home','Zpátky domů',{c:'go'})}</div>`}
+ ${btn('buy:pow','Lepší drápy',{i:'mec',s:`${coinsT(cena(S,'pow'))}, útok +1,5`,d:S.coins<cena(S,'pow')})}${btn('buy:arm','Pevnější brnění',{i:'stit',s:`${coinsT(cena(S,'arm'))}, obrana +0,8`,d:S.coins<cena(S,'arm')})}${btn('home','Zpátky domů',{c:'go'})}</div>`}
 function pFloors(){return`<h2>Kam se vydáte?</h2><div class="btns one">${FLOORS.map((f,i)=>btn('run:'+(i+1),`${i+1}. ${f.n}`,{i:i<S.floor?'dvere':'',d:i>=S.floor,s:i<S.floor?`na konci čeká ${f.boss[1]}`:'nejdřív poraz bosse o patro výš'})).join('')}</div>${btn('home','Zpátky')}`}
 const RT={boj:['mec','příšera'],boss:['koruna','boss'],truhla:['truhla','truhla'],ohen:['ohen','ohniště'],start:['dvere','vchod']};
 function pMap(){const R=S.run,rs=R.rooms,seen=i=>rs[i].done||rs[i].l.some(j=>rs[j].done),here=rs[R.at];

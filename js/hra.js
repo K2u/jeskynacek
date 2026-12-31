@@ -20,8 +20,10 @@ const LOW=10;
 function feed(s,meat){if(s.food>=100)return false;if(meat){if(!s.items.maso)return false;s.items.maso--;s.food=clamp(s.food+60,0,100);heal(s,maxHp(s)*.15)}else s.food=clamp(s.food+25,0,100);s.clean=clamp(s.clean-6,0,100);return true}
 function wash(s){if(s.clean>=100)return false;s.clean=100;bored(s,8);return true}
 function bandage(s){if(!s.items.obvaz||s.hp>=maxHp(s))return false;s.items.obvaz--;heal(s,maxHp(s)*.5);return true}
+/* drápy a brnění: každé další vylepšení je o BAL.cena mincí dražší */
+const cena=(s,k)=>BAL.cena*(s[k]+1);
 function buy(s,k){
-  if(k==='pow'||k==='arm'){const c=40*(s[k]+1);if(s.coins<c)return false;s.coins-=c;s[k]++;return true}
+  if(k==='pow'||k==='arm'){const c=cena(s,k);if(s.coins<c)return false;s.coins-=c;s[k]++;return true}
   if(s.coins<ITEMS[k].c)return false;s.coins-=ITEMS[k].c;s.items[k]++;return true}
 function gainXp(s,x){let up=0;s.xp+=x;while(s.xp>=need(s)){s.xp-=need(s);s.lvl++;up++;heal(s,maxHp(s)*.35)}return up}
 
@@ -76,7 +78,7 @@ function move(s,to,r){
 /* ===== Souboj ===== */
 /* vyvážení: síla příšer, vliv obrany postavičky, násobek mocné rány, kolik projde při správné a špatné obraně, šance na nápřah;
    hpUp a atkUp = růst zdraví a útoku příšer za každé patro, deep = skok od 2. patra dál, streak = o kolik zesílí útok každá správná odpověď v řadě (nejvýš pětkrát) */
-const BAL={atk:1.6,def:.6,big:2.6,guard:.27,bad:.8,wind:.4,hp:1.5,hpUp:.6,atkUp:.55,deep:1.3,streak:.2};
+const BAL={atk:1.6,def:.6,big:2.6,guard:.27,bad:.8,wind:.4,hp:1.5,hpUp:.6,atkUp:.55,deep:1.3,streak:.2,cena:80};
 function act(s,a,r){
   const f=s.run&&s.run.fight;if(!f||f.q)return null;
   if(a==='utok'||a==='obrana'||(a==='spec'&&f.charge>=3)){f.act=a;f.fb=null;f.q=nextQ(s,r);return[]}
