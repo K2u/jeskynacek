@@ -485,6 +485,13 @@ function corridor(fl){
   g.putImageData(im,0,0);return cache['c'+fl]=c;
 }
 const rc=(x,y,w,h,c)=>{G.fillStyle=c;G.fillRect(Math.round(x),Math.round(y),w,h)};
+// nápis nad postelí: vlastní bodové písmo, aby byl ostrý na každém zařízení
+const GLYPH={T:['#####','..#..','..#..','..#..','..#..','..#..','..#..'],a:['....','....','.##.','...#','.###','#..#','.###'],n:['....','....','###.','#..#','#..#','#..#','#..#'],k:['#...','#...','#..#','#.#.','##..','#.#.','#..#'],b:['#...','#...','###.','#..#','#..#','#..#','###.'],'♥':['.......','.##.##.','#######','#######','.#####.','..###..','...#...']};
+function sign(x,y,night){
+  rc(x,y,62,15,'#4a2e1a');rc(x+1,y+1,60,13,night?'#b5a88c':'#f3e3bf');
+  let cx=x+4;for(const ch of 'Tankabank♥'){const g=GLYPH[ch];if(ch==='♥')cx+=2;
+    g.forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='#')rc(cx+i,y+4+j,1,1,ch==='♥'?(night?'#8f2f3a':'#c93c22'):'#4a2e1a')}));cx+=g[0].length+1}
+}
 function room(night){
   const a=night?'#3a2b52':'#b5654a',b=night?'#33254a':'#a95a42';
   rc(0,0,W,88,a);for(let x=0;x<W;x+=16)rc(x,0,8,88,b);
@@ -496,6 +503,7 @@ function room(night){
   rc(42,17,2,36,'#4a2e1a');rc(23,34,40,2,'#4a2e1a');rc(17,56,52,3,'#6e4527');
   rc(84,30,34,3,'#4a2e1a');rc(87,20,4,10,'#24706b');rc(92,18,5,12,'#f2b63d');rc(98,22,4,8,'#c93c22');rc(106,23,8,7,'#9fb0b8');rc(108,19,4,4,'#6ea34d');
   rc(134,62,54,6,'#4a2e1a');rc(184,44,5,50,'#4a2e1a');rc(132,54,5,40,'#4a2e1a');rc(137,68,47,18,night?'#24555a':'#24706b');rc(137,68,47,4,night?'#b5a88c':'#f3e3bf');rc(168,60,15,9,'#fff6df');
+  sign(127,5,night);
   G.fillStyle=night?'#43305c':'#c93c22';G.beginPath();for(let y=-9;y<=9;y++){const w=Math.round(42*Math.sqrt(1-y*y/100));G.rect(84-w,110+y,w*2,1)}G.fill();
   G.fillStyle=night?'#574070':'#f2b63d';for(let y=-6;y<=6;y++){const w=Math.round(33*Math.sqrt(1-y*y/49));G.fillRect(84-w,110+y,2,1);G.fillRect(84+w,110+y,2,1)}
 }
@@ -551,7 +559,7 @@ function draw(t=0){
   const pet=(x,y,m)=>{rc(x+9,y+45,30,3,'rgba(28,16,31,.45)');G.drawImage(petArt(S.kind,m),x,y+(m==='sleep'?0:bob))};
   if(!S){G.drawImage(corridor(1),0,0);torches(T);G.drawImage(petArt(draft.kind,blink?'blink':'ok'),72,70+bob)}
   else if(S.sleep!=null){room(true);G.save();G.drawImage(petArt(S.kind,'sleep'),138,30);rc(137,66,47,20,'#24555a');rc(137,66,47,3,'#b5a88c');for(let i=0;i<4;i++)rc(142+i*11,74+(i%2)*5,3,3,'#f2b63d');G.restore();
-    G.fillStyle='#fff6df';G.font='bold 10px monospace';for(let i=0;i<3;i++){const p=(T/90+i/3)%1;G.fillText('z',150+p*12+i*3,30-p*18)}}
+    G.fillStyle='#fff6df';G.font='bold 10px monospace';for(let i=0;i<3;i++){const p=(T/90+i/3)%1;G.fillText('z',131-p*10,48-p*18)}}
   else if(game){stepGame(t);if(game.type==='tenis')drawTennis();else drawFly(t)}
   else if(!S.run){room(false);pet(60,64,mood);
     if(S.clean<50)for(let i=0;i<Math.ceil((50-S.clean)/8);i++)rc(70+hash(i)*26,80+hash(i+9)*24+bob,3,2,'#5a3a22');
