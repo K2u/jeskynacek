@@ -351,7 +351,7 @@ function gStep(g,r){
   if(g.phase!=='run')return'';
   g.v=Math.min(2.1,g.v+.1);g.y+=g.v;if(g.y<12){g.y=12;g.v=0}
   const l=g.pipes[g.pipes.length-1];
-  if(g.left<GOAL&&(!l||l.x+g.gap<205)){g.pipes.push({x:l?l.x+g.gap:205,c:nextGap(g.last,r),h:g.left<5?33:g.left<10?30:28,ok:false});
+  if(g.left<GOAL&&(!l||l.x+g.gap<205)){g.pipes.push({x:l?l.x+g.gap:205,c:nextGap(g.last,r),h:g.left<5?29:g.left<10?27:25,ok:false});
     g.last=[g.pipes[g.pipes.length-1].c,...g.last].slice(0,2);g.left++;g.gap=g.left<5?ri(70,80,r):g.left<10?ri(64,76,r):ri(60,72,r)}
   let e='',hit=false;
   const sp=.95+g.score*.018;
