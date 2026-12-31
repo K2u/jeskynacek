@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Minihra Pravěk: přežij co nejdéle =====
-   Prémiová hra na konzoli. Konzole leží v pokladu poraženého bosse, vystačí na jednu hru a pak zmizí.
+   Prémiová hra na konzoli. Konzole leží v pokladu bosse, od 2. patra ji občas mají i běžné příšery, vystačí na jednu hru a pak zmizí.
    Svět je dvakrát širší než obrazovka, y je vždy výška nohou. */
 const SVET=384, ZEM=114, SILA=5;
 const PLOS=[[26,86,52],[98,61,48],[164,86,56],[238,61,48],[306,86,52]]; // x, y, šířka
@@ -84,7 +84,7 @@ const zacni=g=>{if(g.phase==='ready'){g.phase='run';S.konzole=false;save()}};
 const PKL={ArrowLeft:'vlevo',a:'vlevo',A:'vlevo',ArrowRight:'vpravo',d:'vpravo',D:'vpravo',ArrowUp:'skok',w:'skok',W:'skok',' ':'uder',x:'uder',X:'uder'};
 const povel=(g,a)=>{zacni(g);if(a==='skok')skok(g);if(a==='uder')uder(g)};
 MINIHRY.pravek={n:'Pravěk',popis:'braň se palcátem a přežij co nejdéle',ikona:'konzole',rekord:'best3',body:'Body',vyhra:'Nový rekord!',prohra:'Konec hry',cil:null,
-  objevena:s=>s.konzole,pak:'Konzole dohrála a zmizela. Další hlídá některý z bossů.',
+  objevena:s=>s.konzole,pak:'Konzole dohrála a zmizela. Další hlídá boss a v hlubších patrech ji občas mají i jiné příšery.',
   nova:newPravek,krok:pStep,kresli:drawPravek,
   efekt(g){const K=kamera(g);for(const[e,x,y,b]of g.ev){
     if(e==='skolen'){snd('hit');burst(x-K,y-12,['#fff','#ffd84d','#e8772e'],14);num(x-K,y-18,'+'+b,'#ffd84d')}

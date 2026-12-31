@@ -14,6 +14,9 @@ for(const b in bots){let t=0,s=0,mx=0;const N=60;for(let i=0;i<N;i++){const g=ru
 {const g=H.newPravek();g.phase='run';g.spawn=1e9;H.pStep(g,R);H.skok(g);let min=999;for(let i=0;i<60;i++){H.pStep(g,R);min=Math.min(min,g.y)}const vys=114-min;out.push('skok do výšky '+vys.toFixed(0));H.PLOS.forEach(([x,y])=>T('plošinka '+x,[114,...H.PLOS.map(p=>p[1])].some(q=>q>y&&q-y<vys-2)))}
 /* stát se dá i na plošince, příšery tam vyskočí */
 {let t=0;for(let i=0;i<30;i++){const g=H.newPravek();g.phase='run';g.x=122;g.y=61;while(g.phase==='run'&&g.n<60*300)H.pStep(g,R);t+=g.n/60;T('na plošince se nedá schovat',g.phase==='over')}out.push('schovaný na plošince přežije '+(t/30).toFixed(0)+' s')}
+/* jak často má konzoli běžná příšera a boss */
+{const sance=(fl,t,ma)=>{let n=0;const N=t==='boss'?60:3000;for(let i=0;i<N;i++){const s=H.fresh('a','drak');s.konzole=ma;s.run=H.makeRun(fl,R);const k=s.run.rooms.findIndex(q=>q.t===t);s.run.at=s.run.rooms[k].l[0];H.move(s,k,R);s.run.fight.hp=1;H.act(s,'utok',R);H.answer(s,s.run.fight.q.ok,R);if(s.notice.konzole==='nova'&&s.konzole)n++}return n/N};
+const a=sance(1,'boj',false),b=sance(2,'boj',false),c=sance(1,'boss',false),d=sance(3,'boj',true);out.push(`konzole: 1. patro ${a*100} %, 2. patro ${(b*100).toFixed(1)} %, boss ${c*100} %`);T('konzole šance',a===0&&b>.03&&b<.07&&c===1&&d===0)}
 const s=H.fresh('a','drak');T('na začátku bez konzole',!s.konzole);const o=JSON.parse(JSON.stringify(s));delete o.konzole;delete o.best3;const v=H.validate(o);T('starý postup',v.konzole===false&&v.best3===0);
 for(const[b,k]of[[0,false],[2,true]]){const v=H.validate({...JSON.parse(JSON.stringify(s)),konzole:true,baterie:b});T('uložená hra s bateriemi '+b,v.konzole===k&&!('baterie' in v))}
 }catch(e){out.push('EXC '+e.stack)}

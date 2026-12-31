@@ -107,6 +107,7 @@ function foeTurn(s,r,ev){
   f.guard=0;f.big=big;f.wind=!!f.m.heavy&&!big&&r()<BAL.wind;f.charge=Math.min(3,f.charge+1);s.hp=Math.max(0,s.hp-d);f.last=d;ev.push({t:'foe',n:d,big});
   return s.hp?ev:lose(s,r,ev);
 }
+const KONZOLE=.05; // šance na konzoli u běžné příšery
 function win(s,r,ev){
   const run=s.run,m=run.fight.m,c=ri(4,8,r)+run.floor*3+(m.boss?20:Math.round((m.rel||0)*4)),x=Math.round((10+run.floor*7)*(m.boss?2.5:1));
   const it=m.boss||r()<.3?pick(Object.keys(ITEMS),r):null;
@@ -115,6 +116,8 @@ function win(s,r,ev){
   if(m.boss){s.notice.boss=run.floor;s.notice.first=s.floor===run.floor&&!s.won;if(run.floor===FLOORS.length)s.won=true;s.floor=Math.max(s.floor,Math.min(FLOORS.length,run.floor+1));s.notice.loot=run.loot;bank(s);
     /* boss hlídá herní konzoli; vystačí na jednu hru a doma může být jen jedna */
     s.notice.konzole=s.konzole?'doma':'nova';s.konzole=true}
+  /* od 2. patra má herní konzoli občas i běžná příšera */
+  else if(run.floor>1&&!s.konzole&&r()<KONZOLE){s.konzole=true;s.notice.konzole='nova'}
   ev.push({t:'win'});return ev;
 }
 function lose(s,r,ev){
