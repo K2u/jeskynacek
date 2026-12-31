@@ -85,16 +85,15 @@ function czQ(t,r,k){
 const miss=(q,i)=>{const x=q.tips&&q.tips[i];return{k:'no',t:`Vedle. ${x?x.t:'Správně je: '+q.right}`,rule:x?x.rule:q.rule}};
 /* podíl tříd v mixu: 70 % třetí, 20 % druhá, 10 % první */
 const mixG=r=>{const x=r();return x<.7?3:x<.9?2:1};
-const okCz=(s,e)=>e&&(!e.shoda||s.shoda);
 const build=(id,r)=>id.startsWith('c:')?czQ(id.slice(2),r):mathQ(id,r);
 function nextQ(s,r){
-  const old=Object.keys(s.wrong).filter(id=>!s.recent.includes(id)&&(!id.startsWith('c:')||okCz(s,BANK.find(e=>e.t===id.slice(2)))));
+  const old=Object.keys(s.wrong).filter(id=>!s.recent.includes(id)&&(!id.startsWith('c:')||BANK.some(e=>e.t===id.slice(2))));
   let id;
   if(old.length&&r()<.35)id=pick(old,r);
   else for(let i=0;i<50;i++){
     const g=mixG(r);
     if(r()<.5)id=mathId(g,r);
-    else id='c:'+pick(BANK.filter(e=>e.g===g&&okCz(s,e)),r).t;
+    else id='c:'+pick(BANK.filter(e=>e.g===g&&e),r).t;
     if(!s.recent.includes(id))break;
   }
   s.recent=[...s.recent,id].slice(-12);

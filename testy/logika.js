@@ -9,7 +9,7 @@ const seen=new Set();H.BANK.forEach(e=>{const f=H.forms(e.t);T('bank '+e.t,f.len
 out.push('bank '+H.BANK.length+' g1/2/3 '+[1,2,3].map(g=>H.BANK.filter(e=>e.g===g).length));
 // mix
 {const s=H.fresh('a','drak');let prev,c=0,cg=[0,0,0,0],N=20000;for(let i=0;i<N;i++){const q=H.nextQ(s,R);if(q.id===prev)T('repeat',false);prev=q.id;H.mark(s,q,true);if(q.id[0]==='c'){c++;cg[H.BANK.find(e=>'c:'+e.t===q.id).g]++}}out.push('čeština '+(c/N).toFixed(2)+' podíl tříd '+cg.map(x=>(x/c).toFixed(2)));
-s.shoda=false;for(let i=0;i<3000;i++){const q=H.nextQ(s,R);H.mark(s,q,R()<.6);if(H.BANK.some(e=>e.shoda&&'c:'+e.t===q.id))T('shoda',false)}
+T('stará volba shody zmizí',!('shoda' in H.validate({...JSON.parse(JSON.stringify(H.fresh('a','drak'))),shoda:false})));
 const o=JSON.parse(JSON.stringify(H.fresh('b','vila')));o.grade=1;o.coins=99;o.wrong={'7*8':{n:2,g:3}};const v=H.validate(o);T('starý postup',v&&v.coins===99&&v.wrong['7*8'])}
 {const q=H.build('c:[ú|ů]ra[z|s]',R);out.push('úraz: '+q.opts+' | správně '+q.opts[q.ok]);T('uraz',q.opts[q.ok]==='úraz'&&q.opts.length===4)}
 H.BANK.filter(e=>H.forms(e.t).length===4).forEach(e=>out.push(H.forms(e.t)+' | '+e.g+' | '+e.rule));
@@ -22,7 +22,7 @@ for(const typ of['zle','dobre'])for(let n=0;n<25;n++){const q=H.czQ(e.t,R,typ),g
 const w=typ==='zle';if(!(q.opts.length===4&&new Set(q.opts).size===4&&q.opts.every((o,i)=>good[i]!==bad[i]&&good[i]===((i===q.ok)!==w))&&q.opts.every((o,i)=>i===q.ok||(H.miss(q,i).rule&&H.miss(q,i).t.includes(H.forms(e.t)[0])))))T(typ+' '+q.opts,false)}});T('ctverice',true);out.push('druhy '+JSON.stringify(by));
 const s=H.fresh('a','drak'),c={};let g=0,m=0;for(let i=0;i<20000;i++){const q=H.nextQ(s,R);H.mark(s,q,true);if(q.num)continue;m++;const k=!q.tips?q.opts.length:q.zle?'zle':'dobre';c[k]=(c[k]||0)+1;g+=1/q.opts.length}out.push('typy '+JSON.stringify(c)+' hádáním '+(g/m).toFixed(3));
 const q=H.czQ('jaz[y|i]k',R,'dobre'),b=(q.ok+1)%4;H.mark(s,q,false,b);T('vrací se slovo s chybou',!!s.wrong[q.tips[b].id]&&!s.wrong[q.id]);
-s.shoda=false;s.wrong={};for(let i=0;i<4000;i++){const q=H.nextQ(s,R);H.mark(s,q,R()<.6,(q.ok+1)%q.opts.length);if((q.tips||[]).some(x=>H.BANK.find(e=>'c:'+e.t===x.id).shoda))T('shoda ve čtveřici',false)}
+
 for(const[t,k]of[['jaz[y|i]k','zle'],['jaz[y|i]k','dobre'],['ob[je|ě]zd','zle'],['Koťata pil[a|y] mléko.','dobre'],['du[b|p]','zle']]){const q=H.czQ(t,R,k);out.push(q.text+' '+q.opts.join(' / ')+' >> '+H.miss(q,(q.ok+1)%4).t)}}
 // sleep
 {let s=H.fresh('a','drak',2),t=1e12;s.played=H.LIMIT-2000;s.warn=2;T('29:59',H.tick(s,1000,t)===''&&s.sleep==null);T('30:00',H.tick(s,1000,t)==='sleep'&&s.sleep===t);

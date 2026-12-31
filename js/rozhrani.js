@@ -155,17 +155,21 @@ addEventListener('keydown',e=>{
   const b=zkratka(e.code);if(b&&!b.disabled&&b.dataset.a){e.preventDefault();kb=true;doAct(b.dataset.a)}});
 
 /* ===== Nastavení ===== */
+/* během povinného spánku začít znovu nejde, jinak by se dal obejít */
+const spi=()=>S.sleep!=null&&napLeft(S,Date.now())>0;
 function cfg(){
-  $('dlgIn').innerHTML=`<h2>Nastavení</h2>${S?`<label class="chk"><input type="checkbox" id="ss"${S.shoda?' checked':''}>Shoda podmětu s přísudkem</label><label class="chk"><input type="checkbox" id="sz"${S.sound?' checked':''}>Zvuky</label>
+  $('dlgIn').innerHTML=`<h2>Nastavení</h2>${S?`<label class="chk"><input type="checkbox" id="sz"${S.sound?' checked':''}>Zvuky</label>
   <p>Správně ${S.stats[0]}, špatně ${S.stats[1]}.</p>
-  <p>Klávesnice: 1 až 9 vybírá tlačítka a odpovědi, mezerník mačká červené tlačítko, W A S D nebo šipky chodí po mapě, Q je zpátky (v souboji obrana), E je schopnost (na mapě lektvar).</p>`:'<p>Zvuky a úlohy půjdou nastavit, až si vybereš postavičku.</p>'}
+  <p>Klávesnice: 1 až 9 vybírá tlačítka a odpovědi, mezerník mačká červené tlačítko, W A S D nebo šipky chodí po mapě, Q je zpátky (v souboji obrana), E je schopnost (na mapě lektvar).</p>`:'<p>Zvuky půjdou nastavit, až si vybereš postavičku.</p>'}
   <button type="button" class="b go" id="dc">Zavřít</button>
-  ${S&&S.sleep==null&&!(S.run&&S.run.fight)?`<button type="button" class="b" id="dw">${wipe?'Opravdu smazat postavičku i celý postup?':'Začít znovu s jinou postavičkou'}</button>`:''}`;
+  ${!S?'':wipe?`<p><strong>Opravdu začít znovu?</strong> ${esc(S.name)} i celý postup se smažou a nepůjdou vrátit.</p><div class="btns"><button type="button" class="b" id="dw">Ano, smazat vše</button><button type="button" class="b" id="dn">Ne, hrát dál</button></div>`
+    :`<button type="button" class="b" id="dw"${spi()?' disabled':''}><span>Začít znovu<small>${spi()?'půjde to, až se postavička vyspí':'smaže celý postup a vybereš si novou postavičku'}</small></span></button>`}`;
 }
 $('cfg').onclick=()=>{wipe=false;cfg();$('dlg').showModal()};
-$('dlg').addEventListener('change',e=>{const t=e.target;if(!S)return;if(t.id==='ss')S.shoda=t.checked;if(t.id==='sz')S.sound=t.checked;save()});
+$('dlg').addEventListener('change',e=>{const t=e.target;if(!S)return;if(t.id==='sz')S.sound=t.checked;save()});
 $('dlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===$('dlg')||b&&b.id==='dc')return $('dlg').close();
-  if(b&&b.id==='dw'){if(!wipe){wipe=true;cfg();$('dw').focus();return}draft={name:'',kind:'drak',carry:S.played};game=null;cv.classList.remove('fly');S=null;keep();try{localStorage.removeItem(KEY)}catch(e){}$('dlg').close();render()}});
+  if(b&&b.id==='dn'){wipe=false;return cfg()}
+  if(b&&b.id==='dw'&&S&&!spi()){if(!wipe){wipe=true;cfg();$('dn').focus();return}draft={name:'',kind:'drak',carry:S.sleep!=null?0:S.played};view='home';game=null;cv.classList.remove('fly');S=null;keep();try{localStorage.removeItem(KEY)}catch(e){}$('dlg').close();render()}});
 
 /* ===== Čas ===== */
 let last=Date.now(),beat=0;
