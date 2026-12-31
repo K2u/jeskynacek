@@ -90,7 +90,7 @@ function doAct(a){
   else if(k==='bandage'){if(bandage(S)){pet(['#fff','#9be08a']);snd('coin')}}
   else if(k==='herb'){if(S.hp<maxHp(S))S.care={q:nextQ(S,R)}}
   else if(k==='care'){const q=S.care&&S.care.q;if(q){const ok=+v===q.ok;mark(S,q,ok,+v);
-    if(S.care.co==='myti'){if(ok){wash(S);pet(['#8fd0dc','#fff']);snd('wash')}else snd('no');S.care={co:'myti',fb:ok?{k:'ok',t:'Správně! '+S.name+' se leskne čistotou.'}:{...miss(q,+v),t:miss(q,+v).t+' Špína zůstává.'}}}
+    if(S.care.co==='myti'){if(ok){wash(S);pet(['#8fd0dc','#fff']);snd('wash')}else{bored(S,8);snd('no')}S.care={co:'myti',fb:ok?{k:'ok',t:'Správně! '+S.name+' se leskne čistotou.'}:{...miss(q,+v),t:miss(q,+v).t+' Špína zůstává a radost klesla.'}}}
     else if(ok){const h=heal(S,maxHp(S)*.2);S.care={fb:{k:'ok',t:`Správně! Zdraví +${h}.`}};num(84,60,'+'+h,'#9be08a');pet(['#9be08a','#fff']);snd('ok')}else{S.care={fb:miss(q,+v)};snd('no')}}}
   else if(k==='games'){game=null;view=k}
   else if(k==='play'){if(!S.run&&hratelna(v)){game=MINIHRY[v].nova();gAcc=0;gLast=performance.now();cv.classList.add('fly');kb=false}}
