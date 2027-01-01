@@ -16,6 +16,7 @@ if (DEV) {
   };
   const uroven = n => {
     S.lvl = n;
+    S.promena = stupen(n);
     S.xp = 0;
     S.hp = maxHp(S);
   };

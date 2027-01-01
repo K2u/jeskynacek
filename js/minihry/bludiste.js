@@ -242,7 +242,7 @@ function mapaObr(g) {
   return c;
 }
 const malaPostava = () => {
-  const s = stupen(S.lvl);
+  const s = S.promena;
   return (
     cache['b' + S.kind + s] ||
     (cache['b' + S.kind + s] = (() => {

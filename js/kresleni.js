@@ -898,8 +898,8 @@ function draw(t = 0) {
   const mood = hurtT > 0 ? (hurtT--, 'hurt') : blink ? 'blink' : sad ? 'sad' : 'ok';
   const pet = (x, y, m) => {
     rc(x + 9, y + 45, 30, 3, 'rgba(28,16,31,.45)');
-    G.drawImage(petArt(S.kind, m, stupen(S.lvl)), x, y + (m === 'sleep' ? 0 : bob));
-    if (stupen(S.lvl) > 2) zare(x, y, T);
+    G.drawImage(petArt(S.kind, m, S.promena), x, y + (m === 'sleep' ? 0 : bob));
+    if (S.promena > 2) zare(x, y, T);
   };
   if (!S) {
     G.drawImage(corridor(1), 0, 0);
@@ -908,7 +908,7 @@ function draw(t = 0) {
   } else if (S.sleep != null) {
     room(true);
     G.save();
-    G.drawImage(petArt(S.kind, 'sleep', stupen(S.lvl)), 138, 30);
+    G.drawImage(petArt(S.kind, 'sleep', S.promena), 138, 30);
     rc(137, 66, 47, 20, '#24555a');
     rc(137, 66, 47, 3, '#b5a88c');
     for (let i = 0; i < 4; i++) rc(142 + i * 11, 74 + (i % 2) * 5, 3, 3, '#f2b63d');

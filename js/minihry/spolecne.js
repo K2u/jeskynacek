@@ -25,7 +25,7 @@ let game = null,
   gAcc = 0,
   gLast = 0;
 const mini = k => {
-  const s = stupen(S.lvl);
+  const s = S.promena;
   return (
     cache['m' + k + s] ||
     (cache['m' + k + s] = (() => {

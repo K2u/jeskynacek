@@ -8,6 +8,7 @@ const fresh = (name, kind) => {
     sound: true,
     male: false,
     lvl: 1,
+    promena: 0,
     xp: 0,
     coins: 15,
     food: 80,
@@ -74,9 +75,8 @@ const canGo = s =>
           : '';
 /* po prohře klesne sytost, čistota i radost na LOW, takže je před další výpravou nutná celá péče */
 const LOW = 15;
-/* záchytné úrovně: proměny a pak každých deset; pod ně postavička neklesne a do první z nich neztrácí nic */
-const zachyt = l => Math.max(l >= 30 ? Math.floor(l / 10) * 10 : 0, ...PROMENY.filter(x => l >= x));
-const muzeDolu = s => s.lvl > PROMENY[0] && s.lvl > zachyt(s.lvl);
+/* o úroveň se přichází až od první proměny, níž než těsně pod ni postavička neklesne; podoba (s.promena) zůstává */
+const muzeDolu = s => s.lvl >= PROMENY[0];
 /* o úroveň dolů, rozdělané zkušenosti zůstanou ve stejném poměru */
 function dolu(s) {
   if (!muzeDolu(s)) return false;
@@ -140,6 +140,7 @@ function gainXp(s, x) {
     up++;
     heal(s, maxHp(s) * 0.35);
   }
+  s.promena = Math.max(s.promena, stupen(s.lvl));
   return up;
 }
 
@@ -402,9 +403,9 @@ function win(s, r, ev) {
   tire(s, 8, 10);
   bored(s, 10);
   const slabost = vycerpani(s);
-  const byl = stupen(s.lvl),
+  const byl = s.promena,
     up = gainXp(s, x);
-  s.notice = { k: 'win', m: m.n, c, x, it, up, lvl: s.lvl, promena: stupen(s.lvl) > byl ? stupen(s.lvl) : 0, slabost };
+  s.notice = { k: 'win', m: m.n, c, x, it, up, lvl: s.lvl, promena: s.promena > byl ? s.promena : 0, slabost };
   if (m.boss) {
     s.notice.boss = run.floor;
     s.notice.first = s.floor === run.floor && !s.won;
@@ -472,6 +473,7 @@ function validate(s) {
   if (!Array.isArray(s.recent)) s.recent = [];
   if (!Array.isArray(s.stats)) s.stats = [0, 0];
   s.lvl = Math.max(1, Math.floor(s.lvl));
+  s.promena = clamp(Math.floor(s.promena), stupen(s.lvl), PROMENY.length);
   s.floor = clamp(Math.floor(s.floor), 1, FLOORS.length);
   /* kdo už hru dohrál, tomu se nově přidané patro rovnou otevře */
   if (s.won && s.floor < FLOORS.length) {

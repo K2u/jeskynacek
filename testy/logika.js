@@ -358,14 +358,13 @@ try {
   }
   // ztráta úrovně
   {
-    T('záchyty', [5, 7, 10, 14, 20, 29, 30, 47].map(H.zachyt).join() === '5,5,10,10,20,20,30,40');
     const pad = l => {
       const s = H.fresh('a', 'drak');
       s.lvl = l;
       for (let i = 0; i < 50; i++) H.dolu(s);
       return s.lvl;
     };
-    T('pád se zastaví', [1, 4, 5, 9, 10, 19, 20, 29, 39].map(pad).join() === '1,4,5,5,10,10,20,20,30');
+    T('pád se zastaví', [1, 3, 4, 5, 6, 10, 39].map(pad).join() === '1,3,4,4,4,4,4');
     const s = H.fresh('a', 'drak');
     s.lvl = 12;
     s.xp = Math.round(H.need(s) / 2);
@@ -387,14 +386,15 @@ try {
     };
     const a = prohra('boj', 12),
       b = prohra('boss', 12),
-      c = prohra('boss', 10),
+      c = prohra('boss', 5),
       d = prohra('boss', 3);
     T(
       'běžná příšera úroveň nebere',
       a.lvl === 12 && !a.notice.dolu && a.food === 15 && a.clean === 15 && a.joy === 15 && a.hp === Math.round(H.maxHp(a) * 0.15),
     );
     T('boss bere úroveň', b.lvl === 11 && b.notice.dolu && b.joy === 15);
-    T('boss na záchytu nebere', c.lvl === 10 && !c.notice.dolu && d.lvl === 3);
+    T('boss bere i pátou úroveň', c.lvl === 4 && c.notice.dolu);
+    T('do první proměny se neztrácí', d.lvl === 3 && !d.notice.dolu);
     T('po prohře nesmí ven', !!H.canGo(a));
     const v = H.fresh('a', 'drak');
     v.lvl = 12;
@@ -417,9 +417,9 @@ try {
         const o = [0, 1, 2, 3].map(s => H.petArt(k, m, s).toDataURL());
         T('proměna ' + k + ' ' + m, new Set(o).size === 4);
       }
-    const vyhra = lvl => {
+    const vyhra = (lvl, promena = H.stupen(lvl)) => {
       const s = H.fresh('a', 'drak');
-      s.lvl = lvl;
+      Object.assign(s, { lvl, promena });
       s.xp = H.need(s) - 1;
       s.run = H.makeRun(1, R);
       const i = s.run.rooms.findIndex(q => q.t === 'boj');
@@ -431,6 +431,10 @@ try {
       return s.notice;
     };
     T('oznámení proměny', vyhra(4).promena === 1 && vyhra(9).promena === 2 && vyhra(19).promena === 3 && vyhra(5).promena === 0);
+    T('proměna se neopakuje', vyhra(4, 1).promena === 0 && vyhra(4, 1).lvl === 5);
+    const d = H.validate({ ...H.fresh('a', 'drak'), lvl: 10, promena: undefined });
+    H.dolu(d);
+    T('podoba zůstává', d.lvl === 9 && d.promena === 2 && H.validate(JSON.parse(JSON.stringify(d))).promena === 2);
   }
   T('valid null', H.validate({ v: 1 }) === null && H.validate(null) === null);
   // obrana a síla

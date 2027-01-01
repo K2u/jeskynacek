@@ -568,7 +568,6 @@ window.HRA = {
   bStep,
   HLASKY,
   hlaska,
-  zachyt,
   muzeDolu,
   dolu,
   vycerpani,
