@@ -43,7 +43,7 @@ const KINDS = {
   },
 };
 /* od těchto úrovní se postavička promění; mění se jen vzhled, ne síla, a zůstane jí i po ztrátě úrovně */
-const PROMENY = [5, 10, 20],
+const PROMENY = [5, 10, 15, 20],
   stupen = lvl => PROMENY.filter(x => lvl >= x).length;
 const ITEMS = { maso: { n: 'Pečené maso', c: 12 }, obvaz: { n: 'Obvaz', c: 15 }, lektvar: { n: 'Lektvar', c: 20 } };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)),

@@ -121,23 +121,38 @@ function face(a, x, y, dx, m, eye = '#1c101f') {
       .box(x + 2, y + 5, 1, 1, eye)
       .box(x - 2, y + 6, 4, 1, eye);
 }
-/* s = stupeň proměny 0 až 3, zrcadli() nakreslí tvar vlevo i vpravo */
+/* s = stupeň proměny 0 až 4, zrcadli() nakreslí tvar vlevo i vpravo */
 const zrcadli = (a, c, ...q) => a.poly(c, ...q).poly(c, ...q.map((v, i) => (i % 2 ? v : 48 - v)));
+const HVEZDA_BRICHO = [24, 28, 26, 33, 31, 33.5, 27, 37, 28.5, 42, 24, 39, 19.5, 42, 21, 37, 17, 33.5, 22, 33];
 const PET = {
   drak(a, m, s = 0) {
-    if (s > 1) {
+    /* hvězdný drak: fialové tělo, tyrkysová křídla, modrý oheň a hvězda na břiše */
+    const telo = s > 3 ? '#7352cf' : '#e0693a',
+      bricho = s > 3 ? '#cdbcff' : '#f8d58a',
+      pruh = s > 3 ? '#a48be6' : '#d9a759';
+    if (s > 3) {
+      zrcadli(a, '#f2b63d', 16, 30, 4, 0, 0, 12, 0, 42, 5, 37, 8, 43, 12, 38, 14, 42);
+      zrcadli(a, '#2fa9b8', 16, 31, 4, 5, 2, 14, 2, 37, 5, 34, 8, 39, 12, 35, 14, 38);
+      zrcadli(a, '#8ff0ee', 15, 30, 4, 9, 5, 21);
+      zrcadli(a, '#8ff0ee', 13, 33, 3, 22, 4, 31);
+    } else if (s > 1) {
       zrcadli(a, '#f2b63d', 16, 28, 0, 7, 1, 35, 6, 32, 8, 37, 12, 34, 13, 39);
       zrcadli(a, '#a83a2a', 16, 29, 2, 12, 3, 31, 7, 29, 9, 34, 12, 31, 13, 36);
       zrcadli(a, '#7c2413', 15, 29, 3, 15, 5, 17);
     } else zrcadli(a, '#a83a2a', 15, 30, 2, 16, 4, 31, 10, 30, 12, 36);
     if (s) (zrcadli(a, '#f6c859', 12, 12, 5, 11, 11, 17), zrcadli(a, '#f6c859', 12, 18, 5, 20, 13, 23));
-    a.blob(37, 40, 8, 3, '#e0693a').poly(s > 2 ? '#e8572e' : '#f6c859', 42, 40, 47, s > 2 ? 29 : 34, 47, 42);
-    if (s > 2) a.poly('#f7dc5a', 44, 39, 46, 34, 47, 41);
-    a.blob(24, 33, 11, 11, '#e0693a').blob(24, 35, 7, 8, '#f8d58a').box(18, 34, 12, 1, '#d9a759').box(18, 38, 12, 1, '#d9a759');
-    a.blob(17, 43, 5, 3, '#e0693a').blob(31, 43, 5, 3, '#e0693a');
+    a.blob(37, 40, 8, 3, telo).poly(s > 3 ? '#3f8fe0' : s > 2 ? '#e8572e' : '#f6c859', 42, 40, 47, s > 2 ? 29 : 34, 47, 42);
+    if (s > 2) a.poly(s > 3 ? '#c9f6ff' : '#f7dc5a', 44, 39, 46, 34, 47, 41);
+    a.blob(24, 33, 11, 11, telo).blob(24, 35, 7, 8, bricho).box(18, 34, 12, 1, pruh).box(18, 38, 12, 1, pruh);
+    if (s > 3) a.poly('#f2b63d', ...HVEZDA_BRICHO).box(23, 35, 2, 2, '#fff6df');
+    a.blob(17, 43, 5, 3, telo).blob(31, 43, 5, 3, telo);
     if (s) zrcadli(a, '#f8e2b0', 12, 12, 6, 0, 20, 7);
     else zrcadli(a, '#f8e2b0', 13, 10, 11, 1, 19, 7);
-    a.blob(24, 17, 14, 11, '#e0693a').blob(24, 22, 8, 5, '#f39a5c').box(21, 20, 1, 1, '#7c2413').box(26, 20, 1, 1, '#7c2413');
+    if (s > 3) zrcadli(a, '#f2b63d', 11, 17, 1, 13, 12, 11);
+    a.blob(24, 17, 14, 11, telo)
+      .blob(24, 22, 8, 5, s > 3 ? '#a58cf0' : '#f39a5c')
+      .box(21, 20, 1, 1, '#7c2413')
+      .box(26, 20, 1, 1, '#7c2413');
     if (s > 2)
       a.poly('#f2b63d', 16, 8, 16, 1, 20, 5, 24, 0, 28, 5, 32, 1, 32, 8)
         .box(16, 7, 16, 2, '#c98a1e')
@@ -145,10 +160,14 @@ const PET = {
         .box(18, 5, 1, 2, '#8fd0dc')
         .box(29, 5, 1, 2, '#8fd0dc');
     else a.poly('#f6c859', 21, 8, 24, 2, 27, 8);
-    a.blob(13, 31, 3, 5, '#e0693a').blob(35, 31, 3, 5, '#e0693a');
+    a.blob(13, 31, 3, 5, telo).blob(35, 31, 3, 5, telo);
     face(a, 24, 14, 7, m);
   },
   golem(a, m, s = 0) {
+    if (s > 3) {
+      golemKrystal(a);
+      return face(a, 24, 11, 6, m, '#14203f');
+    }
     if (s) (zrcadli(a, '#3fb4c9', 4, 23, 2, 12, 8, 23), zrcadli(a, '#a6eef5', 7, 23, 9, 10, 12, 23));
     a.rock(14, 37, 8, 8, '#7d8a92')
       .rock(26, 37, 8, 8, '#7d8a92')
@@ -192,7 +211,25 @@ const PET = {
     face(a, 24, 12, 6, m);
   },
   vila(a, m, s = 0) {
-    if (s > 1) {
+    /* měsíční víla: stříbrné vlasy, velká noční křídla s hvězdami a srpek nad hlavou */
+    const vlasy = s > 3 ? '#cfd8f7' : '#c0477a';
+    if (s > 3)
+      for (const d of [-1, 1]) {
+        const X = v => 24 + d * v;
+        a.poly('#f2b63d', X(4), 27, X(13), 3, X(24), 0, X(23), 20, X(16), 29)
+          .poly('#5b3fb5', X(5), 27, X(14), 5, X(22.5), 2, X(21.5), 19, X(15), 27)
+          .poly('#a07cf0', X(7), 25, X(15), 9, X(19), 7, X(18), 18)
+          .poly('#f2b63d', X(4), 27, X(22), 27, X(23), 35, X(18), 47, X(11), 40)
+          .poly('#c0477a', X(6), 28, X(20.5), 28.5, X(21.5), 35, X(17.5), 44.5, X(12), 39)
+          .poly('#f08fc0', X(9), 30, X(18), 31, X(17), 39);
+        for (const [x, y] of [
+          [20, 6],
+          [20, 14],
+          [19, 34],
+        ])
+          a.box(X(x) - 1.5, y, 3, 1, '#fff6df').box(X(x) - 0.5, y - 1, 1, 3, '#fff6df');
+      }
+    else if (s > 1) {
       for (const d of [-1, 1]) {
         const X = v => 24 + d * v;
         a.blob(X(14), 18, 10, 13, '#f2b63d')
@@ -207,17 +244,23 @@ const PET = {
     } else
       a.blob(9, 22, 8, 9, '#a8dfe0').blob(39, 22, 8, 9, '#a8dfe0').blob(11, 34, 6, 6, '#7fc3cc').blob(37, 34, 6, 6, '#7fc3cc');
     a.box(20, 38, 3, 7, '#f3c6a4').box(26, 38, 3, 7, '#f3c6a4').blob(21, 45, 3, 1.6, '#4d7a3c').blob(28, 45, 3, 1.6, '#4d7a3c');
-    a.poly('#6ea34d', 19, 24, 29, 24, 36, 39, 31, 37, 28, 41, 24, 38, 20, 41, 17, 37, 12, 39)
-      .poly('#4d7a3c', 26, 24, 29, 24, 36, 39, 31, 37)
+    a.poly(s > 3 ? '#4f6fd0' : '#6ea34d', 19, 24, 29, 24, 36, 39, 31, 37, 28, 41, 24, 38, 20, 41, 17, 37, 12, 39)
+      .poly(s > 3 ? '#35479c' : '#4d7a3c', 26, 24, 29, 24, 36, 39, 31, 37)
       .box(19, 29, 10, 2, '#f2b63d');
     a.box(14, 26, 4, 8, '#f3c6a4')
       .box(30, 26, 4, 8, '#f3c6a4')
-      .blob(24, 14, 13, 12, '#c0477a')
+      .blob(24, 14, 13, 12, vlasy)
       .blob(24, 17, 10, 8.5, '#f3c6a4', 1)
-      .poly('#c0477a', 13, 14, 15, 5, 33, 5, 35, 14, 28, 9, 22, 12)
+      .poly(vlasy, 13, 14, 15, 5, 33, 5, 35, 14, 28, 9, 22, 12)
       .box(15, 20, 2, 1, '#e98f86')
       .box(31, 20, 2, 1, '#e98f86');
-    if (s > 2)
+    if (s > 3)
+      a.poly('#f2b63d', 16, 0, 17, 6, 24, 10, 31, 6, 32, 0, 29, 4, 24, 6, 19, 4)
+        .box(23, 1, 2, 4, '#fff6df')
+        .box(22, 2, 4, 2, '#fff6df')
+        .box(14, 9, 2, 2, '#f7dc5a')
+        .box(32, 9, 2, 2, '#f7dc5a');
+    else if (s > 2)
       a.poly('#f2b63d', 14, 9, 13, 3, 18, 6, 20, 0, 24, 5, 28, 0, 30, 6, 35, 3, 34, 9)
         .box(14, 8, 20, 2, '#c98a1e')
         .poly('#fff6df', 24, 1, 25.5, 4, 28, 5, 25.5, 6, 24, 9, 22.5, 6, 20, 5, 22.5, 4)
@@ -238,6 +281,36 @@ const PET = {
     face(a, 24, 15, 5, m);
   },
 };
+/* nejvyšší proměna golema: celý z broušeného krystalu, se zlatým srdcem */
+function golemKrystal(a) {
+  const [tma, stin, zaklad, svetlo, lesk] = ['#27408f', '#3763c4', '#4f9be8', '#93dcff', '#eefcff'];
+  const hrot = (x, y, w, h, n = 0) =>
+    a.poly(stin, x - w, y, x + n, y - h, x + w, y).poly(svetlo, x - w, y, x + n, y - h, x - w / 4, y);
+  for (const d of [-1, 1]) {
+    const X = v => 24 + d * v;
+    hrot(X(20), 26, 3, 17, d * 3);
+    hrot(X(15), 24, 3, 20, d * 2);
+    a.poly(zaklad, X(4), 36, X(11), 36, X(13), 46, X(2), 46).poly(stin, X(8), 36, X(11), 36, X(13), 46, X(9), 46);
+    a.poly(zaklad, X(13), 23, X(20), 21, X(23), 28, X(22), 38, X(17), 41, X(14), 36)
+      .poly(d < 0 ? svetlo : stin, X(18), 22, X(20), 21, X(23), 28, X(22), 38, X(19), 30)
+      .box(X(18.5) - 1, 37, 2, 1, tma);
+  }
+  a.poly(zaklad, 12, 20, 36, 20, 38, 29, 32, 40, 16, 40, 10, 29)
+    .poly(svetlo, 12, 20, 24, 20, 17, 29, 10, 29)
+    .poly(stin, 36, 20, 38, 29, 32, 40, 24, 40, 31, 29)
+    .poly(tma, 24, 21, 33, 30, 24, 40, 15, 30)
+    .poly('#f2b63d', 24, 23, 31, 30, 24, 38, 17, 30)
+    .poly('#fff6df', 24, 25, 24, 30, 19, 30);
+  hrot(18, 9, 3, 7, -2);
+  hrot(30, 9, 3, 7, 2);
+  hrot(24, 8, 4, 8);
+  a.poly(zaklad, 15, 5, 33, 5, 38, 11, 36, 22, 12, 22, 10, 11)
+    .poly(svetlo, 15, 5, 25, 5, 17, 10, 10, 11)
+    .poly(stin, 38, 11, 36, 22, 24, 22, 33, 18)
+    .box(15, 7, 4, 1, lesk)
+    .box(14, 8, 1, 2, lesk)
+    .box(13, 25, 1, 3, lesk);
+}
 const cache = {};
 const petArt = (k, m, s = 0) =>
   cache[k + m + s] ||
@@ -869,16 +942,19 @@ const burst = (x, y, c, n = 14) => {
     });
 };
 const num = (x, y, t, c) => nums.push({ x, y, t, c, l: 55 });
-/* nejvyšší proměna: kolem postavičky poletují jiskry */
+/* od třetí proměny poletují kolem postavičky jiskry, u nejvyšší jsou to hvězdičky */
 function zare(x, y, T) {
-  const c = { drak: ['#e8572e', '#f7dc5a'], golem: ['#ff8a3d', '#c93c22'], vila: ['#fff6df', '#f2b63d'] }[S.kind];
+  const c = { drak: ['#e8572e', '#f7dc5a'], golem: ['#ff8a3d', '#c93c22'], vila: ['#fff6df', '#f2b63d'] }[S.kind],
+    top = S.promena > 3;
+  if (top) c.splice(0, 2, '#f7dc5a', { drak: '#8ff0ee', golem: '#93dcff', vila: '#f08fc0' }[S.kind]);
   for (let i = 0; i < 7; i++) {
     const p = (T / 70 + i / 7) % 1,
       X = x + 24 + Math.sin(i * 2.4) * 27 + Math.sin(p * 5 + i) * 2,
       Y = y + 44 - p * 42;
     if (p < 0.9) {
       rc(X, Y, 2, 2, c[i % 2]);
-      if (S.kind === 'vila' && p > 0.3 && p < 0.6) rc(X - 1, Y + 0.5, 4, 1, c[1]);
+      if (top && p > 0.2 && p < 0.7) (rc(X - 1, Y + 0.5, 4, 1, c[i % 2]), rc(X + 0.5, Y - 1, 1, 4, c[i % 2]));
+      else if (S.kind === 'vila' && p > 0.3 && p < 0.6) rc(X - 1, Y + 0.5, 4, 1, c[1]);
     }
   }
 }

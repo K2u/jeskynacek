@@ -411,11 +411,11 @@ try {
   }
   // proměny
   {
-    T('stupně', [1, 4, 5, 9, 10, 19, 20, 60].map(H.stupen).join() === '0,0,1,1,2,2,3,3');
+    T('stupně', [1, 4, 5, 9, 10, 14, 15, 19, 20, 60].map(H.stupen).join() === '0,0,1,1,2,2,3,3,4,4');
     for (const k in H.KINDS)
       for (const m of ['ok', 'sad', 'hurt', 'sleep', 'blink']) {
-        const o = [0, 1, 2, 3].map(s => H.petArt(k, m, s).toDataURL());
-        T('proměna ' + k + ' ' + m, new Set(o).size === 4);
+        const o = [0, 1, 2, 3, 4].map(s => H.petArt(k, m, s).toDataURL());
+        T('proměna ' + k + ' ' + m, new Set(o).size === 5);
       }
     const vyhra = (lvl, promena = H.stupen(lvl)) => {
       const s = H.fresh('a', 'drak');
@@ -430,7 +430,14 @@ try {
       H.answer(s, s.run.fight.q.ok, R);
       return s.notice;
     };
-    T('oznámení proměny', vyhra(4).promena === 1 && vyhra(9).promena === 2 && vyhra(19).promena === 3 && vyhra(5).promena === 0);
+    T(
+      'oznámení proměny',
+      vyhra(4).promena === 1 &&
+        vyhra(9).promena === 2 &&
+        vyhra(14).promena === 3 &&
+        vyhra(19).promena === 4 &&
+        vyhra(5).promena === 0,
+    );
     T('proměna se neopakuje', vyhra(4, 1).promena === 0 && vyhra(4, 1).lvl === 5);
     const d = H.validate({ ...H.fresh('a', 'drak'), lvl: 10, promena: undefined });
     H.dolu(d);
