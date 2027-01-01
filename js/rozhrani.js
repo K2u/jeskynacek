@@ -88,8 +88,8 @@ let vtip='';
 function vtipAct(){const f=S.run&&S.run.fight;if(!f)return;const K=S.kind;
   if(f.q)f.q.h=hlaska(f.act==='spec'?'uvod-spec-'+K:'uvod-'+f.act,K,f.m.n);else if(f.fb)f.fb.h=hlaska('lektvar',K,f.m.n)}
 function vtipAns(a,m){const K=S.kind,f=S.run&&S.run.fight,n=S.notice;
-  if(n)n.h=hlaska(n.k==='win'?'vyhra':'prohra',K,m.n);
-  else if(f&&f.fb)f.fb.h=hlaska(f.fb.k==='no'?[a==='spec'?'chyba-spec-'+K:'chyba-'+a,...(a==='utok'?['chyba-'+m.k]:[])]:a==='obrana'?'kryti':a==='spec'?'trefa-spec-'+K:'trefa',K,m.n)}
+  if(n)n.h=hlaska(n.k==='win'?['vyhra','vyhra-'+m.k]:'prohra',K,m.n);
+  else if(f&&f.fb)f.fb.h=hlaska(f.fb.k==='no'?[a==='spec'?'chyba-spec-'+K:'chyba-'+a,...(a==='utok'?['chyba-'+m.k]:[])]:a==='obrana'?'kryti':a==='spec'?'trefa-spec-'+K:['trefa','trefa-'+m.k],K,m.n)}
 function doAct(a){
   const[k,v]=a.split(':'),pet=(c)=>burst(84,85,c,18);
   if(k==='kind'){draft.kind=v;keep();return render()}
