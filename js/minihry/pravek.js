@@ -651,7 +651,7 @@ const povel = (g, a) => {
 MINIHRY.pravek = {
   n: 'Pravěk',
   popis: 'braň se palcátem a přežij co nejdéle',
-  ikona: 'konzole',
+  ikona: 'kapesni',
   rekord: 'best3',
   body: 'Body',
   prohra: 'Konec hry',

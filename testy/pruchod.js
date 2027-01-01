@@ -211,8 +211,8 @@
       cv0.dispatchEvent(
         new MouseEvent('click', {
           bubbles: true,
-          clientX: cv0.getBoundingClientRect().left + cv0.getBoundingClientRect().width * 0.13,
-          clientY: cv0.getBoundingClientRect().top + cv0.getBoundingClientRect().height * 0.65,
+          clientX: cv0.getBoundingClientRect().left + cv0.getBoundingClientRect().width * 0.84,
+          clientY: cv0.getBoundingClientRect().top + cv0.getBoundingClientRect().height * 0.85,
         }),
       );
       ck('klepnutí na konzoli', !!document.querySelector('[data-a="play:pravek"]'));

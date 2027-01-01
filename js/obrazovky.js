@@ -124,7 +124,7 @@ function pVyhra(n) {
         `<strong>${esc(S.name)} má novou podobu!</strong></div>`,
       ),
     n.boss && `<p>Domů si nesete: ${esc(lootT(n.loot))}.${dal}</p>`,
-    n.konzole && `<div class="fb nalez">${ico('konzole')}<strong>${nalezKonzole(n)}</strong></div>`,
+    n.konzole && `<div class="fb nalez">${ico('kapesni')}<strong>${nalezKonzole(n)}</strong></div>`,
     btn('ok', 'Pokračovat', { c: 'go' }),
   );
 }

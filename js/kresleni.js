@@ -344,6 +344,7 @@ const PAL = {
   p: '#c0477a',
   B: '#2b6cb0',
   D: '#1d4b80',
+  z: '#9cc455',
 };
 const ICO = {
   srdce: '..........|.rr...rr..|rwrr.rrrr.|rwrrrrrrr.|rrrrrrrrr.|.rrrrrrr..|..rrrrr...|...rrr....|....r.....|..........',
@@ -362,6 +363,7 @@ const ICO = {
   radost: '..........|..gggggg..|.gggggggg.|.ggkggkgg.|.ggkggkgg.|.gggggggg.|.gkggggkg.|.ggkkkkgg.|..gggggg..|..........',
   mesic: '...ttt....|..tt......|.tt.......|.tt.......|.tt.......|.ttt....t.|..tttttt..|...tttt...|..........|..........',
   konzole: '..........|....k.....|....k.....|.pppppppp.|pwppppprpp|wwwppprppp|pwppppprpp|pppppppppp|ppp....ppp|.p......p.',
+  kapesni: '.ssssssss.|.skkkkkks.|.skzzzzks.|.skzkkzks.|.skzzzzks.|.skkkkkks.|.sskssssp.|.skkksspp.|.ssksspss.|.ssssssss.',
   stit: '.ssssssss.|.sttttwts.|.stttwwts.|.sttwwtts.|.stwwttts.|.sttttts..|..stttts..|...stts...|....ss....|..........',
   hvezda: '....g.....|....g.....|...ggg....|ggggggggg.|.ggggggg..|..ggggg...|..ggggg...|.ggg.ggg..|.g.....g..|..........',
   otaznik:
@@ -826,7 +828,27 @@ const rc = (x, y, w, h, c) => {
   G.fillStyle = c;
   G.fillRect(Math.round(x), Math.round(y), w, h);
 };
-/* herní konzole v pokoji: televize, krabička a ovladač */
+/* kapesní konzole na podlaze u postele, hrají se na ní minihry */
+function kapesni(night) {
+  const x = 150,
+    y = 93;
+  rc(x + 1, y + 31, 22, 2, 'rgba(28,16,31,.45)');
+  rc(x, y, 22, 32, '#1c101f');
+  rc(x + 1, y + 1, 20, 30, night ? '#8f8aa0' : '#d5cfc2');
+  rc(x + 19, y + 1, 2, 30, night ? '#76718a' : '#aaa294');
+  rc(x + 3, y + 3, 15, 13, '#4a4558');
+  rc(x + 5, y + 5, 11, 9, night ? '#4d6b3a' : '#9cc455');
+  rc(x + 5, y + 12, 11, 2, '#3f5a2c');
+  rc(x + 7, y + 9, 2, 3, '#3f5a2c');
+  rc(x + 12, y + 7, 2, 2, '#3f5a2c');
+  rc(x + 3, y + 21, 6, 2, '#1c101f');
+  rc(x + 5, y + 19, 2, 6, '#1c101f');
+  rc(x + 15, y + 19, 3, 3, '#c0477a');
+  rc(x + 11, y + 22, 3, 3, '#c0477a');
+  rc(x + 5, y + 28, 3, 1, '#6d625c');
+  rc(x + 9, y + 28, 3, 1, '#6d625c');
+}
+/* velká konzole v pokoji: televize, krabička a ovladač; ukáže se, až bude ve hře první velká hra (MINIHRY.klíč.velka) */
 function konzole(night) {
   rc(6, 96, 40, 4, '#4a2e1a');
   rc(9, 100, 4, 14, '#4a2e1a');
@@ -895,7 +917,8 @@ function room(night) {
   rc(137, 68, 47, 18, night ? '#24555a' : '#24706b');
   rc(137, 68, 47, 4, night ? '#b5a88c' : '#f3e3bf');
   rc(168, 60, 15, 9, '#fff6df');
-  if (S && S.konzole) konzole(night);
+  if (Object.values(MINIHRY).some(h => h.velka)) konzole(night);
+  if (S && S.konzole) kapesni(night);
   G.fillStyle = night ? '#43305c' : '#c93c22';
   G.beginPath();
   for (let y = -9; y <= 9; y++) {
@@ -909,7 +932,7 @@ function room(night) {
     G.fillRect(84 - w, 110 + y, 2, 1);
     G.fillRect(84 + w, 110 + y, 2, 1);
   }
-  /* kolik konzolí čeká */
+  /* kolik kapesních konzolí čeká */
   if (S && S.konzole > 1) {
     G.font = 'bold 11px "Trebuchet MS",sans-serif';
     const t = '×' + S.konzole;
@@ -921,7 +944,7 @@ function room(night) {
       [0, 0],
     ]) {
       G.fillStyle = a || b ? '#1c101f' : '#ffd84d';
-      G.fillText(t, 38 + a, 112 + b);
+      G.fillText(t, 174 + a, 124 + b);
     }
   }
 }

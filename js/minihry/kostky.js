@@ -286,7 +286,7 @@ const kPust = (g, a) => {
 MINIHRY.kostky = {
   n: 'Kostky',
   popis: 'skládej plné řady bez mezer',
-  ikona: 'konzole',
+  ikona: 'kapesni',
   rekord: 'best5',
   body: 'Body',
   prohra: 'Konec hry',

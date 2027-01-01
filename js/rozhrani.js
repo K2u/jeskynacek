@@ -361,13 +361,13 @@ function pohlad() {
   vtip = hlaska(hlazeni.chce ? 'chce-' + hlazeni.chce : 'pohlazeni', S.kind);
   render();
 }
-/* klepnutí v pokoji: konzole otevře nabídku her, postavička se nechá pohladit */
+/* klepnutí v pokoji: kapesní konzole otevře nabídku her, postavička se nechá pohladit */
 cv.addEventListener('click', e => {
   if (!S || game || S.run || S.notice || S.sleep != null || S.care) return;
   const b = cv.getBoundingClientRect(),
     x = ((e.clientX - b.left) / b.width) * W,
     y = ((e.clientY - b.top) / b.height) * H;
-  if (S.konzole && x < 50 && y > 60) doAct('games');
+  if (S.konzole && x > 144 && y > 88) doAct('games');
   else if (x > 58 && x < 110 && y > 60 && y < 114 && !(hlazeni && hlazeni.n < SKOK)) pohlad();
 });
 cv.addEventListener('pointermove', e => {

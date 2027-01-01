@@ -6,6 +6,7 @@
      krok(g,r) = jeden krok, 60 za sekundu, vrací '' | název události | 'konec';
      efekt(g,e) = zvuk a jiskry k události; kresli(t) = celý obrázek;
      každá hra běží, dokud hráč neprohraje, a hraje se o rekord; nepovinně objevena(s) = kdy je v nabídce, pak = věta po dohrání, když už hrát nejde;
+     velka = velká hra ve vlastní složce, patří k televizi (ikona 'konzole'); ostatní jsou na kapesní konzoli (ikona 'kapesni');
      body = slovo u skóre, prohra = nadpis po konci bez rekordu, navod = pravidla (na mobilu schovaná pod otazníkem), panel() = tlačítka;
      ovládání: stisk(g,e), klavesa(g,e), nepovinně pohyb(g,e), klavesaKonec(g,e), pusteni(g). */
 const MINIHRY = {};

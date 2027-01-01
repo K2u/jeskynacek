@@ -348,7 +348,7 @@ const BKL = {
 MINIHRY.bludiste = {
   n: 'Bludiště',
   popis: 'posbírej drobky a uteč příšerám',
-  ikona: 'konzole',
+  ikona: 'kapesni',
   rekord: 'best4',
   body: 'Body',
   prohra: 'Konec hry',
