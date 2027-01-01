@@ -40,6 +40,7 @@ H.FLOORS.push({...H.FLOORS[0],n:'Zkušební patro'});v=H.validate(kopie());T('no
 for(const k in H.MON)T('příšera '+k,H.MON[k].n&&H.MON[k].hp>0&&H.MON[k].atk>0&&typeof H.MON[k].kresli==='function');
 H.FLOORS.forEach(f=>T('patro '+f.n,/^#[0-9a-f]{6}$/i.test(f.hue)&&/^#[0-9a-f]{6}$/i.test(f.zar)&&!!OZDOBY[f.ozdoba]&&corridor(H.FLOORS.indexOf(f)+1).width===192&&f.mon.length&&[...f.mon,f.boss[0]].every(k=>H.MON[k])));
 for(const k in H.MINIHRY){const h=H.MINIHRY[k],g=h.nova();T('minihra '+k,g.type===k&&g.phase==='ready'&&g.score===0&&h.n&&h.popis&&h.navod&&['krok','efekt','kresli','panel','stisk','klavesa'].every(m=>typeof h[m]==='function')&&H.fresh('a','drak')[h.rekord]===0)}
+{const jm=Object.keys(H.KINDS).map(k=>{H.S=H.fresh('a',k);H.doAct('shop');const t=document.querySelector('[data-a="buy:pow"]').innerText;T('obchod '+k,t.includes(H.KINDS[k].pow));return H.KINDS[k].pow});T('každý má své vylepšení',new Set(jm).size===3);H.doAct('home');H.S=null}
 {const s=H.fresh('a','drak');s.coins=239;T('první vylepšení za 80',H.buy(s,'pow')&&s.coins===159&&s.pow===1);T('druhé za 160 nemá',!H.buy(s,'pow')&&s.coins===159);T('brnění zvlášť',H.buy(s,'arm')&&s.coins===79&&s.arm===1)}
 // zkušební režim se bez ?dev neukáže
 T('dev skrytý',!document.getElementById('dev'));

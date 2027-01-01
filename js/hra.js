@@ -27,7 +27,7 @@ function vycerpani(s){const v=!s.food&&!s.clean&&!s.joy,n=v&&!s.vycerpan;s.vycer
 function feed(s,meat){if(s.food>=100)return false;if(meat){if(!s.items.maso)return false;s.items.maso--;s.food=clamp(s.food+60,0,100);heal(s,maxHp(s)*.15)}else s.food=clamp(s.food+25,0,100);s.clean=clamp(s.clean-6,0,100);return true}
 function wash(s){if(s.clean>=100)return false;s.clean=100;bored(s,8);return true}
 function bandage(s){if(!s.items.obvaz||s.hp>=maxHp(s))return false;s.items.obvaz--;heal(s,maxHp(s)*.5);return true}
-/* drápy a brnění: každé další vylepšení je o BAL.cena mincí dražší */
+/* vylepšení útoku a brnění: každé další vylepšení je o BAL.cena mincí dražší */
 const cena=(s,k)=>BAL.cena*(s[k]+1);
 function buy(s,k){
   if(k==='pow'||k==='arm'){const c=cena(s,k);if(s.coins<c)return false;s.coins-=c;s[k]++;return true}

@@ -3,10 +3,11 @@
 /* adresa s ?dev = zkušební režim s vlastním uložením, viz dev.js */
 const DEV=new URLSearchParams(location.search).has('dev');
 const KEY=DEV?'jeskynacek-dev':'jeskynacek', MIN=60000, LIMIT=30*MIN, NAP=30*MIN;
+/* pow = jak se v obchodě jmenuje vylepšení útoku */
 const KINDS={
-  drak:{n:'Dráček',d:'Silný útok',atk:11,def:2,hp:50,sp:'Ohnivý dech',sd:'velké poškození'},
-  golem:{n:'Golem',d:'Pevná obrana',atk:8.5,def:4,hp:62,sp:'Kamenný štít',sd:'úder a blok příštího zásahu'},
-  vila:{n:'Lesní víla',d:'Umí léčit',atk:9.5,def:2.5,hp:52,sp:'Léčivá rosa',sd:'obnoví zdraví'}};
+  drak:{n:'Dráček',d:'Silný útok',atk:11,def:2,hp:50,sp:'Ohnivý dech',sd:'velké poškození',pow:'Ostřejší drápy'},
+  golem:{n:'Golem',d:'Pevná obrana',atk:8.5,def:4,hp:62,sp:'Kamenný štít',sd:'úder a blok příštího zásahu',pow:'Tvrdší pěsti'},
+  vila:{n:'Lesní víla',d:'Umí léčit',atk:9.5,def:2.5,hp:52,sp:'Léčivá rosa',sd:'obnoví zdraví',pow:'Silnější kouzla'}};
 /* od těchto úrovní se postavička promění; mění se jen vzhled, ne síla */
 const PROMENY=[5,10,20], stupen=lvl=>PROMENY.filter(x=>lvl>=x).length;
 const ITEMS={maso:{n:'Pečené maso',c:12},obvaz:{n:'Obvaz',c:15},lektvar:{n:'Lektvar',c:20}};
