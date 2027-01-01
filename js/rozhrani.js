@@ -8,7 +8,6 @@ const toast=t=>{$('toast').textContent=t;clearTimeout(toastT);toastT=setTimeout(
 const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const lootT=L=>[L.coins?coinsT(L.coins):'',...Object.keys(L.items).filter(k=>L.items[k]).map(k=>`${ITEMS[k].n} ×${L.items[k]}`)].filter(Boolean).join(', ')||'zatím nic';
 /* na mobilu jdou ukazatele zmenšit do proužku přes horní okraj obrázku; volba se ukládá se hrou */
-const mobil=matchMedia('(max-width:899px)'),maleUkaz=()=>!!S&&S.male&&mobil.matches;
 function bars(){
   const u=$('ukaz');u.hidden=!S;document.body.classList.toggle('male',!!S&&S.male);
   if(S){u.textContent=S.male?'▼':'▲';u.setAttribute('aria-label',S.male?'Zvětšit ukazatele':'Zmenšit ukazatele')}
