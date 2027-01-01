@@ -14,4 +14,5 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), pick=(a,r)=>a[Math.floor(r()*a.l
 const ri=(a,b,r)=>a+Math.floor(r()*(b-a+1));
 const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pl=(n,a,b,c)=>n+' '+(n===1?a:n>1&&n<5?b:c);
+const konzoliT=n=>pl(n,'konzole','konzole','konzolí');
 const coinsT=n=>pl(n,'mince','mince','mincí');

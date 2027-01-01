@@ -152,7 +152,7 @@ function drawPravek(){
 const PKL={ArrowLeft:'vlevo',a:'vlevo',A:'vlevo',ArrowRight:'vpravo',d:'vpravo',D:'vpravo',ArrowUp:'skok',w:'skok',W:'skok',' ':'uder',x:'uder',X:'uder',e:'uder',E:'uder'};
 const povel=(g,a)=>{zacni(g);if(a==='skok')skok(g);if(a==='uder')uder(g)};
 MINIHRY.pravek={n:'Pravěk',popis:'braň se palcátem a přežij co nejdéle',ikona:'konzole',rekord:'best3',body:'Body',prohra:'Konec hry',
-  objevena:s=>s.konzole,pak:KONZOLE_PAK,
+  objevena:s=>s.konzole>0,pak:KONZOLE_PAK,
   nova:newPravek,krok:pStep,kresli:drawPravek,
   efekt(g){const K=kamera(g);for(const[e,x,y,b,n]of g.ev){
     if(e==='skolen'){snd('hit');burst(x-K,y-12,['#fff','#ffd84d','#e8772e'],14);num(x-K,y-18,'+'+b+(n>1?' ×'+n:''),'#ffd84d')}

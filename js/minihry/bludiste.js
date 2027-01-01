@@ -113,7 +113,7 @@ function drawBludiste(){
 const bSmer=(g,a)=>{zacni(g);g.chce=BSMER[a]};
 const BKL={ArrowLeft:'vlevo',KeyA:'vlevo',ArrowRight:'vpravo',KeyD:'vpravo',ArrowUp:'nahoru',KeyW:'nahoru',ArrowDown:'dolu',KeyS:'dolu'};
 MINIHRY.bludiste={n:'Bludiště',popis:'posbírej drobky a uteč příšerám',ikona:'konzole',rekord:'best4',body:'Body',prohra:'Konec hry',
-  objevena:s=>s.konzole,pak:KONZOLE_PAK,
+  objevena:s=>s.konzole>0,pak:KONZOLE_PAK,
   nova:()=>newBludiste(),krok:bStep,kresli:drawBludiste,
   efekt(g){for(const[e,x,y,b]of g.ev){
     if(e==='malina'){snd('coin');burst(bx(x),by(y),['#e0406a','#ffb3c4'],10)}

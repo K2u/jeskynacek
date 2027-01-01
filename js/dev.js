@@ -21,7 +21,7 @@ if(DEV){
     'Péče':[['Vše na 100 %',plno],['Vše na 15 %',()=>{pece(15);S.hp=Math.round(maxHp(S)*.15)}],['Vyčerpaná, vše na 0 %',()=>pece(0)],['+500 mincí',()=>{S.coins+=500}],['Od každého 5 věcí',()=>{for(const k in ITEMS)S.items[k]=5}]],
     'Podzemí':[['Otevřít všechna patra',()=>{S.floor=FLOORS.length}],...FLOORS.flatMap((f,i)=>[[i+1+'. patro: příšera',()=>souboj(i+1,'boj')],[i+1+'. patro: boss',()=>souboj(i+1,'boss')]])],
     'Souboj a úlohy':[['Odpovědět správně',()=>odpovez(true)],['Odpovědět špatně',()=>odpovez(false)],['Příšera má 1 zdraví',()=>{const f=boj();if(f)f.hp=1}],['Já mám 1 zdraví',()=>{S.hp=1}],['Nabít schopnost',()=>{const f=boj();if(f)f.charge=3}]],
-    'Minihry':[...Object.keys(MINIHRY).map(k=>[MINIHRY[k].n,()=>{domu();S.konzole=S.konzole||!!MINIHRY[k].objevena;doAct('play:'+k)}]),['Pravěk: hned dinosaurus',()=>{domu();S.konzole=true;doAct('play:pravek');game.dinoZa=60}],['Dej konzoli',()=>{S.konzole=true}]],
+    'Minihry':[...Object.keys(MINIHRY).map(k=>[MINIHRY[k].n,()=>{domu();if(MINIHRY[k].objevena&&!S.konzole)S.konzole=1;doAct('play:'+k)}]),['Pravěk: hned dinosaurus',()=>{domu();if(!S.konzole)S.konzole=1;doAct('play:pravek');game.dinoZa=60}],['+1 konzole',()=>{S.konzole++}]],
     'Spánek':[['Spát za 5 sekund',()=>{S.played=LIMIT-5000;S.warn=2}],['Hned se vyspat',()=>{if(S.sleep==null)return toast('Postavička nespí.');S.sleep=Date.now()-NAP}]]};
   const box=document.createElement('section');box.id='dev';
   box.innerHTML='<h2>Zkušební režim</h2><p>Ukládá se zvlášť, skutečný postup se nezmění.</p>'+Object.entries(SKUPINY).map(([n,t])=>`<h3>${n}</h3><div>${t.map(([p],i)=>`<button type="button" class="b" data-dev="${n}:${i}">${p}</button>`).join('')}</div>`).join('');

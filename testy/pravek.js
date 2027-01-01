@@ -24,9 +24,10 @@ g.mon=[foe(g,'krysa',g.x+8,114,1)];k(g,3);T('hvězda chrání',!g.mon.length&&g.
 g=nov();g.dinoZa=1;k(g,2);T('dinosaurus přijde',g.mon.length===1&&g.mon[0].k==='dino'&&g.mon[0].hp===7);g.mon[0].hp=1;Object.assign(g.mon[0],{x:g.x+24});g.dir=1;H.uder(g);k(g,14);T('další kolo',g.kolo===2&&g.score>=50&&g.jidlo.length>=1);
 g.sopkaZa=1;g.mon=[];k(g,1);const kam=g.kameny.length;k(g,200);T('kameny',kam===3&&!g.kameny.length)}
 /* jak často má konzoli běžná příšera a boss */
-{const sance=(fl,t,ma)=>{let n=0;const N=t==='boss'?60:3000;for(let i=0;i<N;i++){const s=H.fresh('a','drak');s.konzole=ma;s.run=H.makeRun(fl,R);const k=s.run.rooms.findIndex(q=>q.t===t);s.run.at=s.run.rooms[k].l[0];H.move(s,k,R);s.run.fight.hp=1;H.act(s,'utok',R);H.answer(s,s.run.fight.q.ok,R);if(s.notice.konzole==='nova'&&s.konzole)n++}return n/N};
-const a=sance(1,'boj',false),b=sance(2,'boj',false),c=sance(1,'boss',false),d=sance(3,'boj',true);out.push(`konzole: 1. patro ${a*100} %, 2. patro ${(b*100).toFixed(1)} %, boss ${c*100} %`);T('konzole šance',a===0&&b>.03&&b<.07&&c===1&&d===0)}
-const s=H.fresh('a','drak');T('na začátku bez konzole',!s.konzole);const o=JSON.parse(JSON.stringify(s));delete o.konzole;delete o.best3;const v=H.validate(o);T('starý postup',v.konzole===false&&v.best3===0);
-for(const[b,k]of[[0,false],[2,true]]){const v=H.validate({...JSON.parse(JSON.stringify(s)),konzole:true,baterie:b});T('uložená hra s bateriemi '+b,v.konzole===k&&!('baterie' in v))}
+{const sance=(fl,t,ma)=>{let n=0;const N=t==='boss'?60:3000;for(let i=0;i<N;i++){const s=H.fresh('a','drak');s.konzole=ma?2:0;s.run=H.makeRun(fl,R);const k=s.run.rooms.findIndex(q=>q.t===t);s.run.at=s.run.rooms[k].l[0];H.move(s,k,R);s.run.fight.hp=1;H.act(s,'utok',R);H.answer(s,s.run.fight.q.ok,R);if(s.notice.konzole){n++;T('konzole přibude',s.konzole===(ma?3:1)&&s.notice.konzole===s.konzole)}else T('konzole nepřibude',s.konzole===(ma?2:0))}return n/N};
+const a=sance(1,'boj',false),b=sance(2,'boj',false),c=sance(1,'boss',false),d=sance(3,'boj',true),e=sance(1,'boss',true);out.push(`konzole: 1. patro ${a*100} %, 2. patro ${(b*100).toFixed(1)} %, boss ${c*100} %`);T('konzole šance',a===0&&b>.03&&b<.07&&c===1&&d>.03&&d<.07&&e===1)}
+const s=H.fresh('a','drak');T('na začátku bez konzole',!s.konzole);const o=JSON.parse(JSON.stringify(s));delete o.konzole;delete o.best3;const v=H.validate(o);T('starý postup',v.konzole===0&&v.best3===0);
+for(const[a,b]of[[true,1],[false,0],[3,3],[-2,0],['x',0],[null,0]])T('uložená konzole '+a,H.validate({...JSON.parse(JSON.stringify(s)),konzole:a}).konzole===b);
+for(const[b,k]of[[0,false],[2,true]]){const v=H.validate({...JSON.parse(JSON.stringify(s)),konzole:true,baterie:b});T('uložená hra s bateriemi '+b,v.konzole===+k&&!('baterie' in v))}
 }catch(e){out.push('EXC '+e.stack)}
 document.body.innerHTML='<pre>PASS '+pass+'\n'+[...new Set(out)].slice(0,40).join('\n').replace(/</g,'&lt;')+'</pre>';

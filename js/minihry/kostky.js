@@ -75,7 +75,7 @@ function kPovel(g,a){
 }
 const kPust=(g,a)=>{if(a==='dolu')g.dolu=false;if(a==='vlevo'&&g.smer<0||a==='vpravo'&&g.smer>0)g.smer=0};
 MINIHRY.kostky={n:'Kostky',popis:'skládej plné řady bez mezer',ikona:'konzole',rekord:'best5',body:'Body',prohra:'Konec hry',
-  objevena:s=>s.konzole,pak:KONZOLE_PAK,
+  objevena:s=>s.konzole>0,pak:KONZOLE_PAK,
   nova:()=>newKostky(),krok:kStep,kresli:drawKostky,
   efekt(g){for(const[e,y,b,n]of g.ev){
     if(e==='rada'){snd(n>1?'win':'ok');for(let i=0;i<KS;i+=2)burst(KX+i*KV+4,KY+y*KV+3,KBARVY,3);num(W/2,clamp(KY+y*KV-2,24,110),n>1?`${n} řady! +${b}`:'+'+b,'#ffd84d')}

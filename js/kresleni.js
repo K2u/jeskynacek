@@ -132,6 +132,8 @@ function room(night){
   if(S&&S.konzole)konzole(night);
   G.fillStyle=night?'#43305c':'#c93c22';G.beginPath();for(let y=-9;y<=9;y++){const w=Math.round(42*Math.sqrt(1-y*y/100));G.rect(84-w,110+y,w*2,1)}G.fill();
   G.fillStyle=night?'#574070':'#f2b63d';for(let y=-6;y<=6;y++){const w=Math.round(33*Math.sqrt(1-y*y/49));G.fillRect(84-w,110+y,2,1);G.fillRect(84+w,110+y,2,1)}
+  /* kolik konzolí čeká */
+  if(S&&S.konzole>1){G.font='bold 11px "Trebuchet MS",sans-serif';const t='×'+S.konzole;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[0,0]]){G.fillStyle=a||b?'#1c101f':'#ffd84d';G.fillText(t,38+a,112+b)}}
 }
 let parts=[],nums=[],shake=0,flash=0,hurtT=0,dirty=[];
 const burst=(x,y,c,n=14)=>{if(still.matches)return;for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*2.6,vy:-Math.random()*2.4,l:30+Math.random()*20,c:Array.isArray(c)?c[i%c.length]:c})};
