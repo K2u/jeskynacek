@@ -22,7 +22,7 @@ Zatím jen zapsané, ve hře nic z toho není. Hotové věci odsud mazat.
 
 Velké hry jsou odměna. Hlavní je, aby děti chodily opakovaně na výpravy a počítaly a psaly.
 
-- [ ] Boss ve 3. patře ji dá pokaždé. Po prvním vítězství nad ním ji občas mají i příšery od 4. patra, podobně jako kapesní konzoli.
+- [ ] Bossové od 3. patra mají pokaždé obě konzole, ale postavička unese jen jednu. Dítě si po výhře vybere kapesní, nebo velkou. Bossové v 1. a 2. patře dávají dál jen kapesní. Po prvním vítězství nad bossem 3. patra ji občas mají i příšery od 4. patra, podobně jako kapesní konzoli.
 - [ ] Není napořád. Zmizí po dohrání celé hry, nebo když hráč prohraje misi. Na další hru musí získat novou.
 - [ ] Když čas vyprší uprostřed mise, hra si zapamatuje, která to byla, a po probuzení ta mise začne od začátku.
 - [ ] Dokud je velká hra rozehraná, jinou velkou hru spustit nejde, jen pokračovat v té nedohrané.
