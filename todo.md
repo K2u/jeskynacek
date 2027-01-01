@@ -22,8 +22,10 @@ Zatím jen zapsané, ve hře nic z toho není. Hotové věci odsud mazat.
 
 Velké hry jsou odměna. Hlavní je, aby děti chodily opakovaně na výpravy a počítaly a psaly.
 
-- [ ] Poprvé ji dá boss ve 3. patře. Potom ji občas mají i příšery od 4. patra, podobně jako kapesní konzoli.
-- [ ] Není napořád, po zahrání zmizí.
+- [ ] Boss ve 3. patře ji dá pokaždé. Po prvním vítězství nad ním ji občas mají i příšery od 4. patra, podobně jako kapesní konzoli.
+- [ ] Není napořád. Zmizí po dohrání celé hry, nebo když hráč prohraje misi. Na další hru musí získat novou.
+- [ ] Když čas vyprší uprostřed mise, hra si zapamatuje, která to byla, a po probuzení ta mise začne od začátku.
+- [ ] Dokud je velká hra rozehraná, jinou velkou hru spustit nejde, jen pokračovat v té nedohrané.
 - [ ] Celá velká hra se musí dát dohrát do 30 minut, tedy od probuzení do dalšího spánku. Čas ve velké hře se do nich počítá.
 
 ## Nápady na později
