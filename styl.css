@@ -88,10 +88,12 @@ dialog>div{display:grid;gap:14px}
 /* zmenšené ukazatele: proužek s ikonkami přes horní okraj obrázku, klepnutím se zase zvětší */
 #ukaz{display:none}
 @media(max-width:899px){
-.stage{position:relative}.bar:nth-child(5){grid-column:auto}
-#ukaz:not([hidden]){display:block;position:absolute;right:12px;bottom:12px;width:calc(50% - 20px);height:38px;padding:0;border:0;background:#4a3048;color:var(--paper);font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.stage{position:relative}
+/* ouško s trojúhelníkem: vyčnívá z ukazatelů nahoru do obrázku, dotyková plocha je větší než kresba a výšku nepřidává */
+#ukaz:not([hidden]){display:block;position:relative;z-index:1;width:72px;height:44px;margin:-28px 0 -16px;padding:10px 0 16px;border:0;background:none;color:var(--gold);font-size:15px;line-height:18px;text-align:center;cursor:pointer;touch-action:manipulation}
+#ukaz::before{content:"";position:absolute;z-index:-1;left:10px;right:10px;top:10px;height:18px;background:var(--deep);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%)}
 .hraje #ukaz{display:none!important}
 .male #bars{position:absolute;top:0;left:0;height:24px;padding:0 30px 0 6px;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:center;background:#1c101fd9}
-.male .bar{grid-template-columns:16px 1fr;gap:4px}.male .bar>span{display:none}.male .bar i{grid-column:auto;height:8px}.male .bar .ico{width:16px;height:16px}
-.male #ukaz:not([hidden]){top:0;right:0;bottom:auto;width:100%;height:44px;padding:0 8px 20px;background:none;text-align:right;line-height:24px}
+.male .bar{grid-template-columns:16px 1fr;gap:4px}.male .bar:last-child{grid-column:auto}.male .bar>span{display:none}.male .bar i{grid-column:auto;height:8px}.male .bar .ico{width:16px;height:16px}
+.male #ukaz:not([hidden]){position:absolute;top:0;left:0;width:100%;margin:0;padding:0 8px 20px;text-align:right;line-height:24px}.male #ukaz::before{display:none}
 }

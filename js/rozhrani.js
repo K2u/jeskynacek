@@ -11,7 +11,7 @@ const lootT=L=>[L.coins?coinsT(L.coins):'',...Object.keys(L.items).filter(k=>L.i
 const mobil=matchMedia('(max-width:899px)'),maleUkaz=()=>!!S&&S.male&&mobil.matches;
 function bars(){
   const u=$('ukaz');u.hidden=!S;document.body.classList.toggle('male',!!S&&S.male);
-  if(S){u.textContent=S.male?'▼':'▲ Zmenšit';u.setAttribute('aria-label',S.male?'Zvětšit ukazatele':'Zmenšit ukazatele')}
+  if(S){u.textContent=S.male?'▼':'▲';u.setAttribute('aria-label',S.male?'Zvětšit ukazatele':'Zmenšit ukazatele')}
   if(!S){$('bars').innerHTML='';$('rest').textContent='';return}
   const m=maxHp(S),left=Math.max(0,LIMIT-S.played),e=S.sleep!=null?100*(1-napLeft(S,Date.now())/NAP):left/LIMIT*100;
   $('bars').innerHTML=[['srdce','Zdraví',S.hp/m*100,'#e0523a',`${S.hp}/${m}`],['jidlo','Sytost',S.food,'#e8932e'],['kapka','Čistota',S.clean,'#4a9fc9'],['radost','Radost',S.joy,'#e87f9b'],['blesk','Energie',e,'#f2b63d']]
