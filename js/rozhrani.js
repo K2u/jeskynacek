@@ -369,8 +369,10 @@ function pohlad() {
   vtip = hlaska(hlazeni.chce ? 'chce-' + hlazeni.chce : 'pohlazeni', S.kind);
   render();
 }
+/* odchod domů o konzoli nepřipraví, mise počká */
 $('velkaDomu').addEventListener('click', () => {
   zavriVelkou();
+  if (S.velkaHra) toast(`Hra ${MINIHRY[S.velkaHra].n} na tebe počká u televize.`);
   render();
 });
 /* klepnutí v pokoji: konzole otevře nabídku her, postavička se nechá pohladit */

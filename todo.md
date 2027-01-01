@@ -18,7 +18,7 @@ Zatím jen zapsané, ve hře nic z toho není. Hotové věci odsud mazat.
 - [ ] `CLAUDE.md` s pravidly pro AI: co je v kterém souboru, upravovat stávající kód místo připisování na konec, pravidla pro hlášky, postup před nahráním.
 - [ ] Test, který ohlásí opakovaný blok `@media` pro stejnou šířku nebo příliš velký soubor.
 
-## Velká hra Sršeň (`js/minihry/letoun/`)
+## Velká hra Letoun (`js/minihry/letoun/`)
 
 - [ ] Obtížnost pro děti: jedna prohra stojí celou konzoli a hra má nastavenou jen nejtěžší obtížnost (`DIFF` v `js/data.js`). Vyzkoušet s dětmi.
 - [ ] Vyzkoušet na skutečném telefonu ovládání a plynulost a jestli se celá hra stihne do 30 minut.

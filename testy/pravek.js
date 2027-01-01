@@ -289,6 +289,7 @@ try {
         H.S.velka === 1 && H.S.velkaHra === 'letoun' && !okno().hidden && okno().querySelectorAll('iframe').length === 1,
       );
       document.getElementById('velkaDomu').click();
+      T('počká u televize', /počká u televize/.test(document.getElementById('toast').textContent));
       T('přerušeno', okno().hidden && !okno().querySelector('iframe') && H.S.velkaHra === 'letoun' && H.S.joy === 20);
       H.S = H.validate(JSON.parse(JSON.stringify(H.S)));
       H.doAct('games');

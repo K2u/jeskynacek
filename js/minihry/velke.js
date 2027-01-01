@@ -6,7 +6,7 @@
      {letoun: 'konec', mise} hned po výhře nebo prohře, mise = kolik jich hráč splnil; {letoun: 'domu'} = zavřít okno. */
 MINIHRY.letoun = {
   velka: true,
-  n: 'Sršeň',
+  n: 'Letoun',
   popis: 'sestřel nepřátele a vylepšuj letoun',
   ikona: 'konzole',
   rekord: 'best6',

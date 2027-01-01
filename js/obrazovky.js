@@ -199,7 +199,7 @@ function pGames() {
         'Vyber si, kterou chceš hrát.</p>',
       ),
     S.velkaHra
-      ? `<p><strong>${MINIHRY[S.velkaHra].n} čeká rozehraná.</strong> Nedokončená mise začne od začátku.</p>`
+      ? `<p><strong>Hra ${MINIHRY[S.velkaHra].n} čeká rozehraná.</strong> Nedokončená mise začne od začátku.</p>`
       : S.velka &&
           `<p><strong>Máš ${velkeT(S.velka)}.</strong> Baterka v konzoli vystačí na jednu hru. Prohraná mise ji ukončí.</p>`,
     btn('home', 'Zpátky'),
