@@ -18,6 +18,14 @@ Zatím jen zapsané, ve hře nic z toho není. Hotové věci odsud mazat.
 - [ ] `CLAUDE.md` s pravidly pro AI: co je v kterém souboru, upravovat stávající kód místo připisování na konec, pravidla pro hlášky, postup před nahráním.
 - [ ] Test, který ohlásí opakovaný blok `@media` pro stejnou šířku nebo příliš velký soubor.
 
+## Velká konzole (až bude hotový Raptor)
+
+Velké hry jsou odměna. Hlavní je, aby děti chodily opakovaně na výpravy a počítaly a psaly.
+
+- [ ] Poprvé ji dá boss ve 3. patře. Potom ji občas mají i příšery od 4. patra, podobně jako kapesní konzoli.
+- [ ] Není napořád, po zahrání zmizí.
+- [ ] Celá velká hra se musí dát dohrát do 30 minut, tedy od probuzení do dalšího spánku. Čas ve velké hře se do nich počítá.
+
 ## Nápady na později
 
 - [ ] Stavění z kostiček v pokoji.
