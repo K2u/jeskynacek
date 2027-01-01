@@ -325,7 +325,7 @@ function navod() {
   $('dlg').showModal();
 }
 $('panel').addEventListener('click', e => {
-  if (e.target.id === 'otaznik' && live()) return navod();
+  if (e.target.closest('#otaznik') && live()) return navod();
   const b = e.target.closest('[data-a]');
   if (b && !b.disabled) {
     kb = e.detail === 0;

@@ -17,7 +17,6 @@
   --bad: #7c2413;
   --teal: #24706b;
   --gold: #f2b63d;
-  --blue: #2b6cb0;
   --soft: #cdb6c4;
 }
 * {
@@ -435,30 +434,19 @@ select {
 /* pravidla pod otazníkem jsou jen na mobilu */
 #otaznik {
   display: none;
-  position: relative;
-  width: 32px;
-  height: 32px;
-  padding: 0;
+  padding: 4px;
+  margin: -4px;
   border: 0;
-  border-radius: 50%;
-  justify-content: center;
-  align-items: center;
-  background: var(--blue);
-  color: #fff;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1;
+  background: none;
   cursor: pointer;
   touch-action: manipulation;
 }
-/* dotyková plocha je větší než kolečko */
-#otaznik::after {
-  content: '';
-  position: absolute;
-  inset: -7px;
+#otaznik .ico {
+  width: 36px;
+  height: 36px;
 }
 #otaznik:active {
-  transform: scale(0.92);
+  transform: translateY(3px);
 }
 #flap,
 .hold .b {

@@ -269,6 +269,8 @@ const PAL = {
   o: '#e8772e',
   t: '#24706b',
   p: '#c0477a',
+  B: '#2b6cb0',
+  D: '#1d4b80',
 };
 const ICO = {
   srdce: '..........|.rr...rr..|rwrr.rrrr.|rwrrrrrrr.|rrrrrrrrr.|.rrrrrrr..|..rrrrr...|...rrr....|....r.....|..........',
@@ -289,13 +291,16 @@ const ICO = {
   konzole: '..........|....k.....|....k.....|.pppppppp.|pwppppprpp|wwwppprppp|pwppppprpp|pppppppppp|ppp....ppp|.p......p.',
   stit: '.ssssssss.|.sttttwts.|.stttwwts.|.sttwwtts.|.stwwttts.|.sttttts..|..stttts..|...stts...|....ss....|..........',
   hvezda: '....g.....|....g.....|...ggg....|ggggggggg.|.ggggggg..|..ggggg...|..ggggg...|.ggg.ggg..|.g.....g..|..........',
+  otaznik:
+    '....kkkk....|..kkBBBBkk..|.kBBwwwwBBk.|.kBwwBBwwBk.|kBBBBBBwwBBk|kBBBBBwwBBBk|kBBBBwwBBBBk|kBBBBBBBBBBk|.kBBBwwBBBk.|.kDBBwwBBDk.|..kkDDDDkk..|....kkkk....',
 };
 const icoUrl = {};
 for (const k in ICO) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 10;
+  const radky = ICO[k].split('|'),
+    c = document.createElement('canvas');
+  c.width = c.height = radky.length;
   const g = c.getContext('2d');
-  ICO[k].split('|').forEach((l, y) =>
+  radky.forEach((l, y) =>
     [...l].forEach((ch, x) => {
       if (PAL[ch]) {
         g.fillStyle = PAL[ch];
