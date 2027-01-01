@@ -19,7 +19,7 @@ if(DEV){
     'Postavička':[...Object.keys(KINDS).map(k=>[KINDS[k].n,()=>{S.kind=k;S.hp=maxHp(S)}]),...[1,...PROMENY].map(n=>['Úroveň '+n,()=>uroven(n)]),
       ['Těsně před proměnou',()=>{uroven((PROMENY.find(x=>x>S.lvl)||PROMENY[0])-1);S.xp=need(S)-1}]],
     'Péče':[['Vše na 100 %',plno],['Vše na 15 %',()=>{pece(15);S.hp=Math.round(maxHp(S)*.15)}],['Vyčerpaná, vše na 0 %',()=>pece(0)],['+500 mincí',()=>{S.coins+=500}],['Od každého 5 věcí',()=>{for(const k in ITEMS)S.items[k]=5}]],
-    'Podzemí':[['Otevřít všechna patra',()=>{S.floor=FLOORS.length}],...FLOORS.flatMap((f,i)=>[[i+1+'. patro: příšera',()=>souboj(i+1,'boj')],[i+1+'. patro: boss',()=>souboj(i+1,'boss')]])],
+    'Jeskyně':[['Otevřít všechna patra',()=>{S.floor=FLOORS.length}],...FLOORS.flatMap((f,i)=>[[i+1+'. patro: příšera',()=>souboj(i+1,'boj')],[i+1+'. patro: boss',()=>souboj(i+1,'boss')]])],
     'Souboj a úlohy':[['Odpovědět správně',()=>odpovez(true)],['Odpovědět špatně',()=>odpovez(false)],['Příšera má 1 zdraví',()=>{const f=boj();if(f)f.hp=1}],['Já mám 1 zdraví',()=>{S.hp=1}],['Nabít schopnost',()=>{const f=boj();if(f)f.charge=3}]],
     'Minihry':[...Object.keys(MINIHRY).map(k=>[MINIHRY[k].n,()=>{domu();if(MINIHRY[k].objevena&&!S.konzole)S.konzole=1;doAct('play:'+k)}]),['Pravěk: hned dinosaurus',()=>{domu();if(!S.konzole)S.konzole=1;doAct('play:pravek');game.dinoZa=60}],['+1 konzole',()=>{S.konzole++}]],
     'Spánek':[['Spát za 5 sekund',()=>{S.played=LIMIT-5000;S.warn=2}],['Hned se vyspat',()=>{if(S.sleep==null)return toast('Postavička nespí.');S.sleep=Date.now()-NAP}]]};

@@ -20,8 +20,8 @@ const MON={
  drakb:{n:'Kamenný drak',hp:30,atk:8.8,kresli(a){const g='#77707f';a.poly('#4c4656',16,26,1,4,2,30,7,27,10,36).poly('#4c4656',32,26,47,4,46,30,41,27,38,36).blob(24,34,13,12,g).blob(24,36,8,9,'#c9633a').box(17,34,14,1,'#7c2413').box(17,38,14,1,'#7c2413').blob(15,44,6,3,g).blob(33,44,6,3,g);
   a.poly('#e9dfc6',14,10,7,0,19,5).poly('#e9dfc6',34,10,41,0,29,5).blob(24,14,13,9,g).blob(24,20,9,6,'#8d8696').poly('#ffb13d',15,10,21,13,16,15).poly('#ffb13d',33,10,27,13,32,15).box(18,12,1,2,'#1c101f').box(29,12,1,2,'#1c101f').box(20,18,2,1,'#1c101f').box(26,18,2,1,'#1c101f').box(17,22,14,2,'#3a1420');for(const x of[18,22,26,29])a.box(x,22,1,2,'#fff')}}};
 const FLOORS=[
-  {n:'Mokrý sklep',hue:'#6d7f76',mon:['sliz','krysa'],boss:['sliz','Král slizů']},
-  {n:'Netopýří chodby',hue:'#7d6a86',mon:['netopyr','sliz','krysa'],boss:['netopyr','Netopýří hrabě']},
-  {n:'Pavoučí doupě',hue:'#87764f',mon:['pavouk','netopyr','krysa'],boss:['pavouk','Pavoučí královna']},
-  {n:'Zapomenutá hrobka',hue:'#667388',mon:['kostra','pavouk','skret'],boss:['kostra','Kostlivý rytíř']},
-  {n:'Dračí hlubina',hue:'#95594a',mon:['skret','kostra','pavouk'],boss:['drakb','Kamenný drak']}];
+  {n:'Slizká jeskyně',hue:'#6d7f76',mon:['sliz','krysa'],boss:['sliz','Král slizů']},
+  {n:'Netopýří jeskyně',hue:'#7d6a86',mon:['netopyr','sliz','krysa'],boss:['netopyr','Netopýří hrabě']},
+  {n:'Pavoučí jeskyně',hue:'#87764f',mon:['pavouk','netopyr','krysa'],boss:['pavouk','Pavoučí královna']},
+  {n:'Jeskyně kostlivců',hue:'#667388',mon:['kostra','pavouk','skret'],boss:['kostra','Kostlivý rytíř']},
+  {n:'Dračí jeskyně',hue:'#95594a',mon:['skret','kostra','pavouk'],boss:['drakb','Kamenný drak']}];

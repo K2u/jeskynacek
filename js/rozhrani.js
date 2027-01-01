@@ -17,7 +17,7 @@ function bars(){
 const vtipP=h=>h?`<p class="vtip">${esc(h)}</p>`:'';
 const fbBox=f=>f?`<div class="fb ${f.k}"><p><strong>${esc(f.t)}</strong></p>${f.rule?`<p>${esc(f.rule)}</p>`:''}</div>${vtipP(f.h)}`:'';
 const qBox=(q,a)=>`<p class="q ${q.num?'num':''}">${q.ask?`${esc(q.ask[0])} <span class="${q.zle?'zle':'dobre'}">${esc(q.ask[1])}</span>?`:esc(q.text)}${q.num?' = ?':''}</p><div class="btns opts ${q.opts.length>2&&!q.wide?'':'one'}${q.wide?' wide':''}">${q.opts.map((o,i)=>btn(a+':'+i,esc(o))).join('')}</div>${vtipP(q.h)}`;
-function pCreate(){return`<h2>Vyber si parťáka</h2><p>Doma se o něj staráš, v podzemí spolu bojujete. Útok se povede, když správně odpovíš.</p>
+function pCreate(){return`<h2>Vyber si parťáka</h2><p>Jeskyňáček bydlí doma v pokojíčku a chodí na výpravy do jeskyní. Doma se o něj staráš, v jeskyních spolu bojujete. Útok se povede, když správně odpovíš.</p>
  <div class="btns pets">${Object.keys(KINDS).map(k=>`<button type="button" class="b ${draft.kind===k?'on':''}" data-a="kind:${k}" aria-pressed="${draft.kind===k}"><canvas width="48" height="48" data-pet="${k}"></canvas><span>${KINDS[k].n}<small>${KINDS[k].d}</small></span></button>`).join('')}</div>
  <label>Jméno<input type="text" id="name" maxlength="14" autocomplete="off" value="${esc(draft.name)}" placeholder="${KINDS[draft.kind].n}"></label>
  ${btn('create','Začít hrát',{c:'go'})}`}
@@ -27,7 +27,7 @@ const pProc=n=>!n.ubral?'':`${n.dobre?'<div class="fb ok"><p><strong>Tvoje odpov
  <p>${esc(n.m)} ${n.dobre?'ale vrací':'dává'} ${n.silny?'silnou ':''}ránu za ${n.ubral} a ${esc(S.name)} má jen ${n.zbylo} zdraví.${n.kousek?` Do výhry chybí kousek, příšera má jen ${n.kousek} zdraví!`:''}</p>${n.dobre?`<p><strong>Tip:</strong> ${RADY[n.rada]}</p>`:''}`;
 function pNotice(n){
   if(n.k==='lose')return`<h2>${n.dobre?`${esc(n.m)} má větší sílu`:`${esc(n.m)} vyhrává`}</h2>${n.dobre?pProc(n):''}<p>${esc(S.name)} se vrací domů.${n.dobre?'':' Bolí to, kručí v břiše, všude je bláto a nálada je pryč.'}</p>${vtipP(n.h)}${n.fb&&n.fb.rule?fbBox(n.fb):''}${n.dobre?'':pProc(n)}<p>Ztracená kořist: ${esc(lootT({coins:n.c,items:n.lost.reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{})})).replace('zatím nic','žádná')}. ${n.dolu?'':'Zkušenosti zůstávají.'}</p>${n.dolu?`<div class="fb no"><strong>Úroveň klesla na ${n.lvl}.</strong> Dalšími výhrami ji získáš zpátky.</div>`:''}${btn('ok','Domů',{c:'go'})}`;
-  return`<h2>${n.boss===FLOORS.length&&n.first?'Podzemí je zachráněné!':`${esc(n.m)} je pryč!`}</h2>${vtipP(n.h)}<p>${ico('mince')} ${coinsT(n.c)} &nbsp; ${ico('hvezda')} ${n.x} zkušeností${n.it?` &nbsp; ${ico(n.it)} ${ITEMS[n.it].n}`:''}</p>
+  return`<h2>${n.boss===FLOORS.length&&n.first?'Jeskyně jsou zachráněné!':`${esc(n.m)} je pryč!`}</h2>${vtipP(n.h)}<p>${ico('mince')} ${coinsT(n.c)} &nbsp; ${ico('hvezda')} ${n.x} zkušeností${n.it?` &nbsp; ${ico(n.it)} ${ITEMS[n.it].n}`:''}</p>
   ${n.up?`<div class="fb ok"><strong>Nová úroveň ${n.lvl}!</strong> Větší síla, obrana i zdraví.</div>`:''}
   ${n.slabost?`<div class="fb no"><strong>Úplné vyčerpání! Úroveň klesla na ${n.lvl}.</strong> Vraťte se domů odpočívat.</div>`:''}
   ${n.promena?`<div class="fb nalez promena"><canvas width="48" height="48" data-pet="${S.kind}" data-st="${n.promena}"></canvas><strong>${esc(S.name)} má novou podobu!</strong></div>`:''}
