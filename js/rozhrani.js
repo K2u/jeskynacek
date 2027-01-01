@@ -41,7 +41,7 @@ function pHome(){const g=canGo(S);return`<div class="row"><h2>${esc(S.name)}</h2
  ${btn('floors','Na výpravu',{i:'mec',c:'go',d:!!g,s:g})}<div class="btns">${btn('shop','Obchod',{i:'mince',s:'jídlo, léky, výbava'})}${btn('sleep','Jít spát',{i:'mesic',s:`nejméně ${NAP/MIN} minut`})}</div>`}
 function pGames(){return`<h2>Co si zahrajete?</h2><div class="btns one">${Object.entries(MINIHRY).filter(([k])=>hratelna(k)).map(([k,h])=>btn('play:'+k,h.n,{i:h.ikona,s:`${h.popis}, rekord ${S[h.rekord]}${h.objevena?'. Hra na konzoli':''}`})).join('')}</div>${S.konzole?`<p><strong>Máš ${konzoliT(S.konzole)}.</strong> ${S.konzole>1?'Každá':'Konzole'} vystačí na jednu hru. Vyber si, kterou chceš hrát.</p>`:''}${btn('home','Zpátky')}`}
 function pGame(){const g=game,h=MINIHRY[g.type];if(g.done)return`<h2>${g.done.rec?'Nový rekord!':h.prohra}</h2><p>${h.body}: ${g.score}.${g.done.rec?'':` Rekord je ${S[h.rekord]}.`}</p>${vtipP(g.done.h)}<div class="fb ${g.score?'ok':''}"><strong>${g.score?`Radost ${g.done.joy?`+${g.done.joy} %`:'je na maximu'}`:'Bez bodu se radost nezvedne. Zkus to znovu!'}</strong></div>${h.pak?`<p>${hratelna(g.type)?`Ještě máš ${konzoliT(S.konzole)}.`:h.pak}</p>`:''}<div class="btns">${hratelna(g.type)?btn('play:'+g.type,'Ještě jednou'):''}${btn('games','Jiná hra')}</div>${btn('home','Domů',{c:'go'})}`;
- return`<div class="row"><h2>${h.n}</h2><strong>${h.body}: <span id="gs">${g.score}</span></strong></div>${h.panel()}${btn('gend','Skončit')}`}
+ return`<div class="row"><div class="nadpis"><h2>${h.n}</h2><button type="button" class="b" id="otaznik" aria-label="Jak se hraje" tabindex="-1">?</button></div><strong>${h.body}: <span id="gs">${g.score}</span></strong></div><p class="navod">${h.navod}</p>${h.panel()}${btn('gend','Skončit')}`}
 function pSleepQ(){return`<h2>Uložit ke spánku?</h2><p>${esc(S.name)} pak bude spát nejméně ${NAP/MIN} minut.</p><div class="btns">${btn('sleepyes','Dobrou noc',{c:'go'})}${btn('home','Ještě ne')}</div>`}
 /* obklad i mytí jsou za správnou odpověď */
 function pCare(){const c=S.care,my=c.co==='myti',h=`<h2>${my?'Mytí':'Bylinkový obklad'}</h2>`;return c.q?h+qBox(c.q,'care'):`${h}${fbBox(c.fb)}<div class="btns">${my?(S.clean<100?btn('wash','Zkusit znovu',{i:'kapka'}):''):btn('herb','Další obklad',{d:S.hp>=maxHp(S)})}${btn('home','Hotovo',{c:'go'})}</div>`}
@@ -63,6 +63,7 @@ function pFight(){const f=S.run.fight,K=KINDS[S.kind];
  return foe+fbBox(f.fb)+l+`<div class="btns">${btn('act:utok','Útok',{i:'mec',c:'go',s:'vyřeš úlohu'})}${btn('act:spec',K.sp,{i:'hvezda',c:f.charge>=3?'on':'',d:f.charge<3,s:f.charge<3?`nabije se za ${pl(3-f.charge,'tah','tahy','tahů')}`:K.sd})}${btn('act:obrana','Obrana',{i:'stit',c:f.wind?'on':'',s:'vyřeš úlohu a vykryj zásah'})}${btn('act:lektvar','Lektvar',{i:'lektvar',s:`máš ${S.items.lektvar}`,d:!S.items.lektvar||S.hp>=maxHp(S)})}</div>`}
 function render(){
   bars();
+  document.body.classList.toggle('hraje',!!(game&&!game.done));
   $('panel').innerHTML=!S?pCreate():S.notice?pNotice(S.notice):S.sleep!=null?pSleep():S.run?(S.run.fight?pFight():pMap()):game?pGame():S.care?pCare():view==='shop'?pShop():view==='floors'?pFloors():view==='games'?pGames():view==='sleep'?pSleepQ():pHome();
   $('panel').querySelectorAll('[data-pet]').forEach(c=>c.getContext('2d').drawImage(petArt(c.dataset.pet,'ok',+c.dataset.st||0),0,0));
   if(kb){const b=$('panel').querySelector('button:not(:disabled)');if(b)b.focus()}
@@ -123,7 +124,9 @@ function doAct(a){
   late();save();render();
 }
 const keep=()=>{try{localStorage.setItem(KEY+'-draft',JSON.stringify(draft))}catch(e){}};
-$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){kb=e.detail===0;doAct(b.dataset.a)}});
+/* pravidla minihry pod otazníkem; otevřené okno hru zastaví */
+function navod(){const h=MINIHRY[game.type];$('dlgIn').innerHTML=`<h2>${h.n}</h2><p>${h.navod}</p><button type="button" class="b go" id="dc">Hrát</button>`;$('dlg').showModal()}
+$('panel').addEventListener('click',e=>{if(e.target.id==='otaznik'&&live())return navod();const b=e.target.closest('[data-a]');if(b&&!b.disabled){kb=e.detail===0;doAct(b.dataset.a)}});
 $('panel').addEventListener('input',e=>{if(e.target.id==='name')draft.name=e.target.value;keep()});
 const live=()=>game&&!game.done&&S&&S.sleep==null&&!$('dlg').open;
 /* pošle ovládání rozehrané minihře */
@@ -186,7 +189,7 @@ function second(){
   const e=tick(S,dt,now);
   if(e==='w5')toast('Za 5 minut půjde '+S.name+' spát.');
   if(e==='w1')toast('Poslední minuta! Pak je čas na spánek.');
-  if(e==='sleep'){endGame();game=null;view='home';toast('30 minut uteklo, je čas spát. Kořist je v bezpečí doma.');snd('sleep');save();return render()}
+  if(e==='sleep'){if(game)$('dlg').close();endGame();game=null;view='home';toast('30 minut uteklo, je čas spát. Kořist je v bezpečí doma.');snd('sleep');save();return render()}
   if(S.sleep!=null&&!S.notice){const l=napLeft(S,now);if(!l&&$('nap'))render();else if($('nap'))$('nap').textContent=mmss(l)}
   bars();if(++beat%5===0||e)save();
 }

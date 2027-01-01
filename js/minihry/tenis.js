@@ -38,7 +38,8 @@ MINIHRY.tenis={n:'Tenis',popis:'ubraň svou zeď',ikona:'stit',rekord:'best2',bo
     if(e==='bod'){snd('coin');burst(PADX+6,g.by,['#f2b63d','#fff'],8)}
     if(e==='odraz')snd('click');
     if(e==='gol'){snd('win');burst(180,g.oy,['#c93c22','#f2b63d'],20);num(140,40,'+3','#ffd84d')}},
-  panel:()=>`<p>Táhni prstem nebo myší po obrázku, drž tlačítka nebo šipky. Za odražený míček je bod, za zásah skřetovy zdi tři. Hraje se, dokud míček netrefí tvou zeď.</p><div class="btns hold"><button type="button" class="b go" data-dir="-1" tabindex="-1">Nahoru</button><button type="button" class="b go" data-dir="1" tabindex="-1">Dolů</button></div>`,
+  navod:'Táhni prstem nebo myší po obrázku, drž tlačítka nebo šipky. Za odražený míček je bod, za zásah skřetovy zdi tři. Hraje se, dokud míček netrefí tvou zeď.',
+  panel:()=>`<div class="btns hold"><button type="button" class="b go" data-dir="-1" tabindex="-1">Nahoru</button><button type="button" class="b go" data-dir="1" tabindex="-1">Dolů</button></div>`,
   stisk(g,e){const d=e.target.closest('[data-dir]');if(e.target!==cv&&!d)return;e.preventDefault();if(g.phase==='ready')g.phase='run';if(d){g.dir=+d.dataset.dir;g.to=null}else aimAt(g,e)},
   pohyb(g,e){if(g.phase==='run')aimAt(g,e)},
   klavesa(g,e){if(e.key!==' '&&!KD[e.key])return;e.preventDefault();if(g.phase==='ready')g.phase='run';if(KD[e.key]){g.dir=KD[e.key];g.to=null}},

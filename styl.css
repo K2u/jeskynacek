@@ -80,3 +80,6 @@ dialog>div{display:grid;gap:14px}
 #dev{margin-top:26px;padding:14px;border:3px dashed var(--gold)}#dev h3{margin:14px 0 6px;font-size:16px}#dev div{display:flex;flex-wrap:wrap;gap:8px}#dev .b{min-height:44px;font-size:15px}
 .rekordy{list-style:none;margin:0;padding:0}.rekordy li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:2px solid var(--paper2)}
 #dlgIn h3{margin:8px 0 0;font-size:18px}#dlgIn .rekordy{margin:-4px 0 14px}
+/* minihry na mobilu: pravidla jsou pod otazníkem a ukazatele se při hře schovají, aby byla tlačítka hned pod obrázkem */
+.nadpis{display:flex;align-items:center;gap:12px}#otaznik{display:none;width:44px;min-height:44px;padding:0;justify-content:center;font-size:22px;background:var(--gold)}
+@media(max-width:899px){.navod{display:none}#otaznik{display:flex}.hraje #bars{display:none}.hraje .row{align-items:center}}

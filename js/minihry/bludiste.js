@@ -121,7 +121,8 @@ MINIHRY.bludiste={n:'Bludiště',popis:'posbírej drobky a uteč příšerám',i
     if(e==='au'){snd('hurt');shake=10;burst(bx(x),by(y),'#fff',10)}
     if(e==='kolo'){snd('win');num(W/2,66,'Hotovo! +30','#9be08a')}}
     g.ev=[]},
-  panel:()=>`<p>Posbírej všechny drobky a nenech se chytit. Po malině se příšery bojí a můžeš chytat ty je! Směr vyber tlačítkem, šipkou nebo tahem prstu po obrázku.</p><div class="hold kriz">${[['nahoru','▲','Nahoru'],['vlevo','◀','Doleva'],['dolu','▼','Dolů'],['vpravo','▶','Doprava']].map(([a,t,l])=>`<button type="button" class="b go k-${a}" data-smer="${a}" aria-label="${l}" tabindex="-1">${t}\uFE0E</button>`).join('')}</div>`,
+  navod:'Posbírej všechny drobky a nenech se chytit. Po malině se příšery bojí a můžeš chytat ty je! Směr vyber tlačítkem, šipkou nebo tahem prstu po obrázku.',
+  panel:()=>`<div class="hold kriz">${[['nahoru','▲','Nahoru'],['vlevo','◀','Doleva'],['dolu','▼','Dolů'],['vpravo','▶','Doprava']].map(([a,t,l])=>`<button type="button" class="b go k-${a}" data-smer="${a}" aria-label="${l}" tabindex="-1">${t}\uFE0E</button>`).join('')}</div>`,
   stisk(g,e){const b=e.target.closest('[data-smer]');if(b){e.preventDefault();return bSmer(g,b.dataset.smer)}
     if(e.target===cv){e.preventDefault();g.tah={id:e.pointerId,x:e.clientX,y:e.clientY}}},
   pohyb(g,e){const t=g.tah;if(!t||t.id!==e.pointerId)return;const a=e.clientX-t.x,b=e.clientY-t.y;if(Math.max(Math.abs(a),Math.abs(b))<18)return;

@@ -82,7 +82,8 @@ MINIHRY.kostky={n:'Kostky',popis:'skládej plné řady bez mezer',ikona:'konzole
     if(e==='polozeno')snd('click');
     if(e==='kolo')num(29,60,'Rychleji!','#9be08a')}
     g.ev=[]},
-  panel:()=>`<p>Zaplň celou řadu a zmizí. Čím víc řad najednou, tím víc bodů. Prstem po obrázku: tažením posouváš, klepnutím otáčíš, švihnutím dolů kostku shodíš. Na počítači šipky a mezerník.</p><div class="btns hold pad">${[['vlevo','◀\uFE0E','Doleva'],['vpravo','▶\uFE0E','Doprava'],['otoc','Otočit','Otočit'],['dolu','Dolů','Rychleji dolů']].map(([a,t,l])=>`<button type="button" class="b go" data-kostky="${a}" aria-label="${l}" tabindex="-1">${t}</button>`).join('')}</div>`,
+  navod:'Zaplň celou řadu a zmizí. Čím víc řad najednou, tím víc bodů. Prstem po obrázku: tažením posouváš, klepnutím otáčíš, švihnutím dolů kostku shodíš. Na počítači šipky a mezerník.',
+  panel:()=>`<div class="btns hold pad">${[['vlevo','◀\uFE0E','Doleva'],['vpravo','▶\uFE0E','Doprava'],['otoc','Otočit','Otočit'],['dolu','Dolů','Rychleji dolů']].map(([a,t,l])=>`<button type="button" class="b go" data-kostky="${a}" aria-label="${l}" tabindex="-1">${t}</button>`).join('')}</div>`,
   stisk(g,e){const b=e.target.closest('[data-kostky]');
     if(b){e.preventDefault();g.tah={id:e.pointerId,a:b.dataset.kostky};return kPovel(g,b.dataset.kostky)}
     if(e.target!==cv)return;e.preventDefault();const novy=g.phase==='ready';if(novy)zacni(g);g.tah={id:e.pointerId,x:e.clientX,y:e.clientY,hnul:novy}},

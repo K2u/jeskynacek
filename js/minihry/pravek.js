@@ -166,7 +166,8 @@ MINIHRY.pravek={n:'Pravěk',popis:'braň se palcátem a přežij co nejdéle',ik
     if(e==='dopad'){burst(x-K,y-2,['#8f5a4a','#e8572e'],8)}
     if(e==='kolo'){snd('win');num(W/2,62,'Další kolo!','#9be08a')}}
     g.ev=[]},
-  panel:()=>`<p>Mlať příšery palcátem nebo jim skoč na hlavu. Rychlá série násobí body, maso vrací sílu a ve vejci je překvapení. Když dinosaurus zadupe, uteč mu! Na počítači šipky a mezerník.</p><div class="btns hold pad">${[['vlevo','◀\uFE0E','Doleva'],['vpravo','▶\uFE0E','Doprava'],['skok','Skok','Skok'],['uder','Úder','Úder']].map(([a,t,l])=>`<button type="button" class="b go" data-povel="${a}" aria-label="${l}" tabindex="-1">${t}</button>`).join('')}</div>`,
+  navod:'Mlať příšery palcátem nebo jim skoč na hlavu. Rychlá série násobí body, maso vrací sílu a ve vejci je překvapení. Když dinosaurus zadupe, uteč mu! Na počítači šipky a mezerník.',
+  panel:()=>`<div class="btns hold pad">${[['vlevo','◀\uFE0E','Doleva'],['vpravo','▶\uFE0E','Doprava'],['skok','Skok','Skok'],['uder','Úder','Úder']].map(([a,t,l])=>`<button type="button" class="b go" data-povel="${a}" aria-label="${l}" tabindex="-1">${t}</button>`).join('')}</div>`,
   stisk(g,e){const b=e.target.closest('[data-povel]');if(e.target!==cv&&!b)return;e.preventDefault();
     if(b){g.ruce[e.pointerId]=b.dataset.povel;povel(g,b.dataset.povel)}else povel(g,g.phase==='ready'?'':'uder')},
   klavesa(g,e){const a=PKL[e.key];if(!a||e.ctrlKey||e.altKey||e.metaKey)return;e.preventDefault();g.kl[a]=true;if(!e.repeat)povel(g,a)},
