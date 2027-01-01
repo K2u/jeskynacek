@@ -71,8 +71,9 @@ dialog>div{display:grid;gap:14px}
 @media(max-width:430px){header h1{font-size:22px}#rest{font-size:14px}header{gap:8px}header .b{padding:8px}.b{font-size:16px;padding:8px 10px}#panel{padding:14px}.q.num{font-size:36px}.opts .b{font-size:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .promena canvas{width:96px;height:96px;flex:none;image-rendering:pixelated}
-/* hláška je vždy úplně dole v panelu, pod tlačítky */
-.vtip{order:9;margin-top:auto;font-style:italic;font-size:17px;color:#6b3f4d}
+/* hláška je vždy nahoře hned pod nadpisem (a zdravím příšery), aby byla na mobilu vidět bez posouvání */
+#panel>:first-child{order:-2}
+.vtip{order:-1;font-style:italic;font-size:17px;color:#6b3f4d}
 /* směrový kříž v Bludišti */
 .kriz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:330px;margin:0 auto}.kriz .b{min-height:64px}.kriz .k-nahoru,.kriz .k-dolu{font-size:30px}.k-nahoru{grid-column:2}.k-vlevo{grid-column:1}
 /* zkušební režim ?dev */
