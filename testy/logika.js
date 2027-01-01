@@ -38,7 +38,7 @@ for(let i=0;i<3000;i++){const r=H.makeRun(1+i%5,R),d=H.dist(r.rooms,0);if(Object
 H.FLOORS.push({...H.FLOORS[0],n:'Zkušební patro'});v=H.validate(kopie());T('nové patro otevřené',v.floor===n+1&&!v.won);H.FLOORS.pop()}
 // data příšer a pater
 for(const k in H.MON)T('příšera '+k,H.MON[k].n&&H.MON[k].hp>0&&H.MON[k].atk>0&&typeof H.MON[k].kresli==='function');
-H.FLOORS.forEach(f=>T('patro '+f.n,/^#[0-9a-f]{6}$/i.test(f.hue)&&f.mon.length&&[...f.mon,f.boss[0]].every(k=>H.MON[k])));
+H.FLOORS.forEach(f=>T('patro '+f.n,/^#[0-9a-f]{6}$/i.test(f.hue)&&/^#[0-9a-f]{6}$/i.test(f.zar)&&!!OZDOBY[f.ozdoba]&&corridor(H.FLOORS.indexOf(f)+1).width===192&&f.mon.length&&[...f.mon,f.boss[0]].every(k=>H.MON[k])));
 for(const k in H.MINIHRY){const h=H.MINIHRY[k],g=h.nova();T('minihra '+k,g.type===k&&g.phase==='ready'&&g.score===0&&h.n&&h.popis&&['krok','efekt','kresli','panel','stisk','klavesa'].every(m=>typeof h[m]==='function')&&H.fresh('a','drak')[h.rekord]===0)}
 {const s=H.fresh('a','drak');s.coins=239;T('první vylepšení za 80',H.buy(s,'pow')&&s.coins===159&&s.pow===1);T('druhé za 160 nemá',!H.buy(s,'pow')&&s.coins===159);T('brnění zvlášť',H.buy(s,'arm')&&s.coins===79&&s.arm===1)}
 // zkušební režim se bez ?dev neukáže

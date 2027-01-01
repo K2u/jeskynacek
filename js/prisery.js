@@ -3,7 +3,8 @@
    Nová příšera: přidej záznam do MON a její klíč do některého patra ve FLOORS.
      n = jméno, hp = zdraví, atk = útok, kresli(a) = obrázek 48×48,
      koruna = výška koruny, když je příšera boss (bez ní se nekreslí), leti = vznáší se.
-   Nové patro: přidej záznam na konec FLOORS, zbytek hry se přizpůsobí. */
+   Nové patro: přidej záznam na konec FLOORS, zbytek hry se přizpůsobí.
+     hue = barva skály, zar = světlo vzadu, ozdoba = výzdoba jeskyně (OZDOBY v kresleni.js). */
 const MON={
  sliz:{n:'Sliz',hp:24,atk:7,koruna:7,kresli(a){a.blob(24,34,19,12,'#4fa36b').blob(24,27,14,14,'#5cb87a').box(5,42,38,3,'#357a50').blob(17,21,3,3,'#c9f2cf').blob(37,32,2,2,'#c9f2cf').blob(18,29,4,5,'#fff').blob(30,29,4,5,'#fff').box(18,29,3,4,'#1c101f').box(29,29,3,4,'#1c101f').box(18,37,13,3,'#1f4d36').box(20,37,2,2,'#fff').box(26,37,2,2,'#fff')}},
  netopyr:{n:'Netopýr',hp:20,atk:8.5,koruna:4,leti:true,kresli(a){a.poly('#5d3f74',18,22,2,8,1,28,6,25,9,32,13,27,18,33).poly('#5d3f74',30,22,46,8,47,28,42,25,39,32,35,27,30,33).poly('#8b64a5',18,24,4,12,5,22,10,22,13,25);
@@ -20,8 +21,8 @@ const MON={
  drakb:{n:'Kamenný drak',hp:30,atk:8.8,kresli(a){const g='#77707f';a.poly('#4c4656',16,26,1,4,2,30,7,27,10,36).poly('#4c4656',32,26,47,4,46,30,41,27,38,36).blob(24,34,13,12,g).blob(24,36,8,9,'#c9633a').box(17,34,14,1,'#7c2413').box(17,38,14,1,'#7c2413').blob(15,44,6,3,g).blob(33,44,6,3,g);
   a.poly('#e9dfc6',14,10,7,0,19,5).poly('#e9dfc6',34,10,41,0,29,5).blob(24,14,13,9,g).blob(24,20,9,6,'#8d8696').poly('#ffb13d',15,10,21,13,16,15).poly('#ffb13d',33,10,27,13,32,15).box(18,12,1,2,'#1c101f').box(29,12,1,2,'#1c101f').box(20,18,2,1,'#1c101f').box(26,18,2,1,'#1c101f').box(17,22,14,2,'#3a1420');for(const x of[18,22,26,29])a.box(x,22,1,2,'#fff')}}};
 const FLOORS=[
-  {n:'Slizká jeskyně',hue:'#6d7f76',mon:['sliz','krysa'],boss:['sliz','Král slizů']},
-  {n:'Netopýří jeskyně',hue:'#7d6a86',mon:['netopyr','sliz','krysa'],boss:['netopyr','Netopýří hrabě']},
-  {n:'Pavoučí jeskyně',hue:'#87764f',mon:['pavouk','netopyr','krysa'],boss:['pavouk','Pavoučí královna']},
-  {n:'Jeskyně kostlivců',hue:'#667388',mon:['kostra','pavouk','skret'],boss:['kostra','Kostlivý rytíř']},
-  {n:'Dračí jeskyně',hue:'#95594a',mon:['skret','kostra','pavouk'],boss:['drakb','Kamenný drak']}];
+  {n:'Slizká jeskyně',hue:'#4f8272',zar:'#c8f0b4',ozdoba:'houby',mon:['sliz','krysa'],boss:['sliz','Král slizů']},
+  {n:'Netopýří jeskyně',hue:'#70558f',zar:'#e6b8f0',ozdoba:'krystaly',mon:['netopyr','sliz','krysa'],boss:['netopyr','Netopýří hrabě']},
+  {n:'Pavoučí jeskyně',hue:'#94713f',zar:'#ffe3a0',ozdoba:'pavuciny',mon:['pavouk','netopyr','krysa'],boss:['pavouk','Pavoučí královna']},
+  {n:'Jeskyně kostlivců',hue:'#56709a',zar:'#bfe6f5',ozdoba:'kosti',mon:['kostra','pavouk','skret'],boss:['kostra','Kostlivý rytíř']},
+  {n:'Dračí jeskyně',hue:'#94483c',zar:'#ffc069',ozdoba:'lava',mon:['skret','kostra','pavouk'],boss:['drakb','Kamenný drak']}];

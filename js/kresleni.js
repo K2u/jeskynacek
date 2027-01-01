@@ -85,35 +85,81 @@ const ico=k=>`<img class="ico" src="${icoUrl[k]}" alt="">`;
 /* ===== Scéna ===== */
 const W=192,H=128,cv=document.getElementById('cv'),VG=cv.getContext('2d'),low=document.createElement('canvas');low.width=W;low.height=H;const G=low.getContext('2d');VG.imageSmoothingEnabled=false;
 const still=matchMedia('(prefers-reduced-motion:reduce)');
-/* jeskyně: hrubá skála, krápníky a vzadu tmavý otvor; barvu má každé patro svou (hue) */
+/* Jeskyně: vrstvy skály za sebou (vzadu světlo, vpředu tma), zem a výzdoba podle patra.
+   Barvy dává patro: hue = skála, zar = světlo vzadu, ozdoba = klíč do OZDOBY. */
+const smichane=new Map(),mix=(a,b,t)=>{const k=a+b+t;let v=smichane.get(k);if(!v){const p=hex(a),q=hex(b);v='#'+p.map((v,i)=>clamp(Math.round(v+(q[i]-v)*t),0,255).toString(16).padStart(2,'0')).join('');smichane.set(k,v)}return v};
+const OZDOBY={
+ /* g(x,y,w,h,barva) = obdélník, k(x,y,rx,ry,barva) = ovál; střed a levý dolní roh nechat volný pro příšeru a postavičku */
+ houby(g,k){for(const[x,y,s]of[[168,112,2],[181,119,1.3],[157,121,1],[62,92,.8]]){g(x-s,y-5*s,2*s,6*s,'#e9dfc6');k(x,y-6*s,5*s,3.4*s,'#1d4a3c');k(x,y-6.4*s,4.4*s,2.8*s,'#4fc08a');g(x-4.6*s,y-5*s,9.2*s,s,'#2c7f5e');g(x-2*s,y-8*s,1.5*s,s,'#d8ffe0');g(x+s,y-7*s,s,s,'#d8ffe0')}
+  for(const[x,y,w]of[[14,0,9],[128,0,7],[176,0,10]])for(let i=0;i<w;i++){const d=7+((i*7+x)%5)*3-Math.abs(i-w/2);g(x+i,y,1,d,i%3?'#5cc98a':'#3b9a68')}
+  k(132,122,15,3,'#2c7f5e');k(131,121.5,12,2,'#5cc98a');g(124,120,6,1,'#d8ffe0')},
+ krystaly(g,k,p){const kr=(x,y,w,h,n)=>{p('#3b1f63',x-w/2-1,y,x+n-w/2-1,y-h*.75,x+n,y-h-1,x+n+w/2+1,y-h*.75,x+w/2+1,y);p('#9a5fe0',x-w/2,y,x+n-w/2,y-h*.75,x+n,y-h,x+n,y);p('#c99bff',x-w/4,y,x+n-w/4,y-h*.75,x+n,y-h,x+n,y);p('#6a3bb0',x,y,x+n,y-h,x+n+w/2,y-h*.75,x+w/2,y);g(x+n-1,y-h*.7,1,h*.35,'#f4e6ff')};
+  kr(163,114,6,13,-5);kr(178,114,7,15,5);kr(170,116,9,24,0);kr(186,124,6,11,3);kr(61,90,4,9,-2);kr(66,91,4,6,2);
+  for(const[x,y]of[[18,19],[70,13],[134,15],[176,21]]){g(x-1,y-3,3,4,'#2a1838');g(x-3,y-2,2,4,'#3f2654');g(x+2,y-2,2,4,'#3f2654');g(x-1,y,1,1,'#ffe36b');g(x+1,y,1,1,'#ffe36b')}},
+ pavuciny(g,k,p,c){const sit=(x,y,s,r)=>{c('#d9d2bd');const a=i=>i*Math.PI/8;for(let i=0;i<5;i++)c.cara(x,y,x+s*Math.cos(a(i))*r,y+Math.sin(a(i))*r);for(let q=.3;q<1;q+=.22)for(let i=0;i<4;i++)c.cara(x+s*Math.cos(a(i))*r*q,y+Math.sin(a(i))*r*q,x+s*Math.cos(a(i+1))*r*q,y+Math.sin(a(i+1))*r*q)};
+  sit(0,0,1,38);sit(191,0,-1,46);
+  g(140,0,1,24,'#d9d2bd');k(140,26,3,2.6,'#2b1d1a');g(137,29,1,2,'#2b1d1a');g(143,29,1,2,'#2b1d1a');g(139,26,1,1,'#ff6a4a');g(141,26,1,1,'#ff6a4a');
+  for(const[x,y,s]of[[166,115,7],[179,119,5],[156,121,4]]){k(x,y-s*.5,s*.8+1,s+1,'#4a3b28');k(x,y-s*.5,s*.8,s,'#e6dcc0');k(x-s*.2,y-s*.8,s*.35,s*.5,'#fffaf0');g(x-s*.6,y,s*1.2,1,'#a89a78')}},
+ kosti(g,k){const leb=(x,y,s)=>{k(x,y,5*s+1,4.4*s+1,'#1d2233');k(x,y,5*s,4.4*s,'#e9dfc6');g(x-3*s,y+3*s,6*s,2.5*s,'#e9dfc6');k(x-2*s,y+.5*s,1.4*s,1.5*s,'#1d2233');k(x+2*s,y+.5*s,1.4*s,1.5*s,'#1d2233');g(x-1.5*s,y+4*s,s,1.5*s,'#1d2233');g(x+s,y+4*s,s,1.5*s,'#1d2233')};
+  const kost=(x,y,w)=>{g(x,y,w,2,'#cfc4a8');g(x-1,y-1,2,2,'#e9dfc6');g(x-1,y+1,2,2,'#e9dfc6');g(x+w-1,y-1,2,2,'#e9dfc6');g(x+w-1,y+1,2,2,'#e9dfc6')};
+  kost(154,121,14);leb(172,112,1.3);leb(184,117,1);kost(173,122,13);leb(62,89,.7);
+  for(const[x,y]of[[160,113],[187,106]]){g(x,y-5,3,7,'#f3e3bf');g(x+1,y-8,1,3,'#f7dc5a');g(x,y-7,1,2,'#8fd0ff')}},
+ lava(g,k){k(168,119,22,6,'#3a0f12');k(168,119,20,5,'#d8401f');k(167,119,16,3.6,'#ff8a2a');k(165,118.5,9,2,'#ffd75a');k(177,120,3,1,'#ffd75a');k(160,112,1.6,1.6,'#ff8a2a');g(174,109,2,2,'#ffb13d');
+  for(const P of[[[10,62],[15,67],[13,73],[19,79]],[[184,60],[179,66],[182,73],[176,80]],[[60,8],[65,14],[63,19]]])P.slice(1).forEach(([x,y],i)=>{const[a,b]=P[i];for(let t=0;t<=8;t++){const X=a+(x-a)*t/8,Y=b+(y-b)*t/8;g(X-1,Y,3,1,'#a32a18');g(X,Y,1,1,'#ffb13d')}});
+  for(const[x,y,w]of[[64,91,5],[150,90,6]]){k(x,y,w,2,'#a32a18');k(x,y,w-1.5,1,'#ffb13d')}}
+};
 function corridor(fl){
   if(cache['c'+fl])return cache['c'+fl];
-  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),base=FLOORS[fl-1].hue;
-  const R=[.12,.25,.4,.58,.78,1,1.18].map(f=>hex(tone(base,f))),im=g.createImageData(W,H),D=3.4;
-  const h3=(x,y,z)=>{const n=Math.sin(x*127.1+y*311.7+z*74.7+fl*19.3)*43758.5;return n-Math.floor(n)};
-  /* plynulý šum v prostoru, aby skála navazovala kolem dokola */
-  const sum=(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),s=t=>t*t*(3-2*t),a=s(x-X),b=s(y-Y),d=s(z-Z),m=(p,q,t)=>p+(q-p)*t;
-    const r=k=>m(m(h3(X,Y,k),h3(X+1,Y,k),a),m(h3(X,Y+1,k),h3(X+1,Y+1,k),a),b);return m(r(Z),r(Z+1),d)};
-  const tecka=(x,y,l)=>{if(x<0||y<0||x>=W||y>=H)return;const q=R[clamp(Math.floor(l+(B4[(y&3)*4+(x&3)]+.5)/16-.5),0,6)],i=(y*W+x)*4;im.data[i]=q[0];im.data[i+1]=q[1];im.data[i+2]=q[2];im.data[i+3]=255};
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=FLOORS[fl-1],hue=F.hue,zar=F.zar;
+  const nah=(a,b)=>{const n=Math.sin(a*127.1+b*311.7+fl*53.3)*43758.5;return n-Math.floor(n)};
+  const im=g.createImageData(W,H),rgb={},bod=(x,y,b)=>{const q=rgb[b]||(rgb[b]=hex(b)),i=(y*W+x)*4;im.data[i]=q[0];im.data[i+1]=q[1];im.data[i+2]=q[2];im.data[i+3]=255};
+  /* vrstvy odzadu: střed y, poloměry otvoru, základní barva, velikost kamenů */
+  const tma='#1a1024',V=[{rx:27,ry:25,z:82,b:mix(hue,zar,.42),s:9},{rx:47,ry:38,z:88,b:mix(hue,zar,.12),s:13},{rx:70,ry:51,z:97,b:mix(hue,tma,.2),s:18}];
+  /* okraj otvoru je lomený, po úsecích rovný */
+  const okraj=(j,u)=>{const n=17+j*4,p=(u+Math.PI)/(2*Math.PI)*n,i=Math.floor(p),f=p-i;return 1+(nah(i%n,j+3)*(1-f)+nah((i+1)%n,j+3)*f-.5)*.3};
+  const ven=(j,x,y)=>{const v=V[j],dx=(x-98)/v.rx,dy=(y-62)/v.ry;return Math.hypot(dx,dy)/okraj(j,Math.atan2(dy,dx))-1};
+  /* kameny: nejbližší střed k bodu; středy se pamatují, ať se scéna na mobilu nakreslí rychle */
+  const stredy=new Map(),stred=(X,Y,s,j)=>{const k=(j*1000+X+200)*1000+Y+200;let q=stredy.get(k);if(!q){q=[(X+.15+.7*nah(X,Y+j*40))*s,(Y+.15+.7*nah(Y+90,X+j*40))*s*.8,nah(X+7,Y+j*40)];stredy.set(k,q)}return q};
+  const kamen=(x,y,s,j)=>{let a=81,b=81,K=0,ox=0,oy=0;const X=Math.floor(x/s),Y=Math.floor(y/(s*.8));
+    for(let m=-1;m<2;m++)for(let n=-1;n<2;n++){const q=stred(X+m,Y+n,s,j),p=(x-q[0])/s,r=(y-q[1])/s,d=p*p+r*r*1.5625;if(d<a){b=a;a=d;K=q[2];ox=p;oy=r}else if(d<b)b=d}
+    return{spara:Math.sqrt(b)-Math.sqrt(a),K,sv:-ox*.7-oy}};
+  const dith=(x,y)=>(B4[(y&3)*4+(x&3)]+.5)/16;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const u=(x+.5-96)/62,v=(y+.5-54)/62,uh=Math.atan2(v,u);
-    /* průřez chodby: dole rovná zem, nahoře klenba s hrbolatým okrajem */
-    const okraj=1+.13*Math.sin(uh*5+fl)+.07*Math.sin(uh*11+fl*2),klenba=Math.hypot(u/1.06,v/.9)/okraj,zem=v/.82;
-    const t=Math.min(1/Math.max(klenba,zem,.001),D),vzadu=t===D,dole=!vzadu&&zem>klenba;
-    const a=u*t,b=v*t,n=sum(a*3.2,b*3.2,t*2)*.75+sum(a*7,b*7,t*4)*.25,sv=sum(a*3.2-.35,b*3.2-.45,t*2)*.75+sum(a*7-.35,b*7-.45,t*4)*.25;
-    const tl=Math.hypot(Math.abs(x-96)-62,(y-40)*1.1);
-    const sila=(dole?.45:1)*Math.min(1,1.9/t);
-    let l=4.9-t*1.05+((n-sv)*6+(n-.5)*1.6)*sila+Math.max(0,2-tl/16)+(dole?.1:v<-.35?-.9:-.2);
-    if(!vzadu&&Math.abs(zem-klenba)<.05*zem)l-=1.3;
-    if(vzadu){const d=Math.hypot(u/.2,Math.max(0,-v-.02)/.24)+.1*Math.sin(uh*7+fl);if(d<1&&v<.25)l=.1;else if(d<1.25)l+=.8}
-    tecka(x,y,l);
+    let j=V.length-1,tady=0,pred=0;while(j>=0&&(tady=ven(j,x,y))<0){pred=tady;j--}
+    const hor=j<0?82:V[j].z;let b;
+    if(y>=82&&(y>=hor||j<0)){
+      /* zem: směrem k hráči tmavší, s plochými kameny */
+      const p=(y-80)/48,sy=Math.pow(p,.55)*90,sx=(x-98)/(.45+p)*.9,k=kamen(sx+300,sy,17,9),s=.1+p*.34+Math.abs(x-98)/96*.22;
+      b=mix(mix(hue,zar,.3),tma,clamp(Math.floor((s+(dith(x,y)-.5)*.09)*11)/11,0,.8));
+      if(k.spara<.07)b=mix(b,tma,.3);else if(k.sv>.26&&k.spara<.2)b=mix(b,zar,.2);else if(k.K>.7)b=mix(b,tma,.08);
+    }else if(j<0){
+      /* světlo na konci chodby */
+      const d=Math.hypot((x-98)/30,(y-66)/27),q=Math.floor((d+(dith(x,y)-.5)*.16)*5)/5;b=mix(mix(zar,'#ffffff',.3),mix(zar,hue,.65),clamp(q,0,1));
+    }else{
+      const v=V[j],e=tady*Math.min(v.rx,v.ry),k=kamen(x+j*37,y+j*11,v.s,j);
+      b=v.b;
+      b=k.K>.66?mix(b,zar,.07):k.K<.3?mix(b,tma,.12):b;
+      if(k.spara<.055)b=mix(b,tma,.38);else if(k.sv>.24&&k.spara<.24)b=mix(b,zar,.2);else if(k.sv<-.3)b=mix(b,tma,.17);
+      if(e<1.3)b=mix(b,zar,.2);
+      if(j===2){const t=Math.hypot(Math.abs(x-96)-62,(y-40)*1.05)+(dith(x,y)-.5)*5;if(t<12)b=mix(b,'#ffb45a',.38);else if(t<21)b=mix(b,'#ff9a4a',.18);else{const o=clamp(Math.floor((Math.hypot((x-96)/96,(y-60)/64)-.75+(dith(x,y)-.5)*.1)*8)/8,0,.5);b=mix(b,tma,o)}}
+    }
+    /* bližší vrstva vrhá stín na to, co je za ní */
+    if(j<2&&y<V[j+1].z){const n=V[j+1],d=-pred*Math.min(n.rx,n.ry)+(dith(x,y)-.5)*3;if(d<2)b=mix(b,tma,.5);else if(d<6)b=mix(b,tma,.28);else if(d<10&&j>=0)b=mix(b,tma,.12)}
+    bod(x,y,b);
   }
-  /* krápníky od stropu (sm=1) a menší ze země (sm=-1): x, y, šířka, délka, světlost */
-  const krapnik=(x,y,w,d,s,sm)=>{for(let j=0;j<d;j++){const k=1-j/d,p=Math.max(.5,w/2*(k*.75+k*k*.25)*(1+.12*Math.sin(j*.9+x)));
-    for(let i=Math.floor(-p);i<=p;i++){const e=i/p;tecka(Math.round(x+i),y+j*sm,Math.abs(e)>.85?.4:s-e*1.5-(j%5===3?.6:0))}}};
-  for(let i=0;i<11;i++){const q=h3(i,1,0),o=h3(i,2,0),x=8+i*17.6+q*9-4,kraj=Math.abs(x-96)/96;krapnik(x,0,6+o*6,9+q*11+kraj*12,2.6+o,1)}
-  for(const[i,x]of[[0,7],[1,23],[2,170],[3,186]]){const q=h3(i,5,0);krapnik(x+q*4,127-(i%3?6:0),9+q*5,12+q*12+(i%3?0:8),2.9+q*.6,-1)}
-  g.putImageData(im,0,0);return cache['c'+fl]=c;
+  g.putImageData(im,0,0);
+  const ob=(x,y,w,h,b)=>{g.fillStyle=b;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
+  const ov=(x,y,rx,ry,b)=>{for(let q=Math.ceil(-ry);q<=ry;q++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(q/(ry+.3))**2)));if(w>0)ob(Math.round(x)-w,y+q,w*2+1,1,b)}};
+  /* mnohoúhelník bez vyhlazení hran */
+  const mn=(b,...P)=>{const Y=P.filter((_,i)=>i%2);for(let y=Math.round(Math.min(...Y));y<Math.max(...Y);y++){const X=[];for(let i=0,n=P.length;i<n;i+=2){const x1=P[i],y1=P[i+1],x2=P[(i+2)%n],y2=P[(i+3)%n],q=y+.5;if(y1<=q!==y2<=q)X.push(x1+(q-y1)/(y2-y1)*(x2-x1))}X.sort((a,b)=>a-b);for(let i=0;i+1<X.length;i+=2){const l=Math.round(X[i]),r=Math.round(X[i+1]);if(r>l)ob(l,y,r-l,1,b)}}};
+  let barva;const car=b=>{barva=b};car.cara=(x1,y1,x2,y2)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x2-x1),Math.abs(y2-y1))));for(let i=0;i<=n;i++)ob(x1+(x2-x1)*i/n,y1+(y2-y1)*i/n,1,1,barva)};
+  /* krápník: obrys, stín, světlá hrana; sm=1 visí, sm=-1 roste */
+  const krapnik=(x,y,w,d,b,sm)=>{for(let i=0;i<d;i++){const k=1-i/d,p=Math.max(0,Math.round(w/2*(k*.6+k**3*.4))),Y=sm>0?y+i:y-i;ob(x-p-1,Y,2*p+3,1,mix(b,tma,.75));ob(x-p,Y,2*p+1,1,mix(b,tma,.25));ob(x-p,Y,Math.ceil(p*1.1),1,b);if(p>1)ob(x-p+1,Y,Math.ceil(p/2.5),1,mix(b,zar,.4));if(i%6===4&&p>1)ob(x-p,Y,2*p+1,1,mix(b,tma,.38))}};
+  for(const[x,w,d]of[[78,5,10],[89,7,15],[105,5,9],[117,7,13]])krapnik(x,24-Math.round(Math.abs(x-98)/12),w,d,V[1].b,1);
+  for(const[x,w,d]of[[5,13,31],[19,9,19],[47,11,23],[60,7,13],[133,8,15],[147,12,25],[176,9,20],[188,13,33]])krapnik(x,0,w,Math.round(d*(.85+nah(x,1)*.35)),V[2].b,1);
+  for(const[x,w,d]of[[56,8,13],[144,9,15],[151,6,8]])krapnik(x,96,w,d,V[1].b,-1);
+  if(OZDOBY[F.ozdoba])OZDOBY[F.ozdoba](ob,ov,mn,car);
+  return cache['c'+fl]=c;
 }
 const rc=(x,y,w,h,c)=>{G.fillStyle=c;G.fillRect(Math.round(x),Math.round(y),w,h)};
 // nápis nad postelí: vlastní bodové písmo, aby byl ostrý na každém zařízení
