@@ -50,6 +50,11 @@ out.push('hlášek '+n);for(const k of['utok','obrana'])T('jsou '+k,H.HLASKY['uv
 T('rody',/^(?!.*la na slizu).*/.test('')&&['drak','vila'].map(p=>{let s='';for(let i=0;i<200&&!/zakop/.test(s);i++)s=H.hlaska('chyba-utok',p,'Krysa');return s}).join('|')==='Dráček zakopl o kámen a spadl na břicho.|Víla zakopla o kámen a spadla na břicho.')}
 // slovo správně/špatně je v každé otázce z češtiny zvlášť, aby se dalo podbarvit
 for(const e of H.BANK)for(const k of['dva','zle','dobre']){const q=H.czQ(e.t,R,k);T('podbarvení '+q.text,q.ask&&q.ask.join(' ')+'?'===q.text&&q.ask[1]===(q.zle?'špatně':'správně'))}
+// prohra po správné a po špatné odpovědi
+{const hraj=(dobre,a,co)=>{const s=H.fresh('a','drak');s.run=H.makeRun(1,R);const i=s.run.rooms.findIndex(q=>q.t==='boj');s.run.at=s.run.rooms[i].l[0];H.move(s,i,R);const f=s.run.fight;f.hp=f.m.max=999;s.hp=1;if(co)co(s,f);H.act(s,a,R);H.answer(s,dobre?f.q.ok:(f.q.ok+1)%f.q.opts.length,R);return s.notice};
+let n=hraj(true,'utok');T('prohra po správné odpovědi',n.k==='lose'&&n.dobre&&n.zbylo===1&&n.ubral>=1&&n.rada==='lektvar'&&!n.kousek);
+n=hraj(false,'utok');T('prohra po chybě',n.k==='lose'&&!n.dobre&&n.fb.k==='no');n=hraj(true,'utok',(s,f)=>{f.wind=true});T('rada obrana',n.silny&&n.rada==='sila');n=hraj(true,'utok',s=>{s.clean=5});T('rada péče',n.rada==='pece');
+n=hraj(true,'obrana',(s,f)=>{s.items.lektvar=0;f.hp=100});T('rada zdraví',n.rada==='zdravi'&&n.kousek===100)}
 // ztráta úrovně
 {T('záchyty',[5,7,10,14,20,29,30,47].map(H.zachyt).join()==='5,5,10,10,20,20,30,40');
 const pad=(l)=>{const s=H.fresh('a','drak');s.lvl=l;for(let i=0;i<50;i++)H.dolu(s);return s.lvl};T('pád se zastaví',[1,4,5,9,10,19,20,29,39].map(pad).join()==='1,4,5,5,10,10,20,20,30');

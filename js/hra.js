@@ -113,7 +113,7 @@ function answer(s,i,r){
 function foeTurn(s,r,ev){
   const f=s.run.fight,big=!!f.wind;let d=Math.max(1,Math.round((f.m.atk*BAL.atk*(.85+r()*.3)-def(s)*BAL.def)*(big?BAL.big:1)*weak(s)));
   if(f.shield){d=0;f.shield=false}else if(f.guard)d=Math.max(1,Math.round(d*f.guard));
-  f.guard=0;f.big=big;f.wind=!!f.m.heavy&&!big&&r()<BAL.wind;f.charge=Math.min(3,f.charge+1);s.hp=Math.max(0,s.hp-d);f.last=d;ev.push({t:'foe',n:d,big});
+  f.guard=0;f.big=big;f.wind=!!f.m.heavy&&!big&&r()<BAL.wind;f.charge=Math.min(3,f.charge+1);f.pred=s.hp;s.hp=Math.max(0,s.hp-d);f.last=d;ev.push({t:'foe',n:d,big});
   return s.hp?ev:lose(s,r,ev);
 }
 const KONZOLE=.05; // šance na konzoli u běžné příšery
@@ -130,11 +130,13 @@ function win(s,r,ev){
   else if(run.floor>1&&r()<KONZOLE)s.notice.konzole=++s.konzole;
   ev.push({t:'win'});return ev;
 }
+/* co by příště pomohlo; volá se dřív, než prohra shodí péči */
+const radaPoProhre=(s,f)=>f.big&&f.act!=='obrana'?'sila':weak(s)>1.1?'pece':s.items.lektvar?'lektvar':'zdravi';
 function lose(s,r,ev){
-  const run=s.run,L=run.loot,c=Math.ceil(L.coins/2);L.coins-=c;
+  const run=s.run,f=run.fight,L=run.loot,boj={dobre:!!f.fb&&f.fb.k==='ok',ubral:f.last,zbylo:f.pred,silny:f.big,kousek:f.hp<=f.m.max*.35?f.hp:0,rada:radaPoProhre(s,f)},c=Math.ceil(L.coins/2);L.coins-=c;
   const all=shuffle(Object.keys(L.items).flatMap(k=>Array(L.items[k]).fill(k)),r),lost=all.slice(0,Math.floor(all.length/2));
   lost.forEach(k=>L.items[k]--);
-  s.notice={k:'lose',m:run.fight.m.n,c,lost,fb:run.fight.fb};s.notice.dolu=run.fight.m.boss&&dolu(s);s.notice.lvl=s.lvl;s.hp=Math.max(1,Math.round(maxHp(s)*LOW/100));for(const k of['food','clean','joy'])s[k]=Math.min(s[k],LOW);bank(s);ev.push({t:'lose'});return ev;
+  s.notice={k:'lose',...boj,m:run.fight.m.n,c,lost,fb:run.fight.fb};s.notice.dolu=run.fight.m.boss&&dolu(s);s.notice.lvl=s.lvl;s.hp=Math.max(1,Math.round(maxHp(s)*LOW/100));for(const k of['food','clean','joy'])s[k]=Math.min(s[k],LOW);bank(s);ev.push({t:'lose'});return ev;
 }
 
 /* ===== Uložení ===== */
