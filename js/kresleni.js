@@ -367,7 +367,8 @@ const ICO = {
   otaznik:
     '....kkkk....|..kkBBBBkk..|.kBBwwwwBBk.|.kBwwBBwwBk.|kBBBBBBwwBBk|kBBBBBwwBBBk|kBBBBwwBBBBk|kBBBBBBBBBBk|.kBBBwwBBBk.|.kDBBwwBBDk.|..kkDDDDkk..|....kkkk....',
 };
-const icoUrl = {};
+const icoUrl = {},
+  icoObr = {};
 for (const k in ICO) {
   const radky = ICO[k].split('|'),
     c = document.createElement('canvas');
@@ -381,6 +382,7 @@ for (const k in ICO) {
       }
     }),
   );
+  icoObr[k] = c;
   icoUrl[k] = c.toDataURL();
 }
 const ico = k => `<img class="ico" src="${icoUrl[k]}" alt="">`;
@@ -928,6 +930,7 @@ let parts = [],
   shake = 0,
   flash = 0,
   hurtT = 0,
+  hlazeni = null, // pohlazená postavička v pokoji: {n: kolikátý snímek, chce: ikona do bubliny nebo ''}
   dirty = [];
 const burst = (x, y, c, n = 14) => {
   if (still.matches) return;
@@ -957,6 +960,50 @@ function zare(x, y, T) {
       else if (S.kind === 'vila' && p > 0.3 && p < 0.6) rc(X - 1, Y + 0.5, 4, 1, c[1]);
     }
   }
+}
+/* pohlazení: postavička poskočí a předvede, co umí; spokojené létají srdíčka, jinak bublina ukáže, co chybí */
+const SKOK = 28;
+function pohlazena(x, y, m, T) {
+  const h = hlazeni,
+    n = h.n++,
+    p = still.matches ? 1 : Math.min(1, n / SKOK),
+    Y = y - Math.round(Math.sin(p * Math.PI) * 9);
+  rc(x + 9, y + 45, 30, 3, 'rgba(28,16,31,.45)');
+  /* víla se ve skoku dvakrát otočí */
+  const w = S.kind === 'vila' ? Math.max(4, Math.round(48 * Math.abs(Math.cos(p * Math.PI * 2)))) : 48;
+  G.save();
+  G.imageSmoothingEnabled = false;
+  G.drawImage(petArt(S.kind, m, S.promena), x + (48 - w) / 2, Y, w, 48);
+  G.restore();
+  if (S.promena > 2) zare(x, Y, T);
+  if (S.kind === 'vila' && n % 4 === 0 && n < SKOK) burst(x + 24, Y + 20, ['#f7dc5a', '#f08fc0', '#fff6df'], 3);
+  if (S.kind === 'golem' && n === SKOK) {
+    shake = 12;
+    burst(x + 8, y + 44, '#b79a72', 7);
+    burst(x + 40, y + 44, '#b79a72', 7);
+  }
+  if (S.kind === 'drak' && n > 8 && !still.matches)
+    for (let i = 0; i < 4; i++) {
+      const q = (n - 8 - i * 8) / 45,
+        r = 3 + Math.round(q * 5);
+      if (q > 0 && q < 1) {
+        G.globalAlpha = 1 - q;
+        rc(x + 30 + q * 22, y + 20 - q * 24, r, r, i % 2 ? '#f1edf4' : '#c3bccd');
+        G.globalAlpha = 1;
+      }
+    }
+  if (h.chce) {
+    rc(x + 41, y - 19, 18, 16, '#1c101f');
+    rc(x + 42, y - 18, 16, 14, '#cfe8f0');
+    rc(x + 41, y - 3, 4, 3, '#1c101f');
+    rc(x + 42, y - 4, 2, 3, '#cfe8f0');
+    G.drawImage(icoObr[h.chce], x + 45, y - 16);
+  } else
+    for (let i = 0; i < 3; i++) {
+      const q = still.matches ? 0.4 : (n - i * 12) / 70;
+      if (q > 0 && q < 1) G.drawImage(icoObr.srdce, x + 2 + i * 17 + Math.sin(q * 7 + i) * 3, y - 6 - q * 26 - (i % 2) * 5);
+    }
+  if (n > (h.chce ? 170 : 95)) hlazeni = null;
 }
 let fr = 0;
 const hash = i => Math.abs(Math.sin(i * 127.1) * 43758) % 1;
@@ -1000,7 +1047,8 @@ function draw(t = 0) {
     MINIHRY[game.type].kresli(t);
   } else if (!S.run) {
     room(false);
-    pet(60, 64, mood);
+    if (hlazeni) pohlazena(60, 64, mood, T);
+    else pet(60, 64, mood);
     if (S.clean < 50)
       for (let i = 0; i < Math.ceil((50 - S.clean) / 8); i++) rc(70 + hash(i) * 26, 80 + hash(i + 9) * 24 + bob, 3, 2, '#5a3a22');
     if (S.clean < 30 && (T >> 4) % 2) (rc(66, 66, 1, 1, '#1c101f'), rc(104, 74, 1, 1, '#1c101f'));

@@ -35,7 +35,33 @@
     cl('home');
     H.S.joy = 20;
     H.render();
+    {
+      const c = document.getElementById('cv'),
+        klep = (x, y) => {
+          const b = c.getBoundingClientRect();
+          c.dispatchEvent(
+            new MouseEvent('click', {
+              bubbles: true,
+              clientX: b.left + (x / 192) * b.width,
+              clientY: b.top + (y / 128) * b.height,
+            }),
+          );
+        },
+        stav = () => [H.S.hp, H.S.food, H.S.clean, H.S.joy].join(),
+        pred = stav();
+      klep(150, 30);
+      ck('vedle postavičky nic', !H.hlazeni);
+      klep(84, 90);
+      ck('pohlazení ukáže, co chybí', H.hlazeni.chce === 'radost' && !!document.querySelector('.vtip'));
+      H.doAct('home');
+      H.S.joy = 90;
+      klep(84, 90);
+      ck('spokojená nic nechce', H.hlazeni.chce === '' && !!document.querySelector('.vtip'));
+      H.S.joy = 20;
+      ck('pohlazení nemění ukazatele', stav() === pred);
+    }
     cl('games');
+    ck('hrou pohlazení končí', !H.hlazeni);
     ck(
       'konzole je zatím tajná',
       !document.querySelector('[data-a="play:pravek"]') && !/Pravěk|konzol/i.test(document.body.innerText),

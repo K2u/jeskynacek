@@ -347,6 +347,35 @@ const HLASKY = {
     '{1} má ve vlasech pavučinu a popotahuje.',
   ],
   /* ----- doma ----- */
+  /* klepnutí na postavičku v pokoji: spokojená, nebo jí něco chybí (klíč = ikona ukazatele) */
+  pohlazeni: [
+    '{1} se usmívá a chce pohladit ještě jednou.',
+    '{1} se směje. Lechtá to!',
+    '{1} zavírá oči a spokojeně vrní.',
+    '{1} poskakuje radostí.',
+  ],
+  'pohlazeni-drak': [
+    '{1} mručí a z nosu mu jde obláček kouře.',
+    '{1} vrtí ocasem a shazuje polštář.',
+    '{1} nastavuje břicho. Chce podrbat!',
+    '{1} se směje a škytá malé plamínky.',
+  ],
+  'pohlazeni-golem': [
+    '{1} vyskočil a celý pokoj se zatřásl.',
+    '{1} se směje a z pusy mu padá písek.',
+    '{1} si nechává drbat záda. Skřípe to!',
+    '{1} spokojeně bručí a dupe.',
+  ],
+  'pohlazeni-vila': [
+    '{1} se točí dokola a sype třpytky.',
+    '{1} se směje a třepotá křídly.',
+    '{1} se točila tak dlouho, až se jí motá hlava.',
+    '{1} vyskočila a ve vzduchu se zatočila.',
+  ],
+  'chce-jidlo': ['{3} hlasitě kručí v břiše. Chce jíst!', '{1} kouká na prázdnou misku.', '{1} si hladí břicho a olizuje se.'],
+  'chce-kapka': ['{1} se drbe. Chce to koupel!', '{1} čichá ke svým nohám a mračí se.', '{1} dělá na koberci blátivé stopy.'],
+  'chce-radost': ['{1} se nudí a chce si hrát.', '{1} smutně kouká do zdi. Zahrajete si?', '{1} kope do polštáře. Je to nuda.'],
+  'chce-srdce': ['{1} kňourá a drží se za bouli.', '{1} ukazuje, kde to bolí.', '{1} smutně popotahuje. Bolí to.'],
   'uvod-myti': [
     '{1} zkouší vodu jedním prstem. Není studená?',
     '{1} leze do vany. Voda cáká ven.',

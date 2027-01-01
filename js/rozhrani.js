@@ -165,6 +165,7 @@ function doAct(a) {
   }
   if (!S) return;
   vtip = '';
+  hlazeni = null;
   if (k === 'ok') {
     S.notice = null;
     msg = '';
@@ -352,13 +353,22 @@ const send = (k, e) => {
 const tap = e => {
   if (live()) send('stisk', e);
 };
-/* klepnutí na konzoli v pokoji otevře nabídku her */
+/* pohlazení je jen pro zábavu, ukazatele nemění */
+function pohlad() {
+  hlazeni = { n: 0, chce: potreba(S) };
+  snd(hlazeni.chce ? 'no' : 'ok');
+  if (view !== 'home') return;
+  vtip = hlaska(hlazeni.chce ? 'chce-' + hlazeni.chce : 'pohlazeni', S.kind);
+  render();
+}
+/* klepnutí v pokoji: konzole otevře nabídku her, postavička se nechá pohladit */
 cv.addEventListener('click', e => {
-  if (!S || game || S.run || S.notice || S.sleep != null || S.care || !S.konzole) return;
+  if (!S || game || S.run || S.notice || S.sleep != null || S.care) return;
   const b = cv.getBoundingClientRect(),
     x = ((e.clientX - b.left) / b.width) * W,
     y = ((e.clientY - b.top) / b.height) * H;
-  if (x < 50 && y > 60) doAct('games');
+  if (S.konzole && x < 50 && y > 60) doAct('games');
+  else if (x > 58 && x < 110 && y > 60 && y < 114 && !(hlazeni && hlazeni.n < SKOK)) pohlad();
 });
 cv.addEventListener('pointermove', e => {
   if (live()) send('pohyb', e);
@@ -568,6 +578,10 @@ window.HRA = {
   bStep,
   HLASKY,
   hlaska,
+  potreba,
+  get hlazeni() {
+    return hlazeni;
+  },
   muzeDolu,
   dolu,
   vycerpani,

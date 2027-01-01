@@ -93,6 +93,17 @@ function vycerpani(s) {
   s.vycerpan = v;
   return n && dolu(s);
 }
+/* co postavičce nejvíc chybí: ikona ukazatele, který je nejníž a pod polovinou, jinak '' */
+const potreba = s =>
+  [
+    ['srdce', (s.hp / maxHp(s)) * 100],
+    ['jidlo', s.food],
+    ['kapka', s.clean],
+    ['radost', s.joy],
+  ]
+    .filter(([, v]) => v < 50)
+    .sort((a, b) => a[1] - b[1])
+    .map(([k]) => k)[0] || '';
 function feed(s, meat) {
   if (s.food >= 100) return false;
   if (meat) {
