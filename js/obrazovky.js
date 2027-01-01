@@ -189,7 +189,7 @@ const pGame = () => (game.done ? pKonecHry(game, MINIHRY[game.type]) : pHraje(ga
 function pHraje(g, h) {
   return html(
     `<div class="row"><div class="nadpis"><h2>${h.n}</h2>`,
-    '<button type="button" class="b" id="otaznik" aria-label="Jak se hraje" tabindex="-1">?</button></div>',
+    '<button type="button" id="otaznik" aria-label="Jak se hraje" tabindex="-1">?</button></div>',
     `<strong>${h.body}: <span id="gs">${g.score}</span></strong></div>`,
     `<p class="navod">${h.navod}</p>`,
     h.panel(),
