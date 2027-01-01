@@ -75,8 +75,8 @@ const canGo = s =>
           : '';
 /* po prohře klesne sytost, čistota i radost na LOW, takže je před další výpravou nutná celá péče */
 const LOW = 15;
-/* o úroveň se přichází až od první proměny, níž než těsně pod ni postavička neklesne; podoba (s.promena) zůstává */
-const muzeDolu = s => s.lvl >= PROMENY[0];
+/* klesnout jde až na první úroveň; podoba (s.promena) zůstává */
+const muzeDolu = s => s.lvl > 1;
 /* o úroveň dolů, rozdělané zkušenosti zůstanou ve stejném poměru */
 function dolu(s) {
   if (!muzeDolu(s)) return false;

@@ -364,7 +364,7 @@ try {
       for (let i = 0; i < 50; i++) H.dolu(s);
       return s.lvl;
     };
-    T('pád se zastaví', [1, 3, 4, 5, 6, 10, 39].map(pad).join() === '1,3,4,4,4,4,4');
+    T('pád se zastaví', [1, 2, 5, 10, 39].map(pad).join() === '1,1,1,1,1');
     const s = H.fresh('a', 'drak');
     s.lvl = 12;
     s.xp = Math.round(H.need(s) / 2);
@@ -387,14 +387,14 @@ try {
     const a = prohra('boj', 12),
       b = prohra('boss', 12),
       c = prohra('boss', 5),
-      d = prohra('boss', 3);
+      d = prohra('boss', 1);
     T(
       'běžná příšera úroveň nebere',
       a.lvl === 12 && !a.notice.dolu && a.food === 15 && a.clean === 15 && a.joy === 15 && a.hp === Math.round(H.maxHp(a) * 0.15),
     );
     T('boss bere úroveň', b.lvl === 11 && b.notice.dolu && b.joy === 15);
     T('boss bere i pátou úroveň', c.lvl === 4 && c.notice.dolu);
-    T('do první proměny se neztrácí', d.lvl === 3 && !d.notice.dolu);
+    T('pod první úroveň to nejde', d.lvl === 1 && !d.notice.dolu);
     T('po prohře nesmí ven', !!H.canGo(a));
     const v = H.fresh('a', 'drak');
     v.lvl = 12;
