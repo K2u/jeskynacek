@@ -187,7 +187,7 @@ function room(night){
   rc(42,17,2,36,'#4a2e1a');rc(23,34,40,2,'#4a2e1a');rc(17,56,52,3,'#6e4527');
   rc(84,30,34,3,'#4a2e1a');rc(87,20,4,10,'#24706b');rc(92,18,5,12,'#f2b63d');rc(98,22,4,8,'#c93c22');rc(106,23,8,7,'#9fb0b8');rc(108,19,4,4,'#6ea34d');
   rc(134,62,54,6,'#4a2e1a');rc(184,44,5,50,'#4a2e1a');rc(132,54,5,40,'#4a2e1a');rc(137,68,47,18,night?'#24555a':'#24706b');rc(137,68,47,4,night?'#b5a88c':'#f3e3bf');rc(168,60,15,9,'#fff6df');
-  sign(127,5,night);
+  sign(127,maleUkaz()?15:5,night); // zmenšené ukazatele leží nahoře přes obrázek
   if(S&&S.konzole)konzole(night);
   G.fillStyle=night?'#43305c':'#c93c22';G.beginPath();for(let y=-9;y<=9;y++){const w=Math.round(42*Math.sqrt(1-y*y/100));G.rect(84-w,110+y,w*2,1)}G.fill();
   G.fillStyle=night?'#574070':'#f2b63d';for(let y=-6;y<=6;y++){const w=Math.round(33*Math.sqrt(1-y*y/49));G.fillRect(84-w,110+y,2,1);G.fillRect(84+w,110+y,2,1)}

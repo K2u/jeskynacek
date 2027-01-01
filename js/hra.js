@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Postavička a péče ===== */
-const fresh=(name,kind)=>{const s={v:1,name,kind,sound:true,lvl:1,xp:0,coins:15,food:80,clean:80,joy:70,...Object.fromEntries(Object.values(MINIHRY).map(h=>[h.rekord,0])),konzole:0,vycerpan:false,items:{maso:1,obvaz:1,lektvar:1},pow:0,arm:0,floor:1,won:false,played:0,warn:0,sleep:null,wrong:{},recent:[],stats:[0,0],run:null,care:null,notice:null};s.hp=maxHp(s);return s};
+const fresh=(name,kind)=>{const s={v:1,name,kind,sound:true,male:false,lvl:1,xp:0,coins:15,food:80,clean:80,joy:70,...Object.fromEntries(Object.values(MINIHRY).map(h=>[h.rekord,0])),konzole:0,vycerpan:false,items:{maso:1,obvaz:1,lektvar:1},pow:0,arm:0,floor:1,won:false,played:0,warn:0,sleep:null,wrong:{},recent:[],stats:[0,0],run:null,care:null,notice:null};s.hp=maxHp(s);return s};
 const maxHp=s=>Math.round(KINDS[s.kind].hp+(s.lvl-1)*7);
 /* postihy začínají pod 50 % a plynule rostou k nule: hlad ubírá útok, špína obranu, nuda obojí; dohromady nejvýš 90 % */
 const lack=(v,max)=>v>=50?0:max*(50-v)/50;

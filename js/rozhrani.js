@@ -7,7 +7,11 @@ const btn=(a,t,o={})=>`<button type="button" class="b ${o.c||''}" data-a="${a}"$
 const toast=t=>{$('toast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',4500)};
 const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const lootT=L=>[L.coins?coinsT(L.coins):'',...Object.keys(L.items).filter(k=>L.items[k]).map(k=>`${ITEMS[k].n} ×${L.items[k]}`)].filter(Boolean).join(', ')||'zatím nic';
+/* na mobilu jdou ukazatele zmenšit do proužku přes horní okraj obrázku; volba se ukládá se hrou */
+const mobil=matchMedia('(max-width:899px)'),maleUkaz=()=>!!S&&S.male&&mobil.matches;
 function bars(){
+  const u=$('ukaz');u.hidden=!S;document.body.classList.toggle('male',!!S&&S.male);
+  if(S){u.textContent=S.male?'▼':'▲ Zmenšit';u.setAttribute('aria-label',S.male?'Zvětšit ukazatele':'Zmenšit ukazatele')}
   if(!S){$('bars').innerHTML='';$('rest').textContent='';return}
   const m=maxHp(S),left=Math.max(0,LIMIT-S.played),e=S.sleep!=null?100*(1-napLeft(S,Date.now())/NAP):left/LIMIT*100;
   $('bars').innerHTML=[['srdce','Zdraví',S.hp/m*100,'#e0523a',`${S.hp}/${m}`],['jidlo','Sytost',S.food,'#e8932e'],['kapka','Čistota',S.clean,'#4a9fc9'],['radost','Radost',S.joy,'#e87f9b'],['blesk','Energie',e,'#f2b63d']]
@@ -127,6 +131,7 @@ const keep=()=>{try{localStorage.setItem(KEY+'-draft',JSON.stringify(draft))}cat
 /* pravidla minihry pod otazníkem; otevřené okno hru zastaví */
 function navod(){const h=MINIHRY[game.type];$('dlgIn').innerHTML=`<h2>${h.n}</h2><p>${h.navod}</p><button type="button" class="b go" id="dc">Hrát</button>`;$('dlg').showModal()}
 $('panel').addEventListener('click',e=>{if(e.target.id==='otaznik'&&live())return navod();const b=e.target.closest('[data-a]');if(b&&!b.disabled){kb=e.detail===0;doAct(b.dataset.a)}});
+$('ukaz').onclick=()=>{if(S){S.male=!S.male;save();bars()}};
 $('panel').addEventListener('input',e=>{if(e.target.id==='name')draft.name=e.target.value;keep()});
 const live=()=>game&&!game.done&&S&&S.sleep==null&&!$('dlg').open;
 /* pošle ovládání rozehrané minihře */
