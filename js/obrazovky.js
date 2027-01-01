@@ -131,21 +131,16 @@ function pVyhra(n) {
 }
 /* poklad bosse od 3. patra: dokud si hráč nevybere, dál to nejde */
 function pVyber() {
-  const hry = velka =>
-    Object.values(MINIHRY)
-      .filter(h => (velka ? h.velka : h.objevena))
-      .map(h => h.n)
-      .join(', ');
   return html(
     `<p><strong>V pokladu leží dvě konzole, ale ${esc(S.name)} unese jen jednu. Kterou si vezmete?</strong></p>`,
     '<div class="btns vyber">',
-    btn('vezmi:konzole', 'Kapesní', { i: 'kapesni', s: hry(false) }),
-    btn('vezmi:velka', 'Velká', { i: 'konzole', s: hry(true) }),
+    btn('vezmi:konzole', 'Kapesní', { i: 'kapesni' }),
+    btn('vezmi:velka', 'Velká', { i: 'konzole' }),
     '</div>',
   );
 }
 const nalezVelke = n =>
-  `${n.boss ? 'Nesete si domů' : 'Na zemi leží'} ${n.boss ? 'velkou konzoli' : 'velká konzole'}! Čeká v pokoji u televize a vystačí na jednu hru.`;
+  `${n.boss ? 'Nesete si domů' : 'Na zemi leží'} ${n.boss ? 'velkou konzoli' : 'velká konzole'}! Čeká v pokoji u televize. Baterka v konzoli vystačí na jednu hru.`;
 function nalezKonzole(n) {
   const kde = n.boss ? 'V pokladu' : 'Na zemi';
   return n.konzole > 1
@@ -206,7 +201,7 @@ function pGames() {
     S.velkaHra
       ? `<p><strong>${MINIHRY[S.velkaHra].n} čeká rozehraná.</strong> Nedokončená mise začne od začátku.</p>`
       : S.velka &&
-          `<p><strong>Máš ${velkeT(S.velka)}.</strong> ${S.velka > 1 ? 'Každá' : 'Konzole'} vystačí na jednu velkou hru. Prohraná mise ji ukončí.</p>`,
+          `<p><strong>Máš ${velkeT(S.velka)}.</strong> Baterka v konzoli vystačí na jednu hru. Prohraná mise ji ukončí.</p>`,
     btn('home', 'Zpátky'),
   );
 }
