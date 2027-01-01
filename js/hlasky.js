@@ -1,6 +1,7 @@
 'use strict';
 /* ===== Vtipné hlášky =====
    Hrají je děti od 6 let: krátká věta o tom, co se právě děje. Žádná přirovnání, narážky ani ironie.
+   Postavička nemluví (jen řve, vrčí, kňourá, směje se) a nenosí oblečení ani boty.
    Nová hláška: připiš řádek do některého seznamu.
      {1} {3} {4} = postavička v 1., 3. a 4. pádě (Dráček, Dráčkovi, Dráčka), {p} = příšera v 1. pádě (piš v přítomném čase),
      [l|la] = tvar pro dráčka a golema | tvar pro vílu.
@@ -19,9 +20,9 @@ const HLASKY={
   '{p} vrčí, ale {1} se nebojí.',
   '{1} dělá strašlivý obličej a {p} se diví.',
   '{1} si plive do dlaní a bere palcát.',
-  '{1} volá: „Hele, támhle letí kráva!“',
+  '{1} spouští bojový pokřik: „Uááá!“',
   '{1} se škrábe na zadku a pak vyráží do boje.',
-  '{1} počítá: tři, dva, jedna, teď!'],
+  '{1} bojově řve, až {3} lítají sliny.'],
  'uvod-spec-drak':[
   '{1} se zhluboka nadechuje. Z nosu mu jde kouř.',
   '{1} otevírá pusu a chystá se chrlit oheň.',
@@ -48,7 +49,7 @@ const HLASKY={
   '{p} se blíží. {1} se připravuje na obranu.',
   '{1} leze za štít, ale zadek kouká ven.',
   '{1} si dává na hlavu hrnec místo helmy.',
-  '{1} volá: „Nikdo není doma!“'],
+  '{1} bručí za štítem: „Grrr!“'],
  /* ----- souboj: správná odpověď ----- */
  'trefa':[
   'Bum! {1} trefi[l|la] přesně.',
@@ -60,7 +61,7 @@ const HLASKY={
   '{p} chce utéct, ale {1} je rychlejší.',
   '{p} vidí hvězdičky a motá se dokola.',
   'Plesk! {p} sedí v kaluži a kouká.',
-  '{p} volá maminku.',
+  '{p} kňourá a fouká si bouli.',
   '{p} má na hlavě velkou bouli.',
   '{1} udeři[l|la] a {p} dělá kotrmelec.'],
  'trefa-spec-drak':['Fúúú! {1} vychrlil velký plamen.','{p} má spálený zadek a skáče bolestí.','{1} chrlí oheň. Celá jeskyně svítí.',
@@ -80,7 +81,7 @@ const HLASKY={
   '{1} drž[el|ela] štít pevně. Skoro nic to nebolelo.',
   'Bum do štítu! {p} se drží za nos.',
   '{1} kouká zpoza štítu a vyplazuje jazyk.',
-  '{p} bouchá do štítu. {1} volá: „Kdo je tam?“'],
+  '{p} bouchá do štítu a {1} zpoza něj vrčí.'],
  /* ----- souboj: chyba ----- */
  'chyba-utok':[
   '{1} se roztoči[l|la] a narazi[l|la] do zdi. Bác!',
@@ -93,8 +94,8 @@ const HLASKY={
   '{p} uskakuje a {1} padá na nos.',
   '{p} kouše {4} do zadku. Au!',
   '{1} udeři[l|la] do stropu. Na hlavu padá hlína.',
-  '{3} spadla helma na oči. Nic nevidí.',
-  '{3} spadly kalhoty. {p} se směje.',
+  '{3} spadla do očí hlína. Nic nevidí.',
+  '{1} si šláp[l|la] na vlastní nohu. {p} se směje.',
   '{1} prašti[l|la] do zdi. Zeď vyhrála.',
   '{1} si sed[l|la] na vlastní palcát. Au!'],
  'chyba-spec-drak':['Místo ohně vyšel jen kouř. {1} se rozkašlal.','{1} si omylem připálil ocas a běhá dokola.','{1} škytl a oheň zhasl.',
@@ -150,13 +151,13 @@ const HLASKY={
   'Příšera utekla a {1} jí mává.',
   '{1} tancuje a vrtí zadkem.',
   'Hurá! {1} se klaní a posílá pusinky.',
-  '{1} volá „Hurá!“ tak nahlas, že padá kámen ze stropu.'],
+  '{1} řve radostí tak nahlas, že padá kámen ze stropu.'],
  'prohra':[
   '{1} kulhá domů a drží se za bouli.',
   '{1} utíká domů, cel[ý|á] od bláta.',
   '{1} je smutn[ý|á] a má velký hlad.',
-  '{1} jde domů a v botě má plno bláta.',
-  '{1} jde domů a cestou počítá boule.',
+  '{1} jde domů a mezi prsty má plno bláta.',
+  '{1} jde domů a cestou si fouká bouli.',
   '{1} chce domů pod peřinu. Zítra to půjde líp.'],
  /* ----- doma ----- */
  'uvod-myti':[
@@ -186,8 +187,8 @@ const HLASKY={
   '{1} si na hlavu vyli[l|la] kaši místo šampónu.',
   '{1} sněd[l|la] mýdlo a z pusy jdou bubliny.'],
  'uvod-obklad':['{1} ukazuje, kde to bolí.','{1} sedí na posteli a čeká na obklad.','Bylinky jsou připravené. {1} k nim čichá.',
-  '{1} naříká: „Au, au! Fouknout, prosím!“',
-  '{1} počítá svoje boule. Jedna, dvě, tři…'],
+  '{1} kňourá a fouká si bolístku.',
+  '{1} popotahuje a drží se za bouli.'],
  'obklad-ok':['Obklad příjemně chladí. {1} se usmívá.','Boule se zmenšila a už skoro nebolí.','{1} se cítí líp a mává nohama.',
   '{1} má obklad na hlavě a vypadá legračně.',
   'Boule je pryč. {1} ji hledá v zrcadle.'],
@@ -210,7 +211,7 @@ const HLASKY={
   '{1} se do obvazu zamota[l|la]. Koukají jen oči.'],
  'spanek':['{1} spí a hlasitě chrápe.','{1} se zachumla[l|la] pod peřinu.','{3} se zdá o velké misce kaše.','{1} se ve spánku usmívá.',
   '{1} chrápe tak, že se třese postel.',
-  '{1} mluví ze spaní: „Ještě kaši…“',
+  '{1} ze spaní mlaská a olizuje se.',
   '{1} spí a noha kouká z postele ven.'],
  'hra-nula':['{1} se mračí. Příště to půjde líp.','{1} krčí rameny. Tentokrát to nevyšlo.','{1} to chce zkusit znovu.',
   '{1} dupe nohou a chce hrát znovu.',
