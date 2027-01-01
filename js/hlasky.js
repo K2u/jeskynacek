@@ -22,7 +22,7 @@ const HLASKY={
   '{1} si plive do dlaní a bere palcát.',
   '{1} spouští bojový pokřik: „Uááá!“',
   '{1} se škrábe na zadku a pak vyráží do boje.',
-  '{1} bojově řve, až {3} lítají sliny.'],
+  '{1} bojově řve, až se třese strop.'],
  'uvod-spec-drak':[
   '{1} se zhluboka nadechuje. Z nosu mu jde kouř.',
   '{1} otevírá pusu a chystá se chrlit oheň.',
