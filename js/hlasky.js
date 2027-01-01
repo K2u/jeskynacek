@@ -5,7 +5,8 @@
    Nová hláška: připiš řádek do některého seznamu.
      {1} {3} {4} = postavička v 1., 3. a 4. pádě (Dráček, Dráčkovi, Dráčka), {p} = příšera v 1. pádě (piš v přítomném čase),
      [l|la] = tvar pro dráčka a golema | tvar pro vílu.
-   Klíč s příponou, třeba chyba-krysa nebo uvod-spec-drak, platí jen pro danou příšeru nebo postavičku. */
+   Klíč s příponou, třeba chyba-krysa nebo kase-golem, platí jen pro danou příšeru nebo postavičku.
+   Hlášky postavičky mají přednost před obecnými: Dráček má rád oheň a uhlí, Golem bláto a kamení, Víla květiny a kouzla. */
 const KDO = { drak: ['Dráček', 'Dráčkovi', 'Dráčka'], golem: ['Golem', 'Golemovi', 'Golema'], vila: ['Víla', 'Víle', 'Vílu'] };
 const HLASKY = {
   /* ----- souboj: než dítě odpoví ----- */
@@ -23,6 +24,24 @@ const HLASKY = {
     '{1} spouští bojový pokřik: „Uááá!“',
     '{1} se škrábe na zadku a pak vyráží do boje.',
     '{1} bojově řve, až se třese strop.',
+  ],
+  'uvod-utok-drak': [
+    '{1} řve a z pusy mu lítají jiskry.',
+    '{1} mává křídly a letí do útoku.',
+    '{1} si brousí drápy o kámen.',
+    '{1} švihá ocasem a cení zuby.',
+  ],
+  'uvod-utok-golem': [
+    '{1} zatíná kamenné pěsti, až to skřípe.',
+    '{1} se valí dopředu a zem se třese.',
+    '{1} vrčí a z pusy mu padá písek.',
+    '{1} naráží pěstí do pěsti. Lítají jiskry!',
+  ],
+  'uvod-utok-vila': [
+    '{1} vzlétá ke stropu a míří dolů.',
+    '{1} krouží kolem a {p} se za ní otáčí.',
+    '{1} mává křídly tak rychle, že víří prach.',
+    '{1} si fouká vlasy z očí a vyráží.',
   ],
   'uvod-spec-drak': [
     '{1} se zhluboka nadechuje. Z nosu mu jde kouř.',
@@ -55,6 +74,21 @@ const HLASKY = {
     '{1} si dává na hlavu hrnec místo helmy.',
     '{1} bručí za štítem: „Grrr!“',
   ],
+  'uvod-obrana-drak': [
+    '{1} se balí do křídel a čeká na ránu.',
+    '{1} si schovává ocas za štít.',
+    '{1} funí za štítem a jde od něj kouř.',
+  ],
+  'uvod-obrana-golem': [
+    '{1} si stoupá pevně na zem a ani se nehne.',
+    '{1} se krčí za štítem a zatíná pěsti.',
+    '{1} dupe nohama do země, aby nespadl.',
+  ],
+  'uvod-obrana-vila': [
+    '{1} si drží štít a třepotá křídly.',
+    '{1} se schovává za štít. Křídla ale koukají ven.',
+    '{1} poletuje sem a tam, aby ji nešlo trefit.',
+  ],
   /* ----- souboj: správná odpověď ----- */
   trefa: [
     'Bum! {1} trefi[l|la] přesně.',
@@ -69,6 +103,24 @@ const HLASKY = {
     '{p} kňourá a fouká si bouli.',
     '{p} má na hlavě velkou bouli.',
     '{1} udeři[l|la] a {p} dělá kotrmelec.',
+  ],
+  'trefa-drak': [
+    '{1} švihl ocasem a {p} letí do kouta.',
+    '{1} sekl drápem. {p} couvá!',
+    '{1} kousl a {p} piští.',
+    '{1} zařval tak silně, že {p} padá na zem.',
+  ],
+  'trefa-golem': [
+    'Křach! {1} dal ránu kamennou pěstí.',
+    '{1} šťouchl kamenným prstem a {p} se kutálí pryč.',
+    '{1} spadl na břicho a {p} leží pod ním.',
+    'Dup! {1} dupl a {p} letí do vzduchu.',
+  ],
+  'trefa-vila': [
+    '{1} přiletěla shora. Plesk!',
+    '{1} plácla křídlem a {p} se točí dokola.',
+    '{1} proletěla kolem a {p} se drží za záda.',
+    '{1} hodila prášek a {p} kýchá a kýchá.',
   ],
   'trefa-spec-drak': [
     'Fúúú! {1} vychrlil velký plamen.',
@@ -101,6 +153,21 @@ const HLASKY = {
     '{1} kouká zpoza štítu a vyplazuje jazyk.',
     '{p} bouchá do štítu a {1} zpoza něj vrčí.',
   ],
+  'kryti-drak': [
+    '{1} odletěl stranou a rána ho minula.',
+    'Rána sklouzla po šupinách. {1} se směje.',
+    '{1} foukl kouř a {p} bouchá vedle.',
+  ],
+  'kryti-golem': [
+    'Ťuk! {p} naráží do kamene a naříká.',
+    '{1} ani nemrkl. Odpadl jen malý kamínek.',
+    'Rána práskla do kamene a {1} se směje.',
+  ],
+  'kryti-vila': [
+    '{1} vyletěla nahoru a rána ji minula.',
+    '{1} udělala ve vzduchu kotrmelec. Vedle!',
+    '{1} foukla prášek a {p} zavírá oči.',
+  ],
   /* ----- souboj: chyba ----- */
   'chyba-utok': [
     '{1} se roztoči[l|la] a narazi[l|la] do zdi. Bác!',
@@ -117,6 +184,24 @@ const HLASKY = {
     '{1} si šláp[l|la] na vlastní nohu. {p} se směje.',
     '{1} prašti[l|la] do zdi. Zeď vyhrála.',
     '{1} si sed[l|la] na vlastní palcát. Au!',
+  ],
+  'chyba-utok-drak': [
+    '{1} zakopl o vlastní ocas a spadl.',
+    '{1} mávl křídly moc silně a praštil se o strop.',
+    '{1} se kousl do vlastního ocasu. Au!',
+    '{1} zasekl dráp do země a nemůže ho vytáhnout.',
+  ],
+  'chyba-utok-golem': [
+    '{1} praštil do země a zasypal se kamením.',
+    '{1} se rozeběhl a nemohl zabrzdit. Prásk!',
+    '{1} zapadl do bláta až po kolena.',
+    '{1} zvedl pěst a praštil se do hlavy. Duc!',
+  ],
+  'chyba-utok-vila': [
+    '{1} letěla moc rychle a narazila do zdi.',
+    '{1} se zamotala do vlastních vlasů.',
+    '{1} si sypla prášek do očí a nic nevidí.',
+    '{1} zavadila křídlem o kámen a spadla.',
   ],
   'chyba-spec-drak': [
     'Místo ohně vyšel jen kouř. {1} se rozkašlal.',
@@ -150,6 +235,21 @@ const HLASKY = {
     '{1} se schova[l|la] za malý kamínek. Nestačil.',
     '{1} si štít posadi[l|la] na hlavu a nic nevidí.',
   ],
+  'chyba-obrana-drak': [
+    '{1} zapomněl schovat ocas. Au!',
+    '{1} kýchl a štít mu shořel.',
+    '{1} se zamotal do křídel a štít spadl.',
+  ],
+  'chyba-obrana-golem': [
+    '{1} se otáčel moc pomalu a dostal ránu.',
+    '{1} stiskl štít moc silně a rozdrtil ho.',
+    '{1} usnul za štítem. Rána ho probudila!',
+  ],
+  'chyba-obrana-vila': [
+    '{1} uletěla na špatnou stranu a dostala ránu.',
+    '{1} neunesla těžký štít a spadla s ním.',
+    '{1} se dívala na motýla a dostala ránu.',
+  ],
   /* co se při chybě přihodí jen s některou příšerou */
   'chyba-sliz': ['{1} šláp[l|la] do slizu a přilepi[l|la] se.', '{1} uklouz[l|la] na slizu a spad[l|la] do něj.'],
   'chyba-netopyr': ['{p} lítá kolem hlavy a {1} se nemůže trefit.', '{p} tahá {4} za ucho a odlétá.'],
@@ -181,6 +281,21 @@ const HLASKY = {
     '{1} pije lektvar a v břiše to bublá.',
     'Lektvar smrdí po ponožkách, ale pomohl.',
   ],
+  'lektvar-drak': [
+    '{1} vypil lektvar a z nosu mu jde zelený kouř.',
+    '{1} si lektvar nejdřív ohřál ohněm.',
+    '{1} vypil lektvar a krkl plamen.',
+  ],
+  'lektvar-golem': [
+    '{1} vypil lektvar a snědl i lahvičku. Křup!',
+    '{1} si lektvar zahustil pískem.',
+    '{1} vypil lektvar a praskliny zmizely.',
+  ],
+  'lektvar-vila': [
+    '{1} vypila lektvar a z uší jí létají třpytky.',
+    '{1} si lektvar osladila medem.',
+    '{1} vypila lektvar a škytá růžové bublinky.',
+  ],
   vyhra: [
     '{1} skáče radostí a zvedá ruce nad hlavu.',
     '{1} tancuje kolem dokola.',
@@ -190,6 +305,24 @@ const HLASKY = {
     'Hurá! {1} se klaní a posílá pusinky.',
     '{1} řve radostí tak nahlas, že padá kámen ze stropu.',
   ],
+  'vyhra-drak': [
+    '{1} řve radostí a chrlí oheň ke stropu.',
+    '{1} létá dokola a mává ocasem.',
+    '{1} počítá mince a lehá si na ně.',
+    '{1} vyfukuje z nosu kolečka z kouře.',
+  ],
+  'vyhra-golem': [
+    '{1} tancuje a celá jeskyně se třese.',
+    '{1} tleská kamennýma rukama. Bum, bum, bum!',
+    '{1} našel hezký kámen a hned ho snědl.',
+    '{1} skočil radostí a udělal v zemi díru.',
+  ],
+  'vyhra-vila': [
+    '{1} létá dokola a sype třpytky.',
+    '{1} vyčarovala duhu přes celou jeskyni.',
+    '{1} dělá ve vzduchu kotrmelce.',
+    '{1} si dává do vlasů kytičku.',
+  ],
   prohra: [
     '{1} kulhá domů a drží se za bouli.',
     '{1} utíká domů, cel[ý|á] od bláta.',
@@ -197,6 +330,21 @@ const HLASKY = {
     '{1} jde domů a mezi prsty má plno bláta.',
     '{1} jde domů a cestou si fouká bouli.',
     '{1} chce domů pod peřinu. Zítra to půjde líp.',
+  ],
+  'prohra-drak': [
+    '{1} se plouží domů a ocas táhne po zemi.',
+    '{1} chce chrlit oheň, ale jde mu jen kouř.',
+    '{1} jde domů a tiše vrčí.',
+  ],
+  'prohra-golem': [
+    '{1} se šourá domů a ztrácí cestou kamínky.',
+    '{1} jde domů a sbírá si odpadlé kousky.',
+    '{1} má na hlavě prasklinu a jde domů.',
+  ],
+  'prohra-vila': [
+    '{1} má pomačkaná křídla a jde domů pěšky.',
+    '{1} letí domů pomalu a nízko nad zemí.',
+    '{1} má ve vlasech pavučinu a popotahuje.',
   ],
   /* ----- doma ----- */
   'uvod-myti': [
@@ -209,6 +357,24 @@ const HLASKY = {
     '{1} bere do vany žlutou kačenku.',
     '{1} čichá ke svým nohám. Fuj, rychle do vany!',
   ],
+  'uvod-myti-drak': [
+    '{1} fouká do vody oheň, aby byla teplá.',
+    '{1} strká do vany nejdřív ocas.',
+    '{1} ve vaně syčí a jde z něj pára.',
+    '{1} si chce vydrhnout každou šupinu.',
+  ],
+  'uvod-myti-golem': [
+    '{1} leze do vany a voda teče ven.',
+    '{1} si bere na drhnutí velký kartáč.',
+    '{1} má za ušima písek a v puse bláto.',
+    '{1} hází do vany kamínky. Žbluňk!',
+  ],
+  'uvod-myti-vila': [
+    '{1} sype do vany okvětní lístky.',
+    '{1} vyčarovala ve vaně růžovou pěnu.',
+    '{1} si namáčí jen špičky křídel.',
+    '{1} honí po pokoji mýdlové bubliny.',
+  ],
   'myti-ok': [
     '{1} je krásně čist[ý|á] a voní mýdlem.',
     '{1} se otřepa[l|la] a kapky létají po celém pokoji.',
@@ -217,6 +383,17 @@ const HLASKY = {
     '{1} je čist[ý|á]. Voda ve vaně je úplně černá.',
     '{1} má čisté nohy a už nesmrdí.',
     '{1} vylez[l|la] z vany a na hlavě má pěnu.',
+  ],
+  'myti-ok-drak': ['{1} má čisté šupiny a celý se leskne.', '{1} se usušil vlastním ohněm.', '{1} si umyl i špičku ocasu.'],
+  'myti-ok-golem': [
+    '{1} je čistý. Ve vaně zbyla hromada písku.',
+    '{1} je čistý a leskne se i na zadku.',
+    '{1} si vydrhl bláto ze všech prasklin.',
+  ],
+  'myti-ok-vila': [
+    '{1} má čistá křídla a voní po květinách.',
+    '{1} zamávala křídly a kapky létají všude.',
+    '{1} má umyté vlasy a brouká si písničku.',
   ],
   'myti-chyba': [
     'Mýdlo vyklouzlo z ruky a zmizelo pod postelí.',
@@ -228,12 +405,42 @@ const HLASKY = {
     '{1} si na hlavu vyli[l|la] kaši místo šampónu.',
     '{1} sněd[l|la] mýdlo a z pusy jdou bubliny.',
   ],
+  'myti-chyba-drak': [
+    '{1} kýchl do vany a voda se vyvařila.',
+    '{1} mrskl ocasem a vylil celou vanu.',
+    '{1} spálil ručník a je pořád špinavý.',
+  ],
+  'myti-chyba-golem': [
+    '{1} se ve vodě rozmočil a je celý od bláta.',
+    '{1} skočil do vany a vana praskla.',
+    '{1} snědl houbu na mytí a je pořád špinavý.',
+  ],
+  'myti-chyba-vila': [
+    '{1} popletla kouzlo a z vany teče bláto.',
+    '{1} má mokrá křídla a nemůže vzlétnout.',
+    '{1} uletěla z vany a má ve vlasech pěnu.',
+  ],
   'uvod-obklad': [
     '{1} ukazuje, kde to bolí.',
     '{1} sedí na posteli a čeká na obklad.',
     'Bylinky jsou připravené. {1} k nim čichá.',
     '{1} kňourá a fouká si bolístku.',
     '{1} popotahuje a drží se za bouli.',
+  ],
+  'uvod-obklad-drak': [
+    '{1} kňourá a ukazuje bouli na ocase.',
+    '{1} si olizuje odřenou tlapu.',
+    '{1} tiše vrčí a z nosu mu jde kouř.',
+  ],
+  'uvod-obklad-golem': [
+    '{1} ukazuje prasklinu na koleni.',
+    '{1} drží v ruce kousek, který mu upadl.',
+    '{1} bručí a drží se za kamennou hlavu.',
+  ],
+  'uvod-obklad-vila': [
+    '{1} ukazuje natržené křídlo.',
+    '{1} popotahuje a hladí si křídlo.',
+    '{1} sedí na posteli a křídla má svěšená.',
   ],
   'obklad-ok': [
     'Obklad příjemně chladí. {1} se usmívá.',
@@ -242,12 +449,42 @@ const HLASKY = {
     '{1} má obklad na hlavě a vypadá legračně.',
     'Boule je pryč. {1} ji hledá v zrcadle.',
   ],
+  'obklad-ok-drak': [
+    '{1} má obklad na ocase a spokojeně mručí.',
+    'Obklad zasyčel a boule je pryč.',
+    '{1} už zase vesele mává ocasem.',
+  ],
+  'obklad-ok-golem': [
+    'Bláto zalepilo prasklinu. {1} se usmívá.',
+    '{1} má všechny kameny zase na svém místě.',
+    '{1} ťuká na prasklinu. Drží to!',
+  ],
+  'obklad-ok-vila': [
+    'Křídlo je zase celé. {1} hned vzlétla.',
+    '{1} má na křídle obklad z kopretin.',
+    '{1} zamávala křídly a nic nebolí.',
+  ],
   'obklad-chyba': [
     'Obklad sklouzl a spadl na zem.',
     'To byly špatné bylinky. {1} kýchá.',
     '{1} se zavrtě[l|la] a obklad upadl.',
     'Obklad skončil na nose místo na bouli.',
     '{1} ten obklad omylem sněd[l|la].',
+  ],
+  'obklad-chyba-drak': [
+    '{1} kýchl a obklad shořel.',
+    'Obklad se na horkých šupinách usušil.',
+    '{1} mrskl ocasem a obklad letí oknem ven.',
+  ],
+  'obklad-chyba-golem': [
+    'Obklad se svezl po hladkém kameni na zem.',
+    '{1} na obklad omylem dupl. Je placatý.',
+    'Obklad přistál na koleni, ale prasklina je na hlavě.',
+  ],
+  'obklad-chyba-vila': [
+    '{1} odletěla a obklad zůstal na posteli.',
+    'Obklad se přilepil na vlasy místo na křídlo.',
+    '{1} obklad popletla a přičarovala mu nožičky.',
   ],
   kase: [
     '{1} se pouští do kaše, spokojeně mlaská a olizuje si prsty.',
@@ -258,6 +495,33 @@ const HLASKY = {
     '{1} má plnou pusu a chce přidat.',
     'Krk! {1} se směje a hladí si břicho.',
   ],
+  'kase-drak': [
+    '{1} se pouští do kaše z horké lávy. Mňam!',
+    '{1} si do kaše nasypal uhlí a hlasitě chroupe.',
+    '{1} jí pálivou kaši a z uší mu jde kouř.',
+    'Kaše vystydla. {1} ji ohřívá vlastním ohněm.',
+    '{1} snědl kaši s pálivou paprikou a krkl plamen.',
+    '{1} vylízal misku žhavého uhlí a chce přidat.',
+    '{1} jí sopečnou kaši. Bublá v misce i v břiše.',
+  ],
+  'kase-golem': [
+    '{1} se pustil do kaše z jílu a mlaská.',
+    '{1} si s chutí dal misku bláta.',
+    '{1} si žulovou kaši ochutil kouskem cihly.',
+    '{1} si kaši posypal pískem. Krásně to křupe.',
+    '{1} snědl kamínkovou kaši i s miskou.',
+    '{1} chroupe štěrk a drobky létají po pokoji.',
+    '{1} pije bahno a k tomu kouše oblázky.',
+  ],
+  'kase-vila': [
+    '{1} jí kaši z květů a má žlutý nos od pylu.',
+    '{1} si kaši osladila medem a olizuje lžičku.',
+    '{1} si na kaši nasypala kouzelný prášek. Kaše svítí!',
+    '{1} snědla malinovou kaši a má růžovou pusu.',
+    '{1} vyčarovala na kaši šlehačku až ke stropu.',
+    '{1} jí jahodovou kaši a zapíjí ji rosou.',
+    '{1} popletla kouzlo a kaše má modré puntíky.',
+  ],
   maso: [
     '{1} drží maso oběma rukama a kouše velká sousta.',
     '{1} má mastnou pusu i prsty. Bylo to dobré!',
@@ -265,12 +529,45 @@ const HLASKY = {
     '{1} sněd[l|la] maso a teď olizuje talíř.',
     '{3} uvízlo maso mezi zuby. Tahá ho prstem.',
   ],
+  'maso-drak': [
+    '{1} si maso opekl vlastním ohněm.',
+    '{1} spolkl maso i s kostí. Krk!',
+    '{1} maso spálil na uhel. Takové má nejradši!',
+    '{1} trhá maso zuby a mává ocasem.',
+  ],
+  'maso-golem': [
+    '{1} si maso posypal pískem, aby křupalo.',
+    '{1} snědl maso a kost rozdrtil zuby. Křup!',
+    '{1} si dal maso s kamínky a hladí si břicho.',
+    '{1} si maso obalil v blátě a s chutí ho snědl.',
+  ],
+  'maso-vila': [
+    '{1} si maso ozdobila okvětními lístky.',
+    '{1} krájí maso na malinké kousky.',
+    '{1} si maso polila medem a mlaská.',
+    '{1} nechala maso létat a chytá ho pusou.',
+  ],
   obvaz: [
     '{1} má nový obvaz a všem ho ukazuje.',
     'Obvaz drží. {1} už zase poskakuje.',
     '{1} sedě[l|la] při obvazování pěkně v klidu.',
     '{1} má obvaz i na nose, i když nos nebolí.',
     '{1} se do obvazu zamota[l|la]. Koukají jen oči.',
+  ],
+  'obvaz-drak': [
+    '{1} má obvaz na ocase a mává s ním.',
+    '{1} okusuje konec obvazu a vrtí ocasem.',
+    '{1} má zavázaný dráp a pyšně ho zvedá.',
+  ],
+  'obvaz-golem': [
+    'Obvaz drží kameny pěkně u sebe.',
+    'Na velkého {4} byl potřeba celý obvaz.',
+    '{1} má obvaz kolem hlavy a spokojeně bručí.',
+  ],
+  'obvaz-vila': [
+    '{1} si z obvazu uvázala velkou mašli.',
+    '{1} má zavázané křídlo a už zase poletuje.',
+    '{1} posypala obvaz třpytkami.',
   ],
   spanek: [
     '{1} spí a hlasitě chrápe.',
@@ -281,6 +578,24 @@ const HLASKY = {
     '{1} ze spaní mlaská a olizuje se.',
     '{1} spí a noha kouká z postele ven.',
   ],
+  'spanek-drak': [
+    '{1} chrápe a z nosu mu jde kouř.',
+    '{1} spí stočený a ocas má pod hlavou.',
+    '{3} se zdá o misce horké lávy.',
+    '{1} ze spaní škytá malé plamínky.',
+  ],
+  'spanek-golem': [
+    '{1} se převaluje a postel pod ním praská.',
+    '{1} chrápe, až mu z nosu padá písek.',
+    '{3} se zdá o velké misce bláta.',
+    '{1} ze spaní skřípe kamennými zuby.',
+  ],
+  'spanek-vila': [
+    '{1} spí přikrytá vlastními křídly.',
+    '{1} ze spaní čaruje a polštář létá.',
+    '{3} se zdá o louce plné květin.',
+    '{1} tiše oddechuje a třpytky padají na polštář.',
+  ],
   'hra-nula': [
     '{1} se mračí. Příště to půjde líp.',
     '{1} krčí rameny. Tentokrát to nevyšlo.',
@@ -288,6 +603,9 @@ const HLASKY = {
     '{1} dupe nohou a chce hrát znovu.',
     '{1} kouká na konzoli a škrábe se na hlavě.',
   ],
+  'hra-nula-drak': ['{1} vrčí a z uší mu jde kouř.', '{1} si zakryl oči křídly.'],
+  'hra-nula-golem': ['{1} bručí a drolí v ruce kamínek.', '{1} dupl zlostí a spadla knížka z police.'],
+  'hra-nula-vila': ['{1} svěsila křídla. Příště to půjde líp.', '{1} dupe ve vzduchu nohama.'],
   hra: [
     '{1} se směje a je cel[ý|á] udýchan[ý|á].',
     '{1} skáče radostí. To byla zábava!',
@@ -295,12 +613,28 @@ const HLASKY = {
     '{1} hrá[l|la] tak dlouho, že bolí palce.',
     '{1} tancuje s konzolí po pokoji.',
   ],
+  'hra-drak': [
+    '{1} řve radostí a z nosu mu lítají jiskry.',
+    '{1} mával ocasem tak, že shodil knížku.',
+    '{1} vydechl kouř a chce hrát znovu.',
+  ],
+  'hra-golem': [
+    '{1} tancuje a podlaha praská.',
+    '{1} mačkal tlačítka tak silně, že to křupalo.',
+    '{1} se směje a z pusy mu padá písek.',
+  ],
+  'hra-vila': [
+    '{1} létá radostí po celém pokoji.',
+    '{1} tleská a sype kolem třpytky.',
+    '{1} vyletěla radostí až ke stropu. Duc!',
+  ],
 };
 const minule = {};
-/* vybere náhodnou hlášku z daných klíčů, nikdy dvakrát po sobě stejnou */
+/* vybere náhodnou hlášku z daných klíčů, nikdy dvakrát po sobě stejnou; ve dvou třetinách případů vlastní hlášku postavičky */
 function hlaska(klice, kind, prisera = '') {
-  const vse = [].concat(klice).flatMap(k => HLASKY[k] || []),
-    k = [].concat(klice)[0];
+  const k = [].concat(klice)[0],
+    vlastni = HLASKY[k + '-' + kind],
+    vse = vlastni && Math.random() < 0.67 ? vlastni : [].concat(klice).flatMap(k => HLASKY[k] || []);
   if (!vse.length) return '';
   const t = pick(vse.length > 1 ? vse.filter(x => x !== minule[k]) : vse, Math.random),
     z = kind === 'vila' ? 1 : 0,

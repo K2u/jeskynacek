@@ -299,6 +299,12 @@ try {
     }
     out.push('hlášek ' + n);
     for (const k of ['utok', 'obrana']) T('jsou ' + k, H.HLASKY['uvod-' + k] && H.HLASKY['chyba-' + k]);
+    for (const d in H.KINDS) {
+      let n = 0;
+      for (let i = 0; i < 300; i++)
+        if (H.HLASKY['kase-' + d].some(t => t.replace('{1}', '') === H.hlaska('kase', d).replace(/Dráček|Golem|Víla/, ''))) n++;
+      T('vlastní kaše ' + d, n > 30);
+    }
     for (const k in H.KINDS) for (const p of ['uvod', 'trefa', 'chyba']) T('schopnost ' + k, H.HLASKY[p + '-spec-' + k]);
     for (const k in H.MON) for (const p of ['chyba', 'trefa', 'vyhra']) T('příšera má hlášku ' + p + k, H.HLASKY[p + '-' + k]);
     T(
@@ -307,7 +313,7 @@ try {
         ['drak', 'vila']
           .map(p => {
             let s = '';
-            for (let i = 0; i < 200 && !/zakop/.test(s); i++) s = H.hlaska('chyba-utok', p, 'Krysa');
+            for (let i = 0; i < 400 && !/zakop.* o kámen/.test(s); i++) s = H.hlaska('chyba-utok', p, 'Krysa');
             return s;
           })
           .join('|') === 'Dráček zakopl o kámen a spadl na břicho.|Víla zakopla o kámen a spadla na břicho.',
