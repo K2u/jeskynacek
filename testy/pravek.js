@@ -226,8 +226,92 @@ try {
     out.push(`konzole: 1. patro ${a * 100} %, 2. patro ${(b * 100).toFixed(1)} %, boss ${c * 100} %`);
     T('konzole šance', a === 0 && b > 0.03 && b < 0.07 && c === 1 && d > 0.03 && d < 0.07 && e === 1);
   }
+  /* velká konzole: bez velké hry ve hře není, s ní se po bossovi od 3. patra vybírá */
+  {
+    const souboj = (fl, t) => {
+      const s = H.fresh('a', 'drak');
+      s.run = H.makeRun(fl, R);
+      const k = s.run.rooms.findIndex(q => q.t === t);
+      s.run.at = s.run.rooms[k].l[0];
+      H.move(s, k, R);
+      s.run.fight.hp = 1;
+      H.act(s, 'utok', R);
+      H.answer(s, s.run.fight.q.ok, R);
+      return s;
+    };
+    const kolik = (fl, n) => {
+      const c = { konzole: 0, velka: 0 };
+      for (let i = 0; i < n; i++) {
+        const s = souboj(fl, 'boj');
+        c.konzole += s.konzole;
+        c.velka += s.velka;
+      }
+      return c;
+    };
+    const { letoun } = H.MINIHRY;
+    delete H.MINIHRY.letoun;
+    const b = souboj(5, 'boss');
+    T('bez velké hry bez výběru', !b.notice.vyber && b.konzole === 1 && !b.velka && !kolik(4, 800).velka);
+    H.MINIHRY.letoun = letoun;
+    T('2. patro bez výběru', souboj(2, 'boss').konzole === 1);
+    for (const fl of [3, 4, 5])
+      for (const co of ['konzole', 'velka']) {
+        const s = H.validate(JSON.parse(JSON.stringify(souboj(fl, 'boss'))));
+        T('čeká na výběr', s.notice.vyber && !s.konzole && !s.velka);
+        H.S = s;
+        H.render();
+        const tl = a => document.querySelector(`#panel [data-a="${a}"]`);
+        H.doAct('ok');
+        T('výběr nejde přeskočit', H.S.notice && !tl('ok'));
+        tl('vezmi:' + co).click();
+        H.doAct('vezmi:konzole');
+        H.doAct('vezmi:velka');
+        T('jen jedna ' + co, H.S.konzole + H.S.velka === 1 && H.S[co] === 1 && !!tl('ok'));
+        tl('ok').click();
+        H.doAct('games');
+        T('v nabídce ' + co, !!tl('play:letoun') === (co === 'velka') && !!tl('play:pravek') === (co === 'konzole'));
+      }
+    T('3. patro u příšer jen kapesní', !kolik(3, 800).velka);
+    const c = kolik(4, 3000);
+    T('4. patro obojí', c.konzole > 35 && c.velka > 35 && c.konzole + c.velka < 210);
+    /* velká hra: konzole se spotřebuje při spuštění, rozehraná počká, po konci je potřeba nová */
+    {
+      const okno = () => document.getElementById('velka'),
+        zprava = (data, source = H.velkaOkno.ram.contentWindow) => dispatchEvent(new MessageEvent('message', { data, source }));
+      H.S = H.fresh('a', 'drak');
+      H.doAct('play:letoun');
+      T('bez konzole nejde', !H.velkaOkno && okno().hidden);
+      H.S.velka = 2;
+      H.S.joy = 20;
+      H.doAct('play:letoun');
+      T(
+        'spuštěno',
+        H.S.velka === 1 && H.S.velkaHra === 'letoun' && !okno().hidden && okno().querySelectorAll('iframe').length === 1,
+      );
+      document.getElementById('velkaDomu').click();
+      T('přerušeno', okno().hidden && !okno().querySelector('iframe') && H.S.velkaHra === 'letoun' && H.S.joy === 20);
+      H.S = H.validate(JSON.parse(JSON.stringify(H.S)));
+      H.doAct('games');
+      T('čeká rozehraná', /čeká rozehraná/.test(document.getElementById('panel').innerText));
+      H.doAct('play:letoun');
+      T('pokračování nic nestojí', H.S.velka === 1 && H.S.velkaHra === 'letoun');
+      zprava({ letoun: 'konec', mise: 9 }, window);
+      T('cizí zpráva nic', H.S.velkaHra === 'letoun');
+      zprava({ letoun: 'konec', mise: 3 });
+      zprava({ letoun: 'konec', mise: 9 });
+      T('konec se počítá jednou', H.S.velkaHra === '' && H.S.best6 === 3 && H.S.joy === 45 && !okno().hidden);
+      zprava({ letoun: 'domu' });
+      T('zavřeno', okno().hidden && !H.velkaOkno && H.S.velka === 1);
+      H.doAct('play:letoun');
+      T('další hra stojí další konzoli', H.S.velka === 0 && H.S.velkaHra === 'letoun');
+      document.getElementById('velkaDomu').click();
+      T('neznámá rozehraná', H.validate({ ...JSON.parse(JSON.stringify(H.S)), velkaHra: 'nic' }).velkaHra === '');
+    }
+    H.S = null;
+  }
   const s = H.fresh('a', 'drak');
-  T('na začátku bez konzole', !s.konzole);
+  T('na začátku bez konzole', !s.konzole && !s.velka);
+  T('špatně uložená velká', H.validate({ ...JSON.parse(JSON.stringify(s)), velka: -3 }).velka === 0);
   const o = JSON.parse(JSON.stringify(s));
   delete o.konzole;
   delete o.best3;

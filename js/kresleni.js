@@ -848,7 +848,7 @@ function kapesni(night) {
   rc(x + 5, y + 28, 3, 1, '#6d625c');
   rc(x + 9, y + 28, 3, 1, '#6d625c');
 }
-/* velká konzole v pokoji: televize, krabička a ovladač; ukáže se, až bude ve hře první velká hra (MINIHRY.klíč.velka) */
+/* velká konzole v pokoji: televize, krabička a ovladač */
 function konzole(night) {
   rc(6, 96, 40, 4, '#4a2e1a');
   rc(9, 100, 4, 14, '#4a2e1a');
@@ -917,7 +917,7 @@ function room(night) {
   rc(137, 68, 47, 18, night ? '#24555a' : '#24706b');
   rc(137, 68, 47, 4, night ? '#b5a88c' : '#f3e3bf');
   rc(168, 60, 15, 9, '#fff6df');
-  if (Object.values(MINIHRY).some(h => h.velka)) konzole(night);
+  if (S && (S.velka || S.velkaHra)) konzole(night);
   if (S && S.konzole) kapesni(night);
   G.fillStyle = night ? '#43305c' : '#c93c22';
   G.beginPath();
@@ -932,10 +932,15 @@ function room(night) {
     G.fillRect(84 - w, 110 + y, 2, 1);
     G.fillRect(84 + w, 110 + y, 2, 1);
   }
-  /* kolik kapesních konzolí čeká */
-  if (S && S.konzole > 1) {
+  /* kolik konzolí čeká */
+  for (const [n, x, y] of S
+    ? [
+        [S.konzole, 174, 124],
+        [S.velka, 38, 112],
+      ]
+    : []) {
+    if (n < 2) continue;
     G.font = 'bold 11px "Trebuchet MS",sans-serif';
-    const t = '×' + S.konzole;
     for (const [a, b] of [
       [1, 0],
       [-1, 0],
@@ -944,7 +949,7 @@ function room(night) {
       [0, 0],
     ]) {
       G.fillStyle = a || b ? '#1c101f' : '#ffd84d';
-      G.fillText(t, 174 + a, 124 + b);
+      G.fillText('×' + n, x + a, y + b);
     }
   }
 }
@@ -1164,5 +1169,5 @@ const loop = t => {
   requestAnimationFrame(loop);
   if (t - lastF < 15) return;
   lastF = t;
-  draw(t);
+  if (!velkaOkno) draw(t);
 };

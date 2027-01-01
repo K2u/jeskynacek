@@ -44,7 +44,8 @@ function bars() {
         `<div class="bar" style="--c:${c}">${ico(i)}<span>${n}<span>${t || Math.round(v) + ' %'}</span></span><i><b style="width:${clamp(v, 0, 100)}%"></b></i></div>`,
     )
     .join('');
-  $('rest').textContent = S.sleep != null ? '' : left ? `Do spánku ${Math.ceil(left / MIN)} min` : 'Po souboji spát';
+  $('velkaCas').textContent = $('rest').textContent =
+    S.sleep != null ? '' : left ? `Do spánku ${Math.ceil(left / MIN)} min` : 'Po souboji spát';
 }
 function render() {
   bars();
@@ -166,7 +167,13 @@ function doAct(a) {
   if (!S) return;
   vtip = '';
   hlazeni = null;
-  if (k === 'ok') {
+  if (k === 'vezmi') {
+    if (S.notice && S.notice.vyber && (v === 'konzole' || v === 'velka')) {
+      vezmi(S, v);
+      snd('win');
+    }
+  } else if (k === 'ok') {
+    if (S.notice && S.notice.vyber) return;
     S.notice = null;
     msg = '';
     view = 'home';
@@ -236,7 +243,8 @@ function doAct(a) {
     game = null;
     view = k;
   } else if (k === 'play') {
-    if (!S.run && hratelna(v)) {
+    if (!S.run && hratelna(v) && MINIHRY[v].velka) spustVelkou(v);
+    else if (!S.run && hratelna(v)) {
       game = MINIHRY[v].nova();
       gAcc = 0;
       gLast = performance.now();
@@ -361,13 +369,17 @@ function pohlad() {
   vtip = hlaska(hlazeni.chce ? 'chce-' + hlazeni.chce : 'pohlazeni', S.kind);
   render();
 }
-/* klepnutí v pokoji: kapesní konzole otevře nabídku her, postavička se nechá pohladit */
+$('velkaDomu').addEventListener('click', () => {
+  zavriVelkou();
+  render();
+});
+/* klepnutí v pokoji: konzole otevře nabídku her, postavička se nechá pohladit */
 cv.addEventListener('click', e => {
   if (!S || game || S.run || S.notice || S.sleep != null || S.care) return;
   const b = cv.getBoundingClientRect(),
     x = ((e.clientX - b.left) / b.width) * W,
     y = ((e.clientY - b.top) / b.height) * H;
-  if (S.konzole && x > 144 && y > 88) doAct('games');
+  if ((S.konzole && x > 144 && y > 88) || ((S.velka || S.velkaHra) && x < 50 && y > 60)) doAct('games');
   else if (x > 58 && x < 110 && y > 60 && y < 114 && !(hlazeni && hlazeni.n < SKOK)) pohlad();
 });
 cv.addEventListener('pointermove', e => {
@@ -427,7 +439,17 @@ function zkratka(c) {
 }
 addEventListener('keydown', e => {
   if (e.key === 'Tab') tab = true;
-  if ($('dlg').open || live() || e.repeat || e.ctrlKey || e.altKey || e.metaKey || /INPUT|SELECT/.test(e.target.tagName)) return;
+  if (
+    $('dlg').open ||
+    velkaOkno ||
+    live() ||
+    e.repeat ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.metaKey ||
+    /INPUT|SELECT/.test(e.target.tagName)
+  )
+    return;
   if (e.code === 'Space' && tab && e.target.tagName === 'BUTTON') return; // kdo chodí tabulátorem, tomu mezerník mačká vybrané tlačítko
   if (game && game.done && performance.now() - game.done.t < 900) return e.preventDefault(); // dobíhající bušení z minihry nesmí zavřít výsledek
   if (SMER[e.code] && $('panel').querySelector('.map')) e.preventDefault();
@@ -529,6 +551,7 @@ function second() {
   if (e === 'w1') toast('Poslední minuta! Pak je čas na spánek.');
   if (e === 'sleep') {
     if (game) $('dlg').close();
+    zavriVelkou();
     endGame();
     game = null;
     view = 'home';
@@ -555,6 +578,7 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('pagehide', save);
 addEventListener('storage', e => {
   if (e.key === KEY) {
+    zavriVelkou();
     game = null;
     S = read();
     render();
@@ -579,6 +603,9 @@ window.HRA = {
   HLASKY,
   hlaska,
   potreba,
+  get velkaOkno() {
+    return velkaOkno;
+  },
   get hlazeni() {
     return hlazeni;
   },

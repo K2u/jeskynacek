@@ -5,9 +5,11 @@ import { parse } from 'espree';
 import globals from 'globals';
 
 /* Soubory hry jsou obyčejné skripty a navzájem vidí svoje proměnné nejvyšší úrovně.
-   Tady se z nich jejich jména posbírají, aby ESLint poznal překlep od proměnné z jiného souboru. */
+   Tady se z nich jejich jména posbírají, aby ESLint poznal překlep od proměnné z jiného souboru.
+   Velké hry ve vlastních složkách (js/minihry/název/) jsou samostatné stránky, těch se to netýká. */
+const VELKE = /^minihry[\\/][^\\/]+[\\/]/;
 const spolecne = {};
-for (const f of readdirSync('js', { recursive: true }).filter(f => f.endsWith('.js'))) {
+for (const f of readdirSync('js', { recursive: true }).filter(f => f.endsWith('.js') && !VELKE.test(f))) {
   const { body } = parse(readFileSync(`js/${f}`, 'utf8'), { ecmaVersion: 'latest' });
   for (const p of body) {
     const zapis = p.kind === 'let' ? 'writable' : 'readonly';
@@ -17,6 +19,7 @@ for (const f of readdirSync('js', { recursive: true }).filter(f => f.endsWith('.
 }
 
 export default [
+  { ignores: ['js/minihry/*/**'] },
   js.configs.recommended,
   {
     files: ['js/**/*.js', 'testy/*.js'],

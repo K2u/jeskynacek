@@ -18,15 +18,11 @@ Zatím jen zapsané, ve hře nic z toho není. Hotové věci odsud mazat.
 - [ ] `CLAUDE.md` s pravidly pro AI: co je v kterém souboru, upravovat stávající kód místo připisování na konec, pravidla pro hlášky, postup před nahráním.
 - [ ] Test, který ohlásí opakovaný blok `@media` pro stejnou šířku nebo příliš velký soubor.
 
-## Velká konzole (až bude hotový Raptor)
+## Velká hra Sršeň (`js/minihry/letoun/`)
 
-Velké hry jsou odměna. Hlavní je, aby děti chodily opakovaně na výpravy a počítaly a psaly.
-
-- [ ] Bossové od 3. patra mají pokaždé obě konzole, ale postavička unese jen jednu. Dítě si po výhře vybere kapesní, nebo velkou. Bossové v 1. a 2. patře dávají dál jen kapesní. Po prvním vítězství nad bossem 3. patra ji občas mají i příšery od 4. patra, podobně jako kapesní konzoli.
-- [ ] Není napořád. Zmizí po dohrání celé hry, nebo když hráč prohraje misi. Na další hru musí získat novou.
-- [ ] Když čas vyprší uprostřed mise, hra si zapamatuje, která to byla, a po probuzení ta mise začne od začátku.
-- [ ] Dokud je velká hra rozehraná, jinou velkou hru spustit nejde, jen pokračovat v té nedohrané.
-- [ ] Celá velká hra se musí dát dohrát do 30 minut, tedy od probuzení do dalšího spánku. Čas ve velké hře se do nich počítá.
+- [ ] Obtížnost pro děti: jedna prohra stojí celou konzoli a hra má nastavenou jen nejtěžší obtížnost (`DIFF` v `js/data.js`). Vyzkoušet s dětmi.
+- [ ] Vyzkoušet na skutečném telefonu ovládání a plynulost a jestli se celá hra stihne do 30 minut.
+- [ ] V popisu 4. mise jsou „sebevražedné drony“, pro malé děti napsat jinak.
 
 ## Nápady na později
 

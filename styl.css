@@ -272,7 +272,8 @@ header .b:hover:not(:disabled) {
   gap: 12px;
   background: var(--gold);
 }
-.nalez .ico {
+.nalez .ico,
+.vyber .ico {
   width: 44px;
   height: 44px;
   flex: none;
@@ -517,6 +518,35 @@ dialog > div {
   padding: 6px 0;
   border-bottom: 2px solid var(--paper2);
 }
+/* velká hra přes celou obrazovku */
+#velka {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  background: var(--ink);
+  color: #fff6df;
+}
+#velka[hidden] {
+  display: none;
+}
+#velka .row {
+  align-items: center;
+  gap: 12px;
+  padding: 4px 10px;
+}
+#velka .b {
+  width: auto;
+  min-height: 40px;
+  padding: 4px 14px;
+}
+#velka iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+}
 #toast {
   position: fixed;
   left: 50%;
@@ -529,6 +559,10 @@ dialog > div {
   width: max-content;
   max-width: calc(100vw - 32px);
   z-index: 5;
+}
+#velka:not([hidden]) ~ #toast {
+  top: 56px;
+  bottom: auto;
 }
 #toast:empty {
   display: none;

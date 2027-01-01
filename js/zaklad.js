@@ -59,4 +59,5 @@ const shuffle = (a, r) => {
 };
 const pl = (n, a, b, c) => n + ' ' + (n === 1 ? a : n > 1 && n < 5 ? b : c);
 const konzoliT = n => pl(n, 'konzole', 'konzole', 'konzolí');
+const velkeT = n => pl(n, 'velkou konzoli', 'velké konzole', 'velkých konzolí').replace(/^1 /, '');
 const coinsT = n => pl(n, 'mince', 'mince', 'mincí');

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Sršeň: Smlouva nad přílivem</title>
+<meta name="claude:search" content="Sršeň je původní prohlížečová střílečka shora ve stylu dosovek z 90. let. Hráč letí s dvoutrupým letounem nad zatopeným světem, ničí letadla i pozemní cíle, vydělává peníze a mezi misemi v hangáru kupuje zbraně, štíty a opravy. Devět misí, čtyři bossové, pixelová grafika a syntetická hudba. Vertical scrolling shoot 'em up, shmup, retro arcade game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="c" width="320" height="240" aria-label="Herní plocha"></canvas>
+  <div id="hud" hidden>
+    <b id="cash">0</b><span id="wpn"></span><span id="bmb"></span>
+    <div id="radio" aria-live="polite"></div>
+    <button id="tW" class="touch"></button><button id="tB" class="touch"></button>
+    <button id="tP" aria-label="Pauza">II</button>
+  </div>
+  <section id="ui"></section>
+</main>
+<script src="js/art.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data.js"></script>
+<script src="js/game.js"></script>
+<script src="js/hangar.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

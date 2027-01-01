@@ -49,6 +49,12 @@ try {
   T('prohra', H.S.notice && H.S.notice.k === 'lose');
   for (const k in H.MINIHRY) {
     cl(H.MINIHRY[k].n);
+    if (H.MINIHRY[k].velka) {
+      T('velká hra ' + k, H.velkaOkno && H.velkaOkno.k === k);
+      document.getElementById('velkaDomu').click();
+      H.S.velkaHra = '';
+      continue;
+    }
     T('minihra ' + k, H.game && H.game.type === k && !H.S.notice && !H.S.run);
   }
   cl('Vše na 15 %');

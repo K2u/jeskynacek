@@ -234,6 +234,7 @@ try {
     ),
   );
   for (const k in H.MINIHRY) {
+    if (H.MINIHRY[k].velka) continue;
     const h = H.MINIHRY[k],
       g = h.nova();
     T(

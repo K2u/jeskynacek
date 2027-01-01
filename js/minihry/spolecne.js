@@ -6,10 +6,12 @@
      krok(g,r) = jeden krok, 60 za sekundu, vrací '' | název události | 'konec';
      efekt(g,e) = zvuk a jiskry k události; kresli(t) = celý obrázek;
      každá hra běží, dokud hráč neprohraje, a hraje se o rekord; nepovinně objevena(s) = kdy je v nabídce, pak = věta po dohrání, když už hrát nejde;
-     velka = velká hra ve vlastní složce, patří k televizi (ikona 'konzole'); ostatní jsou na kapesní konzoli (ikona 'kapesni');
+     velka:true = velká hra ve vlastní složce, hraje se na velké konzoli a má jiná pole, viz velke.js;
+     ostatní jsou na kapesní (ikona 'kapesni'). Velkou konzoli jde získat, teprve když ve hře nějaká velká hra je;
      body = slovo u skóre, prohra = nadpis po konci bez rekordu, navod = pravidla (na mobilu schovaná pod otazníkem), panel() = tlačítka;
      ovládání: stisk(g,e), klavesa(g,e), nepovinně pohyb(g,e), klavesaKonec(g,e), pusteni(g). */
 const MINIHRY = {};
+const jeVelka = () => Object.values(MINIHRY).some(h => h.velka);
 /* bez jediného bodu se radost nezvedne (a neubude ani sytost) */
 function reward(s, g) {
   if (!g.score) return { joy: 0, rec: false };
@@ -60,6 +62,7 @@ function stepGame(t) {
 }
 const hratelna = k => {
   const h = MINIHRY[k];
+  if (h && h.velka) return S.velkaHra ? S.velkaHra === k : S.velka > 0;
   return !!h && (!h.objevena || h.objevena(S));
 };
 function endGame() {

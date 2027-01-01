@@ -125,7 +125,9 @@ if (DEV) {
         MINIHRY[k].n,
         () => {
           domu();
-          if (MINIHRY[k].objevena && !S.konzole) S.konzole = 1;
+          if (MINIHRY[k].velka) {
+            if (!S.velka) S.velka = 1;
+          } else if (MINIHRY[k].objevena && !S.konzole) S.konzole = 1;
           doAct('play:' + k);
         },
       ]),
@@ -142,6 +144,19 @@ if (DEV) {
         '+1 konzole',
         () => {
           S.konzole++;
+        },
+      ],
+      [
+        '+1 velká konzole',
+        () => {
+          S.velka++;
+        },
+      ],
+      [
+        'Výběr konzole',
+        () => {
+          domu();
+          S.notice = { k: 'win', m: 'Boss', c: 30, x: 70, boss: 3, loot: { coins: 30, items: {} }, vyber: true };
         },
       ],
     ],

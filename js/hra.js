@@ -15,7 +15,9 @@ const fresh = (name, kind) => {
     clean: 80,
     joy: 70,
     ...Object.fromEntries(Object.values(MINIHRY).map(h => [h.rekord, 0])),
-    konzole: 0,
+    konzole: 0, // kapesní konzole
+    velka: 0, // velké konzole
+    velkaHra: '', // klíč rozehrané velké hry
     vycerpan: false,
     items: { maso: 1, obvaz: 1, lektvar: 1 },
     pow: 0,
@@ -401,6 +403,11 @@ function foeTurn(s, r, ev) {
   return s.hp ? ev : lose(s, r, ev);
 }
 const KONZOLE = 0.05; // šance na konzoli u běžné příšery
+/* vezme domů konzoli (co = 'konzole' kapesní, nebo 'velka'); každá vystačí na jednu hru a doma se jich může sejít víc */
+function vezmi(s, co) {
+  s.notice.vyber = false;
+  s.notice[co] = ++s[co];
+}
 function win(s, r, ev) {
   const run = s.run,
     m = run.fight.m,
@@ -424,11 +431,12 @@ function win(s, r, ev) {
     s.floor = Math.max(s.floor, Math.min(FLOORS.length, run.floor + 1));
     s.notice.loot = run.loot;
     bank(s);
-    /* boss hlídá herní konzoli; každá vystačí na jednu hru a doma se jich může sejít víc */
-    s.notice.konzole = ++s.konzole;
+    /* boss hlídá kapesní konzoli, od 3. patra i velkou; postavička unese jen jednu, tak si hráč vybere */
+    if (run.floor > 2 && jeVelka()) s.notice.vyber = true;
+    else vezmi(s, 'konzole');
   } else if (run.floor > 1 && r() < KONZOLE)
-    /* od 2. patra má herní konzoli občas i běžná příšera */
-    s.notice.konzole = ++s.konzole;
+    /* od 2. patra má konzoli občas i běžná příšera, od 4. patra je to napůl kapesní a velká */
+    vezmi(s, run.floor > 3 && jeVelka() && r() < 0.5 ? 'velka' : 'konzole');
   ev.push({ t: 'win' });
   return ev;
 }
@@ -476,6 +484,8 @@ function validate(s) {
     delete s.baterie;
   }
   s.konzole = s.konzole === true ? 1 : Number.isInteger(s.konzole) && s.konzole > 0 ? s.konzole : 0;
+  if (!(Number.isInteger(s.velka) && s.velka >= 0)) s.velka = 0;
+  if (!(MINIHRY[s.velkaHra] && MINIHRY[s.velkaHra].velka)) s.velkaHra = '';
   const b = fresh(s.name, s.kind);
   for (const k in b)
     if (b[k] !== null && (typeof s[k] !== typeof b[k] || s[k] === null || (typeof b[k] === 'number' && !isFinite(s[k]))))

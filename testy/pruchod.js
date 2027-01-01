@@ -260,6 +260,7 @@
       {
         const D = i => document.getElementById(i);
         for (const k in H.MINIHRY) {
+          if (H.MINIHRY[k].velka) continue;
           H.S.konzole = 1;
           H.doAct('play:' + k);
           H.game.phase = 'run';
