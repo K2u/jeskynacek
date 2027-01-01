@@ -1,99 +1,316 @@
-:root{--night:#2a1a2c;--deep:#1c101f;--paper:#f3e3bf;--paper2:#e3cb98;--ink:#2a1a2c;--red:#c93c22;--teal:#24706b;--gold:#f2b63d;--soft:#cdb6c4}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--night);color:var(--paper);color-scheme:dark;font:17px/1.45 "Trebuchet MS","Fira Sans",Verdana,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
-h1,h2,p{margin:0}
-h1{font-size:26px;line-height:1.05}
-h2{font-size:23px;line-height:1.15}
-main{max-width:1180px;margin:0 auto;padding:10px 16px 24px}
-header{display:flex;align-items:center;gap:12px;min-height:52px}
-header h1{flex:1}
-#rest{font-size:15px;color:var(--soft)}
-.game{display:grid;gap:14px}
-.stage{background:var(--deep);box-shadow:0 0 0 4px #573a55,0 0 0 8px var(--deep);margin:8px;display:grid;justify-items:center;align-self:start;overflow:hidden}
-canvas{display:block;image-rendering:pixelated}
-#cv{image-rendering:auto;width:100%;height:auto;max-width:calc(max(48vh,220px)*1.5)}
-.bar:last-child{grid-column:1/-1}
-#cv.fly{cursor:pointer;touch-action:none}
-#flap,.hold .b{min-height:84px;justify-content:center;font-size:22px;touch-action:none;user-select:none}
-#bars{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:12px}
-.bar{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;align-items:center;font-size:15px}
-.bar span{display:flex;justify-content:space-between}
-.bar i{grid-column:1/-1;height:10px;background:#4a3048;display:block}
-.bar b{display:block;height:100%;background:var(--c);transition:width .3s}
-.ico{width:20px;height:20px;image-rendering:pixelated;flex:none;vertical-align:-4px}
-#panel{background:var(--paper);color:var(--ink);color-scheme:light;padding:18px;box-shadow:inset 0 0 0 4px var(--paper2),0 6px 0 var(--deep);display:flex;flex-direction:column;gap:14px}
-.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pad{grid-template-columns:1fr 1fr 1.2fr 1.2fr}.pad .b{padding:8px 4px}
-.fb.nalez{display:flex;align-items:center;gap:12px;background:var(--gold)}.nalez .ico{width:44px;height:44px;flex:none}
-.one{grid-template-columns:minmax(0,1fr)}
-.b{min-height:54px;padding:8px 12px;border:0;background:#fff6df;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink),0 4px 0 var(--ink);display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;font-weight:700;line-height:1.2;touch-action:manipulation}
-.b small{display:block;font-weight:400;font-size:14px}
-.b:hover:not(:disabled){background:#fff}
-.b:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--ink),0 1px 0 var(--ink)}
-.b:disabled{opacity:.5;cursor:not-allowed}
-.b.go{background:var(--red);color:#fff}.b.go:hover:not(:disabled){background:#b0321b}
-.b.on{background:var(--gold)}
-:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
-header .b{min-height:44px;background:#4a3048;color:var(--paper);box-shadow:none;font-size:15px}
-header .b:hover{background:#5e3f5b!important}
-.opts .b{justify-content:center;text-align:center;font-size:21px;min-height:62px}
-.opts.wide .b{font-size:18px;min-height:52px}
-.zle,.dobre{padding:1px 8px;color:#fff;background:#7c2413}.dobre{background:var(--teal)}
-.q{font-size:21px;font-weight:700}.q.num{font-size:42px;line-height:1.1;text-align:center}
-.fb{padding:12px 14px;background:var(--paper2)}
-.fb.ok{background:var(--teal);color:#fff}.fb.no{background:#7c2413;color:#fff}
-.malus{color:#8f2a15;font-weight:700;font-size:15px}
-.wind{padding:12px 14px;background:var(--gold);font-weight:700}
-.foe{display:grid;gap:4px}.foe i{height:14px;background:#cbb07c;display:block}.foe b{display:block;height:100%;background:var(--red);transition:width .3s}
-.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.pets{grid-template-columns:repeat(3,minmax(0,1fr))}
-.pets .b{flex-direction:column;text-align:center;gap:4px;padding:8px 4px}
-.pets canvas{width:80px;height:80px}
-input[type=text],select{width:100%;min-height:48px;padding:8px 12px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
-label{display:grid;gap:4px;font-weight:700}
-label.chk{display:flex;align-items:center;gap:10px;min-height:44px}
-.chk input{width:24px;height:24px;accent-color:var(--teal)}
-.map{position:relative;aspect-ratio:5/3;background:#3b2740;min-height:200px;width:100%}
-.map svg{position:absolute;inset:0;width:100%;height:100%}
-.map button{position:absolute;width:52px;height:52px;transform:translate(-50%,-50%);border:0;background:#765a72;display:grid;place-items:center;cursor:pointer;padding:0;color:#fff;font-weight:700}
-.map button .ico{width:30px;height:30px}
-.map button:disabled{cursor:default}
-.map .can{background:var(--paper);box-shadow:0 0 0 4px var(--gold)}
-.map .done{background:#553b54}.map .here{background:var(--teal);box-shadow:0 0 0 4px #fff}
-dialog{border:0;padding:20px;width:min(480px,calc(100vw - 32px));background:var(--paper);color:var(--ink);color-scheme:light;box-shadow:0 0 0 4px var(--ink)}
-dialog::backdrop{background:#1c101fcc}
-dialog>div{display:grid;gap:14px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:var(--ink);padding:12px 18px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);z-index:5}
-#toast:empty{display:none}
-@media(min-width:900px){.game{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px}main{padding-top:20px}}
-@media(max-width:430px){header h1{font-size:22px}#rest{font-size:14px}header{gap:8px}header .b{padding:8px}.b{font-size:16px;padding:8px 10px}#panel{padding:14px}.q.num{font-size:36px}.opts .b{font-size:18px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.promena canvas{width:96px;height:96px;flex:none;image-rendering:pixelated}
-/* hláška je vždy nahoře hned pod nadpisem (a zdravím příšery), aby byla na mobilu vidět bez posouvání */
-#panel>:first-child{order:-2}
-.vtip{order:-1;font-style:italic;font-size:17px;color:#6b3f4d}
-/* směrový kříž v Bludišti */
-.kriz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:330px;margin:0 auto}.kriz .b{min-height:64px}.kriz .k-nahoru,.kriz .k-dolu{font-size:30px}.k-nahoru{grid-column:2}.k-vlevo{grid-column:1}
-/* zkušební režim ?dev */
-#dev{margin-top:26px;padding:14px;border:3px dashed var(--gold)}#dev h3{margin:14px 0 6px;font-size:16px}#dev div{display:flex;flex-wrap:wrap;gap:8px}#dev .b{min-height:44px;font-size:15px}
-.rekordy{list-style:none;margin:0;padding:0}.rekordy li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:2px solid var(--paper2)}
-#dlgIn h3{margin:8px 0 0;font-size:18px}#dlgIn .rekordy{margin:-4px 0 14px}
-/* minihry na mobilu: pravidla jsou pod otazníkem a ukazatele se při hře schovají, aby byla tlačítka hned pod obrázkem */
-.nadpis{display:flex;align-items:center;gap:12px}#otaznik{display:none;width:44px;min-height:44px;padding:0;justify-content:center;font-size:22px;background:var(--gold)}
-@media(max-width:899px){.navod{display:none}#otaznik{display:flex}.hraje #bars{display:none}.hraje .row{align-items:center}}
-/* na mobilu je obrázek hned nahoře; doba do spánku a nastavení jsou až dole pod hrou */
-@media(max-width:899px){main{display:flex;flex-direction:column;padding-top:0}header{order:1;margin-top:14px}header h1{display:none}#cfg{margin-left:auto}}
-/* zmenšené ukazatele: proužek s ikonkami přes horní okraj obrázku, klepnutím se zase zvětší */
-#ukaz{display:none}
-@media(max-width:899px){
-.stage{position:relative}
-/* ouško s trojúhelníkem: vyčnívá z ukazatelů nahoru do obrázku, dotyková plocha je větší než kresba a výšku nepřidává */
-#ukaz:not([hidden]){display:block;position:relative;z-index:1;width:72px;height:44px;margin:-28px 0 -16px;padding:10px 0 16px;border:0;background:none;color:var(--gold);font-size:15px;line-height:18px;text-align:center;cursor:pointer;touch-action:manipulation}
-#ukaz::before{content:"";position:absolute;z-index:-1;left:10px;right:10px;top:10px;height:18px;background:var(--deep);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%)}
-.hraje #ukaz{display:none!important}
-.male #bars{position:absolute;top:0;left:0;height:24px;padding:0 30px 0 6px;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:center;background:#1c101fd9}
-.male .bar{grid-template-columns:16px 1fr;gap:4px}.male .bar:last-child{grid-column:auto}.male .bar>span{display:none}.male .bar i{grid-column:auto;height:8px}.male .bar .ico{width:16px;height:16px}
-.male #ukaz:not([hidden]){position:absolute;top:0;left:0;width:100%;margin:0;padding:0 8px 20px;text-align:right;line-height:24px}.male #ukaz::before{display:none}
+/* ===== Vzhled hry =====
+   Oddíly: barvy a základ, rozvržení, scéna a ukazatele, tlačítka, panel, souboj a úlohy, mapa,
+   minihry, okna, zkušební režim a úplně na konci odlišnosti podle šířky displeje.
+   Každý prvek má svá pravidla na jednom místě. Změna vzhledu = úprava stávajícího pravidla, ne nové na konci.
+   Pro každou šířku displeje je jen jeden blok @media. */
+
+/* ----- barvy a základ ----- */
+:root {
+  --night: #2a1a2c;
+  --deep: #1c101f;
+  --plum: #4a3048;
+  --paper: #f3e3bf;
+  --paper2: #e3cb98;
+  --card: #fff6df;
+  --ink: #2a1a2c;
+  --red: #c93c22;
+  --bad: #7c2413;
+  --teal: #24706b;
+  --gold: #f2b63d;
+  --soft: #cdb6c4;
 }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--paper);
+  color-scheme: dark;
+  font: 17px/1.45 "Trebuchet MS","Fira Sans",Verdana,sans-serif;
+  overflow-x: clip;
+}
+button, input, select { font: inherit; color: inherit; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 26px; line-height: 1.05; }
+h2 { font-size: 23px; line-height: 1.15; }
+canvas { display: block; image-rendering: pixelated; }
+:focus-visible { outline: 4px solid var(--teal); outline-offset: 3px; }
+
+/* ----- rozvržení a hlavička ----- */
+main { max-width: 1180px; margin: 0 auto; padding: 10px 16px 24px; }
+header { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+header h1 { flex: 1; }
+#rest { font-size: 15px; color: var(--soft); }
+.game { display: grid; gap: 14px; }
+.row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* ----- scéna a ukazatele ----- */
+.stage {
+  position: relative;
+  background: var(--deep);
+  box-shadow: 0 0 0 4px #573a55,0 0 0 8px var(--deep);
+  margin: 8px;
+  display: grid;
+  justify-items: center;
+  align-self: start;
+  overflow: hidden;
+}
+#cv { image-rendering: auto; width: 100%; height: auto; max-width: calc(max(48vh,220px)*1.5); }
+#cv.fly { cursor: pointer; touch-action: none; }
+#bars { width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 16px; padding: 12px; }
+.bar { display: grid; grid-template-columns: 22px 1fr; gap: 2px 8px; align-items: center; font-size: 15px; }
+.bar:last-child { grid-column: 1/-1; }
+.bar span { display: flex; justify-content: space-between; }
+.bar i { grid-column: 1/-1; height: 10px; background: var(--plum); display: block; }
+.bar b { display: block; height: 100%; background: var(--c); transition: width .3s; }
+.ico { width: 20px; height: 20px; image-rendering: pixelated; flex: none; vertical-align: -4px; }
+/* zmenšování ukazatelů je jen na mobilu */
+#ukaz { display: none; }
+
+/* ----- tlačítka ----- */
+.b {
+  min-height: 54px;
+  padding: 8px 12px;
+  border: 0;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ink),0 4px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.2;
+  touch-action: manipulation;
+}
+.b small { display: block; font-weight: 400; font-size: 14px; }
+.b:hover:not(:disabled) { background: #fff; }
+.b:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 3px var(--ink),0 1px 0 var(--ink); }
+.b:disabled { opacity: .5; cursor: not-allowed; }
+.b.go { background: var(--red); color: #fff; }
+.b.go:hover:not(:disabled) { background: #b0321b; }
+.b.on { background: var(--gold); }
+header .b { min-height: 44px; background: var(--plum); color: var(--paper); box-shadow: none; font-size: 15px; }
+header .b:hover:not(:disabled) { background: #5e3f5b; }
+.btns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.one { grid-template-columns: minmax(0,1fr); }
+
+/* ----- panel a formuláře ----- */
+#panel {
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  padding: 18px;
+  box-shadow: inset 0 0 0 4px var(--paper2),0 6px 0 var(--deep);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* hláška je vždy nahoře hned pod nadpisem (a zdravím příšery), aby byla na mobilu vidět bez posouvání */
+#panel > :first-child { order: -2; }
+.vtip { order: -1; font-style: italic; font-size: 17px; color: #6b3f4d; }
+.fb { padding: 12px 14px; background: var(--paper2); }
+.fb.ok { background: var(--teal); color: #fff; }
+.fb.no { background: var(--bad); color: #fff; }
+.fb.nalez { display: flex; align-items: center; gap: 12px; background: var(--gold); }
+.nalez .ico { width: 44px; height: 44px; flex: none; }
+.promena canvas { width: 96px; height: 96px; flex: none; image-rendering: pixelated; }
+.malus { color: #8f2a15; font-weight: 700; font-size: 15px; }
+.pets { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.pets .b { flex-direction: column; text-align: center; gap: 4px; padding: 8px 4px; }
+.pets canvas { width: 80px; height: 80px; }
+label { display: grid; gap: 4px; font-weight: 700; }
+label.chk { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+input[type=text], select {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 3px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 0;
+}
+.chk input { width: 24px; height: 24px; accent-color: var(--teal); }
+
+/* ----- souboj a úlohy ----- */
+.foe { display: grid; gap: 4px; }
+.foe i { height: 14px; background: #cbb07c; display: block; }
+.foe b { display: block; height: 100%; background: var(--red); transition: width .3s; }
+.wind { padding: 12px 14px; background: var(--gold); font-weight: 700; }
+.q { font-size: 21px; font-weight: 700; }
+.q.num { font-size: 42px; line-height: 1.1; text-align: center; }
+.zle, .dobre { padding: 1px 8px; color: #fff; background: var(--bad); }
+.dobre { background: var(--teal); }
+.opts .b { justify-content: center; text-align: center; font-size: 21px; min-height: 62px; }
+.opts.wide .b { font-size: 18px; min-height: 52px; }
+
+/* ----- mapa ----- */
+.map { position: relative; aspect-ratio: 5/3; background: #3b2740; min-height: 200px; width: 100%; }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map button {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  transform: translate(-50%,-50%);
+  border: 0;
+  background: #765a72;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  color: #fff;
+  font-weight: 700;
+}
+.map button .ico { width: 30px; height: 30px; }
+.map button:disabled { cursor: default; }
+.map .can { background: var(--paper); box-shadow: 0 0 0 4px var(--gold); }
+.map .done { background: #553b54; }
+.map .here { background: var(--teal); box-shadow: 0 0 0 4px #fff; }
+
+/* ----- minihry ----- */
+.nadpis { display: flex; align-items: center; gap: 12px; }
+/* pravidla pod otazníkem jsou jen na mobilu */
+#otaznik {
+  display: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+  font-size: 22px;
+  background: var(--gold);
+}
+#flap, .hold .b { min-height: 84px; justify-content: center; font-size: 22px; touch-action: none; user-select: none; }
+.pad { grid-template-columns: 1fr 1fr 1.2fr 1.2fr; }
+.pad .b { padding: 8px 4px; }
+/* směrový kříž v Bludišti */
+.kriz { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; width: 100%; max-width: 330px; margin: 0 auto; }
+.kriz .b { min-height: 64px; }
+.kriz .k-nahoru, .kriz .k-dolu { font-size: 30px; }
+.k-nahoru { grid-column: 2; }
+.k-vlevo { grid-column: 1; }
+
+/* ----- okna a oznámení ----- */
+dialog {
+  border: 0;
+  padding: 20px;
+  width: min(480px,calc(100vw - 32px));
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  box-shadow: 0 0 0 4px var(--ink);
+}
+dialog::backdrop { background: #1c101fcc; }
+dialog > div { display: grid; gap: 14px; }
+#dlgIn h3 { margin: 8px 0 0; font-size: 18px; }
+.rekordy { list-style: none; margin: -4px 0 14px; padding: 0; }
+.rekordy li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 2px solid var(--paper2); }
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  background: var(--gold);
+  color: var(--ink);
+  padding: 12px 18px;
+  font-weight: 700;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  z-index: 5;
+}
+#toast:empty { display: none; }
+
+/* ----- zkušební režim ?dev ----- */
+#dev { margin-top: 26px; padding: 14px; border: 3px dashed var(--gold); }
+#dev h3 { margin: 14px 0 6px; font-size: 16px; }
+#dev div { display: flex; flex-wrap: wrap; gap: 8px; }
+#dev .b { min-height: 44px; font-size: 15px; }
+
+/* ===== Počítač: obrázek vlevo, panel vpravo ===== */
+@media (min-width: 900px) {
+  main { padding-top: 20px; }
+  .game { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 26px; }
+}
+
+/* ===== Mobil a tablet ===== */
+@media (max-width: 899px) {
+  /* obrázek je hned nahoře; doba do spánku a nastavení jsou až dole pod hrou */
+  main { display: flex; flex-direction: column; padding-top: 0; }
+  header { order: 1; margin-top: 14px; }
+  header h1 { display: none; }
+  #cfg { margin-left: auto; }
+  /* ouško s trojúhelníkem: vyčnívá z ukazatelů nahoru do obrázku, dotyková plocha je větší než kresba a výšku nepřidává */
+  #ukaz:not([hidden]) {
+    display: block;
+    position: relative;
+    z-index: 1;
+    width: 72px;
+    height: 44px;
+    margin: -28px 0 -16px;
+    padding: 10px 0 16px;
+    border: 0;
+    background: none;
+    color: var(--gold);
+    font-size: 15px;
+    line-height: 18px;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #ukaz::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 10px;
+    right: 10px;
+    top: 10px;
+    height: 18px;
+    background: var(--deep);
+    clip-path: polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%);
+  }
+  /* zmenšené ukazatele: proužek s ikonkami přes horní okraj obrázku, klepnutím se zase zvětší */
+  .male #bars {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 24px;
+    padding: 0 30px 0 6px;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: 8px;
+    align-items: center;
+    background: #1c101fd9;
+  }
+  .male .bar { grid-template-columns: 16px 1fr; gap: 4px; }
+  .male .bar:last-child { grid-column: auto; }
+  .male .bar > span { display: none; }
+  .male .bar i { grid-column: auto; height: 8px; }
+  .male .bar .ico { width: 16px; height: 16px; }
+  .male #ukaz:not([hidden]) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0 8px 20px;
+    text-align: right;
+    line-height: 24px;
+  }
+  .male #ukaz::before { display: none; }
+  /* při minihře se schovají pravidla i ukazatele, aby byla tlačítka hned pod obrázkem */
+  .navod, .hraje #bars, .hraje #ukaz:not([hidden]) { display: none; }
+  .hraje .row { align-items: center; }
+  #otaznik { display: flex; }
+}
+
+/* ===== Malý mobil ===== */
+@media (max-width: 430px) {
+  header { gap: 8px; }
+  header .b { padding: 8px; }
+  #rest { font-size: 14px; }
+  .b { font-size: 16px; padding: 8px 10px; }
+  #panel { padding: 14px; }
+  .q.num { font-size: 36px; }
+  .opts .b { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {*{transition:none!important}}
