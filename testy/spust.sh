@@ -9,7 +9,7 @@ stranka(){ # název testu, název stránky: hra s testem přidaným na konec
   { sed "s|<head>|<head><base href=\"file://$hra/\">|; /<\/body>/,\$d" index.html; echo '<script>'; cat "testy/$1.js"; echo '</script></body></html>'; } > "$tmp/$1.html"; }
 pust(){ # test, část za #, výstup
   timeout 110 google-chrome --headless=new --disable-gpu --no-sandbox --user-data-dir="$tmp/p_$3" --virtual-time-budget=60000 \
-    --dump-dom "file://$tmp/$1.html$2" 2>/dev/null | sed -n '/<pre/,/<\/pre/p' | sed 's/<[^>]*>//g' > "$tmp/$3.txt"; }
+    --dump-dom "file://$tmp/$1.html$2" 2>/dev/null | sed -n '/<pre/,/<\/pre/p' | sed 's/<[^>]*>//g; s/^ *//' > "$tmp/$3.txt"; }
 if [ "$1" = obtiznost ]; then
   stranka obtiznost
   b=${2:-\{\}}; b=${b//\"/%22}; b=${b//\{/%7B}; b=${b//\}/%7D}

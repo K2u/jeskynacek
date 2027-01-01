@@ -188,8 +188,7 @@ function kostka(x, y, b, v = KV) {
   rc(x, y, 1, v - 1, tone(b, 1.25));
 }
 function drawKostky() {
-  const g = game,
-    T = still.matches ? 0 : g.n;
+  const g = game;
   rc(0, 0, W, H, '#2b2140');
   for (let y = 0; y < 8; y++) for (let x = -1; x < 7; x++) rc(x * 32 + (y % 2) * 16 + 1, y * 16 + 1, 30, 14, '#33284b');
   rc(KX - 4, KY - 4, KS * KV + 8, KR * KV + 8, '#1c101f');

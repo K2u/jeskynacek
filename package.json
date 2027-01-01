@@ -1,0 +1,24 @@
+{
+  "name": "jeskynacek",
+  "private": true,
+  "description": "Nástroje pro vývoj hry. Hra sama žádné balíčky nepotřebuje.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "check": "prettier --check . && eslint . && testy/verze.sh --kontrola",
+    "format": "prettier --write . && testy/verze.sh",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix . && npm run format",
+    "test": "testy/spust.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.3.0",
+    "espree": "11.2.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3"
+  }
+}
