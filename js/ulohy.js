@@ -75,7 +75,7 @@ const dot=t=>/\.$/.test(t)?t:t+'.';
 function czQ(t,r,k){
   const e=BANK.find(x=>x.t===t),f=forms(t),v=sent(t);
   if(!k){const x=r();k=f.length>2||x<.2?'dva':x<.75?'zle':'dobre'}
-  if(k==='dva'){const opts=shuffle(f,r);return{id:'c:'+t,text:v?'Která věta je napsaná správně?':'Co je napsané správně?',opts,ok:opts.indexOf(f[0]),right:f[0],rule:e.rule}}
+  if(k==='dva'){const opts=shuffle(f,r);return{id:'c:'+t,ask:[v?'Která věta je napsaná':'Co je napsané','správně'],text:v?'Která věta je napsaná správně?':'Co je napsané správně?',opts,ok:opts.indexOf(f[0]),right:f[0],rule:e.rule}}
   const zle=k==='zle',all=shuffle([e,...shuffle(poolOf(e),r).slice(0,3)],r),ok=all.indexOf(e);
   return{id:'c:'+t,wide:v,ask:[v?'Která věta je napsaná':'Které slovo je napsané',zle?'špatně':'správně'],zle,text:`${v?'Která věta je napsaná':'Které slovo je napsané'} ${zle?'špatně':'správně'}?`,
     opts:all.map(x=>forms(x.t)[(x===e)===zle?1:0]),ok,right:f[0],rule:e.rule,

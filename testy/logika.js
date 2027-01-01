@@ -48,6 +48,8 @@ T('dev skrytý',!document.getElementById('dev'));
  const druhy=/-(drak|golem|vila)$/.exec(k);for(const p of druhy&&k.includes('spec')?[druhy[1]]:Object.keys(H.KINDS)){let m='';for(let i=0;i<30;i++){const t=H.hlaska(k,p,'Krysa');T('opakování '+k,t&&t!==m&&!/[\[\]{}|]|undefined/.test(t));m=t}}}
 out.push('hlášek '+n);for(const k of['utok','obrana'])T('jsou '+k,H.HLASKY['uvod-'+k]&&H.HLASKY['chyba-'+k]);for(const k in H.KINDS)for(const p of['uvod','trefa','chyba'])T('schopnost '+k,H.HLASKY[p+'-spec-'+k]);for(const k in H.MON)T('příšera má hlášku '+k,H.HLASKY['chyba-'+k]);
 T('rody',/^(?!.*la na slizu).*/.test('')&&['drak','vila'].map(p=>{let s='';for(let i=0;i<200&&!/zakop/.test(s);i++)s=H.hlaska('chyba-utok',p,'Krysa');return s}).join('|')==='Dráček zakopl o kámen a spadl na břicho.|Víla zakopla o kámen a spadla na břicho.')}
+// slovo správně/špatně je v každé otázce z češtiny zvlášť, aby se dalo podbarvit
+for(const e of H.BANK)for(const k of['dva','zle','dobre']){const q=H.czQ(e.t,R,k);T('podbarvení '+q.text,q.ask&&q.ask.join(' ')+'?'===q.text&&q.ask[1]===(q.zle?'špatně':'správně'))}
 // ztráta úrovně
 {T('záchyty',[5,7,10,14,20,29,30,47].map(H.zachyt).join()==='5,5,10,10,20,20,30,40');
 const pad=(l)=>{const s=H.fresh('a','drak');s.lvl=l;for(let i=0;i<50;i++)H.dolu(s);return s.lvl};T('pád se zastaví',[1,4,5,9,10,19,20,29,39].map(pad).join()==='1,4,5,5,10,10,20,20,30');
