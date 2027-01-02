@@ -145,7 +145,11 @@ function vtipAns(a, m) {
 }
 function doAct(a) {
   const [k, v] = a.split(':'),
-    pet = c => burst(84, 85, c, 18);
+    /* když postavička teprve přichází, jiskry počkají */
+    pet = c => {
+      const x = S.care && S.care.co === 'myti' ? 146 : 84;
+      setTimeout(() => burst(x, x > 84 ? 58 : 85, c, 18), prichod ? 650 : 0);
+    };
   if (k === 'kind') {
     draft.kind = v;
     keep();
@@ -155,6 +159,7 @@ function doAct(a) {
     const o = draft.carry || 0;
     S = fresh((draft.name.trim() || KINDS[draft.kind].n).slice(0, 14), draft.kind);
     S.played = o;
+    pokoj = 'loznice';
     draft = { name: '', kind: 'drak' };
     try {
       localStorage.removeItem(KEY + '-draft');
@@ -181,29 +186,35 @@ function doAct(a) {
     if (wake(S, Date.now())) {
       snd('win');
       view = 'home';
+      pokoj = 'loznice';
+      tma = false;
     }
   } else if (k === 'understood') {
     if (S.run && S.run.fight && S.run.fight.fb) S.run.fight.fb = null;
   } else if (S.sleep != null) return;
   else if (k === 'feed' || k === 'meat') {
     if (feed(S, k === 'meat')) {
+      jdi('kuchyn');
       pet(['#e8932e', '#f3e3bf']);
       snd('eat');
       vtip = hlaska(k === 'meat' ? 'maso' : 'kase', S.kind);
     }
   } else if (k === 'wash') {
     if (S.clean < 100) {
+      jdi('koupelna');
       S.care = { co: 'myti', q: nextQ(S, R) };
       S.care.q.h = hlaska('uvod-myti', S.kind);
     }
   } else if (k === 'bandage') {
     if (bandage(S)) {
+      jdi('koupelna');
       pet(['#fff', '#9be08a']);
       snd('coin');
       vtip = hlaska('obvaz', S.kind);
     }
   } else if (k === 'herb') {
     if (S.hp < maxHp(S)) {
+      jdi('koupelna');
       S.care = { q: nextQ(S, R) };
       S.care.q.h = hlaska('uvod-obklad', S.kind);
     }
@@ -240,6 +251,7 @@ function doAct(a) {
       S.care.fb.h = hlaska((S.care.co === 'myti' ? 'myti-' : 'obklad-') + (ok ? 'ok' : 'chyba'), S.kind);
     }
   } else if (k === 'games') {
+    jdi('loznice');
     game = null;
     view = k;
   } else if (k === 'play') {
@@ -256,8 +268,10 @@ function doAct(a) {
     S.care = null;
     game = null;
     view = 'home';
-  } else if (k === 'shop' || k === 'floors' || k === 'sleep') view = k;
-  else if (k === 'sleepyes') {
+  } else if (k === 'shop' || k === 'floors' || k === 'sleep') {
+    if (k === 'sleep') jdi('loznice');
+    view = k;
+  } else if (k === 'sleepyes') {
     goSleep(S, Date.now());
     view = 'home';
     snd('sleep');
@@ -266,6 +280,8 @@ function doAct(a) {
   } else if (k === 'run') {
     if (!canGo(S) && +v <= S.floor && !S.run) {
       S.run = makeRun(+v, R);
+      pokoj = 'loznice';
+      tma = false;
       msg = '';
       view = 'home';
       snd('click');
@@ -375,15 +391,6 @@ $('velkaDomu').addEventListener('click', () => {
   if (S.velkaHra) toast(`Hra ${MINIHRY[S.velkaHra].n} na tebe počká u televize.`);
   render();
 });
-/* klepnutí v pokoji: konzole otevře nabídku her, postavička se nechá pohladit */
-cv.addEventListener('click', e => {
-  if (!S || game || S.run || S.notice || S.sleep != null || S.care) return;
-  const b = cv.getBoundingClientRect(),
-    x = ((e.clientX - b.left) / b.width) * W,
-    y = ((e.clientY - b.top) / b.height) * H;
-  if ((S.konzole && x > 144 && y > 88) || ((S.velka || S.velkaHra) && x < 50 && y > 60)) doAct('games');
-  else if (x > 58 && x < 110 && y > 60 && y < 114 && !(hlazeni && hlazeni.n < SKOK)) pohlad();
-});
 cv.addEventListener('pointermove', e => {
   if (live()) send('pohyb', e);
 });
@@ -455,6 +462,10 @@ addEventListener('keydown', e => {
   if (e.code === 'Space' && tab && e.target.tagName === 'BUTTON') return; // kdo chodí tabulátorem, tomu mezerník mačká vybrané tlačítko
   if (game && game.done && performance.now() - game.done.t < 900) return e.preventDefault(); // dobíhající bušení z minihry nesmí zavřít výsledek
   if (SMER[e.code] && $('panel').querySelector('.map')) e.preventDefault();
+  if (SMER[e.code] && SMER[e.code][0] && doma() && !S.care) {
+    e.preventDefault();
+    return vedle(SMER[e.code][0]);
+  }
   const b = zkratka(e.code);
   if (b && !b.disabled && b.dataset.a) {
     e.preventDefault();
@@ -486,7 +497,7 @@ const cfgHra = () =>
     ...rekordy().map(([n, r]) => `<li><span>${n}</span><strong>${r}</strong></li>`),
     '</ul>',
     `<p>Úlohy: správně ${S.stats[0]}, špatně ${S.stats[1]}.</p>`,
-    '<p>Klávesnice: 1 až 9 vybírá tlačítka a odpovědi, mezerník mačká červené tlačítko, W A S D nebo šipky chodí po mapě, ',
+    '<p>Klávesnice: 1 až 9 vybírá tlačítka a odpovědi, mezerník mačká červené tlačítko, W A S D nebo šipky chodí po mapě a po domečku, ',
     'Q je zpátky (v souboji obrana), E je schopnost (na mapě lektvar).</p>',
   );
 const cfgOpravdu = () =>
@@ -605,6 +616,12 @@ window.HRA = {
   HLASKY,
   hlaska,
   potreba,
+  get pokoj() {
+    return pokoj;
+  },
+  get tma() {
+    return tma;
+  },
   get velkaOkno() {
     return velkaOkno;
   },

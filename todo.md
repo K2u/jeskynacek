@@ -28,4 +28,4 @@ Zatím jen zapsané, ve hře nic z toho není. Hotové věci odsud mazat.
 
 - [ ] Stavění z kostiček v pokoji.
 - [ ] Hlášky k proměnám na úrovni 5, 10, 15 a 20.
-- [ ] Další místnosti domečku, třeba kuchyň a koupelna, odemykané za mince.
+- [ ] Další místnosti domečku (kuchyň, ložnice a koupelna už jsou), třeba zahrádka nebo dílna, odemykané za mince.

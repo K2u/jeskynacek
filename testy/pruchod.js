@@ -49,7 +49,9 @@
         },
         stav = () => [H.S.hp, H.S.food, H.S.clean, H.S.joy].join(),
         pred = stav();
-      klep(150, 30);
+      ck('mytí vede do koupelny', H.pokoj === 'koupelna');
+      prichod = null;
+      klep(70, 30);
       ck('vedle postavičky nic', !H.hlazeni);
       klep(84, 90);
       ck('pohlazení ukáže, co chybí', H.hlazeni.chce === 'radost' && !!document.querySelector('.vtip'));
@@ -59,6 +61,53 @@
       ck('spokojená nic nechce', H.hlazeni.chce === '' && !!document.querySelector('.vtip'));
       H.S.joy = 20;
       ck('pohlazení nemění ukazatele', stav() === pred);
+      /* domeček */
+      const P = (ty, x, y) => c.dispatchEvent(new PointerEvent(ty, { bubbles: true, pointerId: 7, clientX: x, clientY: y })),
+        toast = () => document.getElementById('toast').textContent;
+      klep(184, 30);
+      ck('za koupelnou nic není', H.pokoj === 'koupelna');
+      klep(176, 62);
+      ck('kachnička je jen hračka', hracka.co === 'kachna' && stav() === pred);
+      klep(140, 90);
+      ck('čisté není co mýt', !H.S.care && /Koupel/.test(toast()));
+      H.S.clean = 40;
+      klep(140, 90);
+      ck('vana chce odpověď', !!H.S.care.q && H.S.care.co === 'myti' && H.S.clean === 40);
+      klep(6, 30);
+      ck('při úloze se nechodí', H.pokoj === 'koupelna');
+      H.doAct('home');
+      klep(6, 30);
+      ck('šipka do ložnice', H.pokoj === 'loznice' && !!prichod);
+      klep(158, 20);
+      ck('lampička zhasne', H.tma);
+      klep(158, 20);
+      klep(160, 70);
+      ck('postel se ptá na spaní', !H.tma && H.S.sleep === null && !!document.querySelector('[data-a="sleepyes"]'));
+      H.doAct('home');
+      P('pointerdown', 100, 100);
+      P('pointerup', 190, 110);
+      ck('přejetí do kuchyně', H.pokoj === 'kuchyn');
+      klep(84, 90);
+      prichod = null;
+      ck('klik po přejetí se nepočítá', !H.hlazeni);
+      P('pointerdown', 100, 100);
+      P('pointerup', 110, 190);
+      ck('svislý tah nic', H.pokoj === 'kuchyn');
+      H.S.food = 50;
+      const maso = H.S.items.maso;
+      klep(134, 78);
+      ck('miska nakrmí', H.S.food === 75);
+      klep(168, 78);
+      ck('maso nakrmí', H.S.food === 100 && H.S.items.maso === maso - 1);
+      klep(134, 78);
+      ck('plné břicho', H.S.food === 100 && /Bříško/.test(toast()));
+      dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight' }));
+      ck('šipka na klávesnici', H.pokoj === 'loznice');
+      H.doAct('meat');
+      ck('bez masa se nikam nejde', H.pokoj === 'loznice');
+      H.S.items.maso = maso;
+      [H.S.hp, H.S.food, H.S.clean, H.S.joy] = pred.split(',').map(Number);
+      H.doAct('home');
     }
     cl('games');
     ck('hrou pohlazení končí', !H.hlazeni);

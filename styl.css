@@ -111,6 +111,7 @@ header h1 {
   overflow: hidden;
 }
 #cv {
+  touch-action: pan-y;
   image-rendering: auto;
   width: 100%;
   height: auto;

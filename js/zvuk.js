@@ -12,6 +12,8 @@ const SND = {
   wash: [700, 900, 1100],
   sleep: [440, 392, 330, 262],
   click: [420],
+  pip: [1500, 1900],
+  hrnec: [200, 260, 220, 280],
 };
 function snd(k, delay = 0) {
   if (!S || !S.sound) return;

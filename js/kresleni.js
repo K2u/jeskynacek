@@ -911,6 +911,12 @@ function room(night) {
   rc(98, 22, 4, 8, '#c93c22');
   rc(106, 23, 8, 7, '#9fb0b8');
   rc(108, 19, 4, 4, '#6ea34d');
+  /* lampička */
+  rc(157, 4, 2, 8, '#4a2e1a');
+  if (!night) rc(146, 24, 24, 6, 'rgba(255,236,160,.35)');
+  rc(151, 12, 14, 4, night ? '#4a3a66' : '#f2b63d');
+  rc(148, 16, 20, 5, night ? '#4a3a66' : '#f2b63d');
+  rc(154, 21, 8, 4, night ? '#2d2140' : '#fff6df');
   rc(134, 62, 54, 6, '#4a2e1a');
   rc(184, 44, 5, 50, '#4a2e1a');
   rc(132, 54, 5, 40, '#4a2e1a');
@@ -1074,12 +1080,7 @@ function draw(t = 0) {
     stepGame(t);
     MINIHRY[game.type].kresli(t);
   } else if (!S.run) {
-    room(false);
-    if (hlazeni) pohlazena(60, 64, mood, T);
-    else pet(60, 64, mood);
-    if (S.clean < 50)
-      for (let i = 0; i < Math.ceil((50 - S.clean) / 8); i++) rc(70 + hash(i) * 26, 80 + hash(i + 9) * 24 + bob, 3, 2, '#5a3a22');
-    if (S.clean < 30 && (T >> 4) % 2) (rc(66, 66, 1, 1, '#1c101f'), rc(104, 74, 1, 1, '#1c101f'));
+    domecek(mood, T, bob, pet);
   } else {
     const run = S.run,
       q = run.rooms[run.at],
