@@ -1,44 +1,61 @@
 'use strict';
 /* ===== Život v domečku =====
-   Obloha za okny podle skutečného času a postavička, která si sama něco dělá, když si dítě zrovna nehraje.
+   Obloha za okny podle toho, jak dlouho je postavička vzhůru, a postavička, která si sama něco dělá, když si dítě zrovna nehraje.
    Nic z toho nemění ukazatele ani nevydává zvuky. */
 
 /* ----- obloha ----- */
-let zkusDoba = null; // jiný čas pro zkušební režim a testy
+let zkusDatum = null; // jiné datum pro sníh, pro zkušební režim a testy
+/* nebe shora dolů, mrak, tráva, sníh na zemi */
 const OBLOHA = {
-  den: ['#8fd0dc', '#a9dce4', '#c6e8ea'],
-  rano: ['#8fb4d8', '#f2b8a0', '#f7d28a'],
-  vecer: ['#5a4a8a', '#e8775a', '#f7b04a'],
-  noc: ['#1b2350', '#1f295a', '#27336a'],
+  rano: ['#8fb4d8', '#f2b8a0', '#f7d28a', '#fbdcc8', '#5a8244', '#f4fafb'],
+  den: ['#8fd0dc', '#a9dce4', '#c6e8ea', '#ffffff', '#6ea34d', '#f4fafb'],
+  vecer: ['#5a4a8a', '#e8775a', '#f7b04a', '#fbdcc8', '#5a8244', '#dfe3f0'],
+  noc: ['#1b2350', '#1f295a', '#27336a', '#323f74', '#27452f', '#8f9cc4'],
 };
-/* d = datum a čas; p = kus cesty slunce nebo měsíce od východu k západu, 0 až 1 */
-function obloha(d) {
-  const h = d.getHours() + d.getMinutes() / 60,
-    k = Math.cos(((d.getMonth() * 30.4 + d.getDate() + 10) / 365) * Math.PI * 2), // 1 v zimě, -1 v létě
-    vychod = 6.4 + 1.5 * k,
-    zapad = 18.6 - 2.6 * k,
-    noc = h < vychod || h >= zapad,
+/* Den postavičky: 0 = vstala, 1 = jde spát, 2 = vyspala se. Posledních 10 minut před spaním se stmívá. */
+const casDne = s => (s.sleep == null ? clamp(s.played / LIMIT, 0, 1) : 2 - napLeft(s, Date.now()) / NAP),
+  DOBY = [
+    [0, 'rano'],
+    [0.1, 'den'],
+    [0.67, 'den'],
+    [0.85, 'vecer'],
+    [0.95, 'noc'],
+    [1.93, 'noc'],
+    [2, 'rano'],
+  ],
+  SOUMRAK = 0.93, // kdy slunce vystřídá měsíc
+  SVITANI = 1.97;
+/* c = čas dne postavičky, d = datum kvůli sněhu; p = kus cesty slunce nebo měsíce po obloze, 0 až 1 */
+function obloha(c, d) {
+  const i = clamp(
+      DOBY.findIndex(q => c < q[0]),
+      1,
+      DOBY.length - 1,
+    ),
+    [[od, a], [az, b]] = c >= 2 ? [DOBY.at(-1), [3, 'rano']] : [DOBY[i - 1], DOBY[i]],
+    t = Math.round(((c - od) / (az - od)) * 16) / 16,
+    noc = c >= SOUMRAK && c < SVITANI,
     zima = d.getMonth() === 11 || d.getMonth() < 2;
   return {
-    doba: Math.abs(h - vychod) < 0.7 ? 'rano' : Math.abs(h - zapad) < 0.7 ? 'vecer' : noc ? 'noc' : 'den',
+    barvy: OBLOHA[a].map((v, j) => mix(v, OBLOHA[b][j], t)),
     noc,
-    p: noc ? ((h - zapad + 24) % 24) / (24 - zapad + vychod) : (h - vychod) / (zapad - vychod),
+    p: noc ? (c - SOUMRAK) / (SVITANI - SOUMRAK) : c < 1 ? c / SOUMRAK : 0,
     zima,
     snezi: zima && hash(d.getDate() + d.getMonth() * 31) < 0.5,
   };
 }
 /* výhled z okna do obdélníku; rám a příčky si kreslí pokoj přes něj */
 function vyhled(x, y, w, h) {
-  const o = obloha(zkusDoba || new Date()),
+  const o = obloha(casDne(S), zkusDatum || new Date()),
     T = still.matches ? 0 : fr,
-    b = OBLOHA[o.doba],
-    sx = Math.round(x + 2 + clamp(o.p, 0, 1) * (w - 12)),
-    sy = Math.round(y + 7 + (1 - Math.sin(clamp(o.p, 0, 1) * Math.PI) ** 0.4) * (h - 18));
+    [n0, n1, n2, mrak, trava, snih] = o.barvy,
+    sx = Math.round(x + 2 + o.p * (w - 12)),
+    sy = Math.round(y + 7 + (1 - Math.sin(o.p * Math.PI) ** 0.4) * (h - 18));
   G.save();
   G.beginPath();
   G.rect(x, y, w, h);
   G.clip();
-  b.forEach((c, i) => rc(x, y + Math.round((i * h) / 3), w, Math.ceil(h / 3) + 1, c));
+  [n0, n1, n2].forEach((c, i) => rc(x, y + Math.round((i * h) / 3), w, Math.ceil(h / 3) + 1, c));
   if (o.noc) {
     for (let i = 0; i < 9; i++)
       if ((T >> 5) % 9 !== i)
@@ -52,19 +69,19 @@ function vyhled(x, y, w, h) {
     ])
       rc(sx + q[0], sy + q[1], q[2], q[3], '#f8eec0');
   } else {
-    for (const [i, cy] of [
-      [0, 9],
-      [1, 15],
-    ]) {
-      const cx = x - 14 + ((T / (50 + i * 20) + 20 + i * 24) % (w + 14));
-      rc(Math.round(cx), y + cy, 12, 4, o.doba === 'den' ? '#fff' : '#fbdcc8');
-      rc(Math.round(cx) + 3, y + cy - 2, 6, 2, o.doba === 'den' ? '#fff' : '#fbdcc8');
-    }
     rc(sx + 1, sy, 6, 8, '#ffd84d');
     rc(sx, sy + 1, 8, 6, '#ffd84d');
     rc(sx + 2, sy + 2, 3, 2, '#fff6c8');
   }
-  const zem = o.zima ? (o.noc ? '#8f9cc4' : '#f4fafb') : o.noc ? '#27452f' : o.doba === 'den' ? '#6ea34d' : '#5a8244';
+  for (const [i, cy] of [
+    [0, 9],
+    [1, 15],
+  ]) {
+    const cx = Math.round(x - 14 + ((T / (50 + i * 20) + 20 + i * 24) % (w + 14)));
+    rc(cx, y + cy, 12, 4, mrak);
+    rc(cx + 3, y + cy - 2, 6, 2, mrak);
+  }
+  const zem = o.zima ? snih : trava;
   rc(x, y + h - 9, w, 9, zem);
   rc(x + 5, y + h - 12, 14, 4, zem);
   if (o.snezi)

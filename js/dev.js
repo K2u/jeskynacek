@@ -163,22 +163,29 @@ if (DEV) {
     ],
     'Domeček a okno': [
       ...[
-        ['Ráno', 5, 5, 0],
-        ['Poledne', 5, 13, 0],
-        ['Západ slunce', 5, 21, 0],
-        ['Noc', 5, 23, 30],
-        ['Sněží', 0, 11, 0],
-      ].map(([n, m, h, min]) => [
+        ['Ráno', 0],
+        ['Poledne', 15],
+        ['Stmívá se', 25.5],
+        ['Noc, za minutu spí', 29],
+      ].map(([n, m]) => [
         n,
         () => {
-          zkusDoba = new Date(2027, m, 1, h, min);
-          while (m === 0 && !obloha(zkusDoba).snezi) zkusDoba.setDate(zkusDoba.getDate() + 1);
+          domu();
+          S.played = m * MIN;
+          S.warn = m < 25 ? 0 : m < 29 ? 1 : 2;
         },
       ]),
       [
-        'Skutečný čas',
+        'Sněží',
         () => {
-          zkusDoba = null;
+          zkusDatum = new Date(2027, 0, 1);
+          while (!obloha(0, zkusDatum).snezi) zkusDatum.setDate(zkusDatum.getDate() + 1);
+        },
+      ],
+      [
+        'Skutečné počasí',
+        () => {
+          zkusDatum = null;
         },
       ],
       [

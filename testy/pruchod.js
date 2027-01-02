@@ -188,15 +188,22 @@
       ck('obličeje', tvare === 'smich,smich,radost,radost,klid,klid,smutek,smutek,plac,plac');
       const obraz = v => ((H.S.joy = v), H.render(), document.querySelectorAll('#bars .ico')[3].src);
       ck('ukazatel mění obličej', new Set([95, 75, 60, 30, 10].map(obraz)).size === 5);
-      const ob = (m, d, h) => obloha(new Date(2027, m, d, h));
+      const ob = (c, m = 5, d = 21) => obloha(c, new Date(2027, m, d)),
+        nebe = c => ob(c).barvy[1];
       ck(
-        'obloha',
-        ob(5, 21, 12).doba === 'den' && ob(5, 21, 20).doba === 'den' && ob(0, 5, 18).doba === 'noc' && ob(5, 21, 23).noc,
+        'ráno, den, večer, noc',
+        [0, 0.5, 0.85, 1, 1.5, 2].map(nebe).join() ===
+          ['rano', 'den', 'vecer', 'noc', 'noc', 'rano'].map(k => OBLOHA[k][1]).join(),
       );
-      ck('svítání a soumrak', ob(5, 21, 5).doba === 'rano' && ob(5, 21, 21).doba === 'vecer' && ob(0, 2, 16).doba === 'vecer');
-      ck('sníh jen v zimě', ob(0, 5, 12).zima && !ob(6, 5, 12).zima && !ob(6, 5, 12).snezi);
-      for (let h = 0; h < 24; h++)
-        for (const m of [0, 3, 6, 9]) if (!(ob(m, 9, h).p >= 0 && ob(m, 9, h).p <= 1)) ck('dráha slunce ' + m + ' ' + h, false);
+      ck('stmívá se postupně', new Set([20, 22, 24, 26, 28, 29].map(m => nebe(m / 30))).size === 6);
+      ck('měsíc až před spaním', !ob(0.9).noc && ob(0.95).noc && ob(1.9).noc && !ob(2).noc);
+      ck('sníh jen v zimě', ob(0.5, 0, 5).zima && !ob(0.5, 6, 5).zima && !ob(0.5, 6, 5).snezi);
+      for (let c = 0; c <= 2; c += 0.01) if (!(ob(c).p >= 0 && ob(c).p <= 1)) ck('dráha slunce ' + c, false);
+      H.S.played = LIMIT / 2;
+      ck('v půlce hraní je poledne', casDne(H.S) === 0.5);
+      H.S.sleep = Date.now() - H.NAP;
+      ck('vyspaná vidí ráno', casDne(H.S) === 2);
+      H.S.sleep = null;
       H.S.items.maso = maso;
       H.S.played = 0;
       [H.S.hp, H.S.food, H.S.clean, H.S.joy] = pred.split(',').map(Number);
