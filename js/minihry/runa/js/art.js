@@ -159,19 +159,34 @@ const HERO = {
 function petHero(img, kdo) {
   const n = img.height, c = mkCanvas(n, n).getContext('2d'); c.drawImage(img, 0, 0);
   const d = c.getImageData(0, 0, n, n).data; let foot = n; while (foot > 1 && !d.some((v, i) => i % 4 === 3 && v && (i / 4 / n | 0) === foot - 1)) foot--;
-  const f = ({ m = 0, x = 0, y = 0, rot = 0, sx = 1, sy = 1, ham = -58, hand = [10, -11], noHammer }) => bake(72, 64, 36, 56, q => {
-    if (!noHammer) club(q, 36 + x + hand[0], 56 + y + hand[1], ham);
+  // barva těla = nejčastější barva hlavy, s proměnami se mění
+  const cols = {}; for (let i = 0; i < d.length * .55; i += 4) if (Math.abs(i / 4 % n / n - .5) < .22 && d[i + 3] && d[i] + d[i + 1] + d[i + 2] > 150) { const k = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; cols[k] = (cols[k] || 0) + 1; }
+  const skin = Object.keys(cols).sort((a, b) => cols[b] - cols[a])[0];
+  /* úder: dráček tlapa s drápy, golem pěst, víla hůlka; sx, sy = rameno, ang = kam míří, len = jak daleko je ruka. Zásah počítá strike() v game.js, všem stejně. */
+  const arm = ({ R, E, P, L }, sx, sy, ang, len) => {
+    const a = ang * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), q = (u, v) => [sx + ca * u - sa * v, sy + sa * u + ca * v];
+    if (kdo === 'vila') {
+      const [tx, ty] = q(len + 2, 0); L(...q(len * .3, 0), tx, ty, '#fff6df', 2); L(...q(len * .3, 0), ...q(len * .5, 0), '#c98f3a', 2);
+      P([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const t = i / 10 * TAU - TAU / 4, r = i % 2 ? 2.2 : 5.2; return [tx + .5 + Math.cos(t) * r, ty + .5 + Math.sin(t) * r]; }), '#ffd84d'); R(tx, ty, 1, 1, '#fff'); return;
+    }
+    L(sx, sy, ...q(len, 0), skin, kdo === 'drak' ? 5 : 6);
+    const [hx, hy] = q(len, 0);
+    if (kdo === 'drak') { E(hx, hy, 4, 4, skin); for (const v of [-3, 0, 3]) P([q(len + 2, v - 1.6), q(len + 8, v * 1.3), q(len + 2, v + 1.6)], '#fff6df'); }
+    else { R(hx - 5, hy - 5, 10, 10, skin); R(hx - 5, hy - 5, 10, 2, '#ffffff66'); R(hx - 5, hy + 3, 10, 2, '#1b142444'); for (const v of [-2, 1]) L(...q(len + 1, v), ...q(len + 4, v), '#1b142488', 1); }
+  };
+  const f = ({ m = 0, x = 0, y = 0, rot = 0, sx = 1, sy = 1, hit, wand = [-58, 9] }) => bake(72, 64, 36, 56, q => {
+    const k = hit || (kdo === 'vila' && wand); if (k) arm(q, 36 + x + 8, 56 + y - 13, ...k);
   }, INK, g => { g.globalCompositeOperation = 'destination-over'; g.imageSmoothingEnabled = false; g.translate(36 + x, 56 + y); g.rotate(rot); g.scale(sx, sy); g.drawImage(img, m * n, 0, n, n, -n / 2, -foot, n, n); });
   return {
-    idle: [f({}), f({ sy: .96, hand: [10, -10] })], blink: [f({ m: 1 })],
-    run: [0, 1, 2, 3, 4, 5].map(i => { const t = i / 6 * TAU; return f({ y: -Math.round(Math.abs(Math.sin(t)) * 3), rot: Math.cos(t) * .12 + .05, ham: -50 + Math.sin(t) * 10 }); }),
-    jump: [f({ sx: .93, sy: 1.07, ham: -80, hand: [10, -15] })], fall: [f({ sx: 1.05, sy: .95, ham: -120, hand: [9, -17] })],
-    atk: [f({ rot: -.14, ham: -150, hand: [2, -22] }), f({ rot: .05, ham: -55, hand: [9, -19] }), f({ x: 2, rot: .16, ham: 15, hand: [11, -13] }), f({ x: 2, rot: .12, ham: 42, hand: [11, -10] })],
-    slam: [f({ sx: .95, sy: 1.05, ham: 85, hand: [6, -8] })],
-    toss: [f({ m: kdo === 'drak' ? 3 : 0, x: 2, rot: .14, noHammer: true })],
-    hurt: [f({ m: 2, rot: -.25, ham: -170, hand: [-5, -18] })],
-    climb: [-1, 1].map(i => f({ rot: i * .12, noHammer: true })),
-    win: [0, 1].map(i => f({ y: -i * 3, ham: -90, hand: [10, -18 - i * 2] }))
+    idle: [f({}), f({ sy: .96 })], blink: [f({ m: 1 })],
+    run: [0, 1, 2, 3, 4, 5].map(i => { const t = i / 6 * TAU; return f({ y: -Math.round(Math.abs(Math.sin(t)) * 3), rot: Math.cos(t) * .12 + .05, wand: [-50 + Math.sin(t) * 10, 9] }); }),
+    jump: [f({ sx: .93, sy: 1.07, wand: [-80, 10] })], fall: [f({ sx: 1.05, sy: .95, wand: [-110, 10] })],
+    atk: [f({ rot: -.14, hit: [-125, 11] }), f({ rot: .05, hit: [-55, 13] }), f({ x: 2, rot: .16, hit: [5, 14] }), f({ x: 2, rot: .12, hit: [42, 12] })],
+    slam: [f({ sx: .95, sy: 1.05, hit: [75, 11] })],
+    toss: [f({ m: kdo === 'drak' ? 3 : 0, x: 2, rot: .14, wand: [-10, 11] })],
+    hurt: [f({ m: 2, rot: -.25, wand: [-140, 9] })],
+    climb: [-1, 1].map(i => f({ rot: i * .12, wand: null })),
+    win: [0, 1].map(i => f({ y: -i * 3, hit: [-75, 11 + i * 2] }))
   };
 }
 
@@ -276,11 +291,11 @@ const ITEMS = {
 
 /* Čím postavička hází a co proto sbírá: golem kameny, dráček oheň, víla kouzla. */
 const AMMO = {
-  golem: { n: 'Kámen', none: 'DOŠLY KAMENY', far: 'KAMENY HÁZEJ DO DÁLKY', snd: 'toss', wall: 'clang', cols: ['#e0e4ea', '#8b8794'],
+  golem: { n: 'Kámen', none: 'DOŠLY KAMENY', far: 'KAMENY HÁZEJ DO DÁLKY', snd: 'toss', wall: 'clang', cols: ['#e0e4ea', '#8b8794'], arcs: [22],
     s: item(14, 14, ({ E, R }) => { E(6, 7, 5, 4, '#8b8794'); E(5, 5, 3, 2, '#c8c4d0'); R(7, 9, 3, 1, '#5d5968'); R(9, 6, 1, 2, '#5d5968'); }) },
-  drak: { n: 'Oheň', none: 'DOŠEL OHEŇ', far: 'OHEŇ PLIV DO DÁLKY', snd: 'spit', wall: 'sizzle', trail: true, cols: ['#e8622c', '#ffb53a', '#fff0b0'],
+  drak: { n: 'Oheň', none: 'DOŠEL OHEŇ', far: 'OHEŇ PLIV DO DÁLKY', snd: 'spit', wall: 'sizzle', trail: true, cols: ['#e8622c', '#ffb53a', '#fff0b0'], arcs: [24, 19, 14],
     s: item(14, 16, ({ E, P }) => { P([[2, 9], [4, 4], [6, 6], [7, 1], [11, 6], [11, 10]], '#e8622c'); E(6, 10, 4, 4, '#e8622c'); E(6, 11, 3, 3, '#ffb53a'); E(6, 12, 1, 1, '#fff0b0'); }) },
-  vila: { n: 'Kouzlo', none: 'DOŠLA KOUZLA', far: 'KOUZLA POSÍLEJ DO DÁLKY', snd: 'flint', wall: 'flint', trail: true, cols: ['#ff9ad0', '#8fe8ff', '#fff'],
+  vila: { n: 'Kouzlo', none: 'DOŠLA KOUZLA', far: 'KOUZLA POSÍLEJ DO DÁLKY', snd: 'flint', wall: 'flint', trail: true, cols: ['#ff9ad0', '#8fe8ff', '#fff'], arcs: [22], glitter: true,
     s: item(15, 15, ({ P, E }) => { P([[7, 0], [9, 5], [14, 5], [10, 8], [12, 13], [7, 10], [2, 13], [4, 8], [0, 5], [5, 5]], '#f07fc0'); E(7, 7, 2, 2, '#ffe0f4'); }) }
 };
 

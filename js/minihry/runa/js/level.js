@@ -56,8 +56,8 @@ function level1() {
   for (const [x, y] of [[92, 16], [144, 15], [208, 16]]) add('heart', x, y);
   for (const [x, y] of [[93, 16], [161, 14], [209, 16]]) add('fire', x, y);
   add('shroom', 32, 16); add('shroom', 196, 11);
-  add('sign', 4, 16, { msg: ['ŠIPKY: POHYB   NAHORU: SKOK', 'MEZERNÍK: PALICE   C: ' + ZBRAN.n], msgT: ['PALICÍ ROZBIJ VŠE, CO PŘEKÁŽÍ', ZBRAN.far] });
-  add('sign', 22, 16, { msgT: ['VE VZDUCHU DOLŮ + PALICE: DRTIVÝ DOPAD', 'KEŘE SKRÝVAJÍ JÍDLO, ZKUS PALICI'], msg: ['VE VZDUCHU DOLŮ + MEZERNÍK: DOPAD', 'KEŘE SKRÝVAJÍ JÍDLO, ZKUS PALICI'] });
+  add('sign', 4, 16, { msg: ['ŠIPKY: POHYB   NAHORU: SKOK', 'MEZERNÍK: ÚDER   C: ' + ZBRAN.n], msgT: ['ÚDEREM ROZBIJ VŠE, CO PŘEKÁŽÍ', ZBRAN.far] });
+  add('sign', 22, 16, { msgT: ['VE VZDUCHU DOLŮ + ÚDER: DRTIVÝ DOPAD', 'KEŘE SKRÝVAJÍ JÍDLO, UDEŘ DO NICH'], msg: ['VE VZDUCHU DOLŮ + MEZERNÍK: DOPAD', 'KEŘE SKRÝVAJÍ JÍDLO, UDEŘ DO NICH'] });
   add('sign', 60, 16, { msg: ['MOKŘINA NEODPOUŠTÍ', 'KAMENNÉ LÁVKY SE DROLÍ!'] });
   add('sign', 121, 24, { msg: ['PRASKLÁ SKÁLA? ROZBIJ JI!', 'PRASKLOU ZEM PRORAZ DOPADEM'] });
   add('sign', 210, 16, { msg: ['KELZUB SPÍ NA NAŠÍ SPÍŽI', 'NECH HO NARAZIT DO SKÁLY'] });

@@ -40,7 +40,7 @@ function level2() {
   add('sign', 4, 36, { msg: ['KMENI VYHASL OHEŇ', 'VEZMI HO Z OHNIVÉ HORY!'] });
   add('sign', 16, 35, { msg: ['LED KLOUŽE,', 'BRZDI S PŘEDSTIHEM'] });
   add('sign', 70, 36, { msg: ['GEJZÍR TĚ VYNESE NAHORU', 'POČKEJ, AŽ VYTRYSKNE'] });
-  add('sign', 117, 32, { msg: ['ŽHAVÉHO KRABA PALICE NEZRANÍ', 'POČKEJ, AŽ VYCHLADNE'] });
+  add('sign', 117, 32, { msg: ['ŽHAVÉHO KRABA ÚDER NEZRANÍ', 'POČKEJ, AŽ VYCHLADNE'] });
   add('sign', 155, 32, { msg: ['V KOMÍNĚ SE NEOHLÍŽEJ', 'A LEZ, CO TO DÁ!'] });
   add('sign', 208, 12, { msg: ['ŠKVÁR PO VÝPADU UVÁZNE', 'TEHDY DO NĚJ BUŠ!'] });
   for (const [t, x, y] of [['kluzoun', 20, 37], ['kluzoun', 27, 37], ['hrebenac', 36, 28], ['kluzoun', 47, 35], ['rohal', 57, 33],
