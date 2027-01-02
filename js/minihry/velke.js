@@ -15,9 +15,10 @@ MINIHRY.letoun = {
   rekord: 'best6',
   adresa: 'js/minihry/letoun/index.html',
   profil: 'srsen-',
-  vysledek: m => `splněné mise ${m} z 9`,
+  vysledek: m => pl(m, 'bod', 'body', 'bodů'),
   znovu: 'Nedokončená mise začne od začátku.',
-  celkem: 9,
+  celkem: 999999,
+  za: 500,
 };
 MINIHRY.vez = {
   velka: true,

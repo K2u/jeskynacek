@@ -299,9 +299,9 @@ try {
       T('pokračování nic nestojí', H.S.velka === 1 && H.S.velkaHra === 'letoun');
       zprava({ letoun: 'konec', mise: 9 }, window);
       T('cizí zpráva nic', H.S.velkaHra === 'letoun');
-      zprava({ letoun: 'konec', mise: 3 });
+      zprava({ letoun: 'konec', mise: 1620 });
       zprava({ letoun: 'konec', mise: 9 });
-      T('konec se počítá jednou', H.S.velkaHra === '' && H.S.best6 === 3 && H.S.joy === 45 && !okno().hidden);
+      T('konec se počítá jednou', H.S.velkaHra === '' && H.S.best6 === 1620 && H.S.joy === 45 && !okno().hidden);
       zprava({ letoun: 'domu' });
       T('zavřeno', okno().hidden && !H.velkaOkno && H.S.velka === 1);
       H.doAct('play:letoun');
@@ -318,7 +318,7 @@ try {
       zprava({ letoun: 'konec', mise: 5 });
       T('zpráva jiné hry nic', H.S.velkaHra === 'vez');
       zprava({ vez: 'konec', mise: 37 });
-      T('věž: patro a radost', H.S.velkaHra === '' && H.S.best7 === 37 && H.S.best6 === 3 && H.S.joy === 45);
+      T('věž: patro a radost', H.S.velkaHra === '' && H.S.best7 === 37 && H.S.best6 === 1620 && H.S.joy === 45);
       zprava({ vez: 'domu' });
       T('věž: výsledek', /37\. patro\. Radost/.test(document.getElementById('toast').textContent));
       T('neznámá rozehraná', H.validate({ ...JSON.parse(JSON.stringify(H.S)), velkaHra: 'nic' }).velkaHra === '');

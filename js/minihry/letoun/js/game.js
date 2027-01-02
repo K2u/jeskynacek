@@ -12,15 +12,17 @@ const PARAM = new URLSearchParams(location.search), DOMA = PARAM.get('profil');
 const ohlas = (co, mise) => { if (DOMA) parent.postMessage({ letoun: co, mise }, '*'); };
 const KEY = DOMA ? 'srsen-' + DOMA : 'srsen-profil-1';
 try { localStorage.removeItem('srsen-profil-test'); } catch { } // úklid po zrušeném zkušebním režimu
-const fresh = () => ({ money: 12000, hull: 100, own: {}, sel: null, next: 0, cur: 0, kills: 0, seed: rnd(900) | 0 });
+const fresh = () => ({ money: 12000, hull: 100, own: {}, sel: null, next: 0, cur: 0, kills: 0, body: 0, seed: rnd(900) | 0 });
 let prof = null;
 try { prof = JSON.parse(localStorage.getItem(KEY)); } catch { }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prof)); } catch { } };
 
+// Body do rekordu v Jeskyňáčkovi: za každý sestřelený cíl podle jeho ceny. Připíšou se po misi, i po prohrané.
+const bodyZa = e => Math.round(e.F.cash / 50), bodu = () => (prof.body || 0) + G.body;
 // Smrt je konečná, pokud nečeká náhradní letoun. Ten přichází bez výbavy, účet a postup zůstávají.
 function afterDeath() {
   const n = prof.own.letoun || 0; if (!n) return fresh();
-  return { ...prof, hull: 100, sel: null, own: n > 1 ? { letoun: n - 1 } : {} };
+  return { ...prof, body: bodu(), hull: 100, sel: null, own: n > 1 ? { letoun: n - 1 } : {} };
 }
 
 /* ---------- stav ---------- */
@@ -49,7 +51,7 @@ function startMission(i) {
   gr.sort((a, b) => a.s - b.s);
   scroll = 0;
   const sh = (prof.own.stit || 0) * 50;
-  G = { i, M, D, ev, gr, t: 0, hpk: D.hp * (1 + i * .16), foes: [], shots: [], bul: [], fx: [], parts: [], drops: [], decals: [], clouds: [], arcs: [], earn: 0, kills: 0, total: 0, seen: 0, shake: 0, flash: 0, boss: null, warn: 0, done: 0, dead: 0, pay: i < prof.next ? .5 : 1,
+  G = { i, M, D, ev, gr, t: 0, hpk: D.hp * (1 + i * .16), foes: [], shots: [], bul: [], fx: [], parts: [], drops: [], decals: [], clouds: [], arcs: [], earn: 0, body: 0, kills: 0, total: 0, seen: 0, shake: 0, flash: 0, boss: null, warn: 0, done: 0, dead: 0, pay: i < prof.next ? .5 : 1,
     p: { x: 160, y: H + 30, vx: 0, hull: prof.hull, sh, shMax: sh, inv: 2.5, hurt: 9, cd: 0, cdF: 0, cdV: 0, cdS: 0, bank: 0, intro: 1 } };
   ptr.x = 160; ptr.y = H * .78; keys.clear();
   mode = 'fly'; radio('Mise ' + (i + 1) + ': ' + M.n); Snd.music('fly'); uiFly();
@@ -86,7 +88,7 @@ function spline(P, u) {
   return [f(0), f(1)];
 }
 function kill(e) {
-  e.dead = true; G.kills++; const c = e.F.cash * .55 * G.pay * (1 + G.i * .07); G.earn += c;
+  e.dead = true; G.kills++; G.body += bodyZa(e); const c = e.F.cash * .55 * G.pay * (1 + G.i * .07); G.earn += c;
   boom(e.x, e.y, e.r > 13 ? 1 : 0, e.F.g); if (e.r > 20) { boom(e.x - 16, e.y + 4, 1); boom(e.x + 16, e.y - 4, 1); }
   if (e.F.g) G.decals.push({ x: e.x, y: e.y });
   if (e.F.blast) for (const o of G.foes) if (!o.dead && o.F.g && Math.hypot(o.x - e.x, o.y - e.y) < 52) o.fuse = .18;
@@ -99,7 +101,7 @@ function hurt(d) {
   const p = G.p; if (p.inv > 0 || G.done || G.dead) return; d *= G.D.dmg * Math.min(1, .55 + G.i * .07); p.hurt = 0;
   if (p.sh > 0) { const k = Math.min(p.sh, d); p.sh -= k; d -= k; p.ring = .25; Snd.play('shield'); }
   if (d > 0) { p.hull -= d; p.red = .25; Snd.play('hurt'); if (!calm) G.shake = Math.max(G.shake, 4); }
-  if (p.hull <= 0) { p.hull = 0; G.dead = .01; G.after = afterDeath(); if (!prof.own.letoun) ohlas('konec', prof.next); try { localStorage.setItem(KEY, JSON.stringify(G.after)); } catch { } boom(p.x, p.y, 2); radio('', 0); }
+  if (p.hull <= 0) { p.hull = 0; G.dead = .01; G.after = afterDeath(); if (!prof.own.letoun) ohlas('konec', bodu()); try { localStorage.setItem(KEY, JSON.stringify(G.after)); } catch { } boom(p.x, p.y, 2); radio('', 0); }
 }
 function trist() {
   if (!G || !(prof.own.trist > 0) || G.done || G.dead) return; prof.own.trist--; G.flash = .5; Snd.play('boom2'); if (!calm) G.shake = 8;
@@ -139,7 +141,7 @@ function bossStep(e, dt) {
   if (++e.sub >= n) { e.sub = 0; e.k++; e.at = A === 'beam' ? 2.4 : 1.15; } else e.at = gap;
 }
 function bossDown() {
-  const e = G.boss; e.dead = true; G.kills++; G.earn += e.F.cash * .6 * G.pay; G.bul = []; G.done = .01; G.wreck = { type: e.type, x: e.x, y: e.y, r: e.r, t: 0 };
+  const e = G.boss; e.dead = true; G.kills++; G.body += bodyZa(e); G.earn += e.F.cash * .6 * G.pay; G.bul = []; G.done = .01; G.wreck = { type: e.type, x: e.x, y: e.y, r: e.r, t: 0 };
   for (const f of G.foes) if (!f.dead && !f.F.g && !f.boss) { f.dead = true; boom(f.x, f.y, 0); }
   radio('Cíl zničen. Vrať se na základnu.', 4); hud();
 }

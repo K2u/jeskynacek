@@ -53,15 +53,15 @@ function uiShop() {
 function finish(win) {
   const g = G; mode = 'end'; Snd.music('hangar');
   if (!win) {
-    const spare = prof.own.letoun > 0, at = prof.next + 1; prof = g.after; save();
+    const spare = prof.own.letoun > 0, at = prof.next + 1, celkem = bodu(); prof = g.after; save();
     show('mid', spare
       ? `<h2>Sestřelen</h2><p>Přesedáš do náhradního letounu. Zbraně a výbava shořely i s výdělkem ${fmt(g.earn)} z této mise. Na účtu máš ${fmt(prof.money)}.</p><button class="btn go" id="a">Do hangáru</button>`
-      : `<h2>Konec hry</h2><p>Náhradní letoun jsi neměl. ${at > 9 ? 'Smlouvu jsi splnil celou.' : 'Dostal ses k misi ' + at + ' z 9.'} ${DOMA ? 'Na další hru potřebuješ novou konzoli.' : 'Začínáš znovu od nuly.'}</p><button class="btn go" id="a">${DOMA ? 'Zpátky domů' : 'Nová hra'}</button>`);
+      : `<h2>Konec hry</h2><p>Náhradní letoun jsi neměl. ${at > 9 ? 'Smlouvu jsi splnil celou.' : 'Dostal ses k misi ' + at + ' z 9.'} Body celkem: ${fmt(celkem)}. ${DOMA ? 'Na další hru potřebuješ novou konzoli.' : 'Začínáš znovu od nuly.'}</p><button class="btn go" id="a">${DOMA ? 'Zpátky domů' : 'Nová hra'}</button>`);
     on('a', DOMA && !spare ? () => ohlas('domu') : uiHangar); return;
   }
-  const pct = Math.min(100, Math.round(g.kills / (g.total + 1) * 100)), bonus = Math.round(g.earn * pct / 400 / 100) * 100; prof.money = Math.round(prof.money + g.earn + bonus); prof.hull = Math.max(1, g.p.hull); prof.kills += g.kills;
-  const last = g.i === 8 && prof.next === 8; if (g.i === prof.next) prof.next++; prof.cur = Math.min(8, g.i + 1); save(); if (last) ohlas('konec', 9);
-  show('mid', `<h2>${last ? 'Smlouva splněna' : 'Mise splněna'}</h2>${last ? '<p>Kladivoun leží pod ledem a syndikát s ním. Nebe nad přílivem je zase volné.</p>' : ''}<dl class="tally"><dt>Zničené cíle</dt><dd>${pct} %</dd><dt>Výdělek</dt><dd>${fmt(g.earn)}</dd><dt>Bonus</dt><dd>${fmt(bonus)}</dd><dt>Stav konta</dt><dd>${fmt(prof.money)}</dd></dl><button class="btn go" id="a">${last && DOMA ? 'Zpátky domů' : 'Do hangáru'}</button>`);
+  const pct = Math.min(100, Math.round(g.kills / (g.total + 1) * 100)), bonus = Math.round(g.earn * pct / 400 / 100) * 100; prof.money = Math.round(prof.money + g.earn + bonus); prof.hull = Math.max(1, g.p.hull); prof.kills += g.kills; prof.body = bodu();
+  const last = g.i === 8 && prof.next === 8; if (g.i === prof.next) prof.next++; prof.cur = Math.min(8, g.i + 1); save(); if (last) ohlas('konec', prof.body);
+  show('mid', `<h2>${last ? 'Smlouva splněna' : 'Mise splněna'}</h2>${last ? '<p>Kladivoun leží pod ledem a syndikát s ním. Nebe nad přílivem je zase volné.</p>' : ''}<dl class="tally"><dt>Zničené cíle</dt><dd>${pct} %</dd><dt>Výdělek</dt><dd>${fmt(g.earn)}</dd><dt>Bonus</dt><dd>${fmt(bonus)}</dd><dt>Stav konta</dt><dd>${fmt(prof.money)}</dd><dt>Body celkem</dt><dd>${fmt(prof.body)}</dd></dl><button class="btn go" id="a">${last && DOMA ? 'Zpátky domů' : 'Do hangáru'}</button>`);
   on('a', last && DOMA ? () => ohlas('domu') : uiHangar);
 }
 // pointerdown místo click: click se u druhého prstu nemusí vyvolat, když první řídí
