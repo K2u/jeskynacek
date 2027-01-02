@@ -160,6 +160,33 @@ if (DEV) {
         },
       ],
     ],
+    'Domeček a okno': [
+      ...[
+        ['Ráno', 5, 5, 0],
+        ['Poledne', 5, 13, 0],
+        ['Západ slunce', 5, 21, 0],
+        ['Noc', 5, 23, 30],
+        ['Sněží', 0, 11, 0],
+      ].map(([n, m, h, min]) => [
+        n,
+        () => {
+          zkusDoba = new Date(2027, m, 1, h, min);
+          while (m === 0 && !obloha(zkusDoba).snezi) zkusDoba.setDate(zkusDoba.getDate() + 1);
+        },
+      ]),
+      [
+        'Skutečný čas',
+        () => {
+          zkusDoba = null;
+        },
+      ],
+      [
+        'Ať si něco dělá',
+        () => {
+          klid = KLID;
+        },
+      ],
+    ],
     Spánek: [
       [
         'Spát za 5 sekund',

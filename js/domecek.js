@@ -69,7 +69,7 @@ function klepDoma(x, y) {
   if (y < 46 && x > 172) return vedle(1);
   if (pokoj === 'loznice' && ((S.konzole && x > 144 && y > 88) || ((S.velka || S.velkaHra) && x < 50 && y > 60)))
     return doAct('games');
-  if (x > 58 && x < 110 && y > 60 && y < 114) {
+  if (x > postavaX - 2 && x < postavaX + 50 && y > 60 && y < 114) {
     if (!prichod && !(hlazeni && hlazeni.n < SKOK)) pohlad();
     return;
   }
@@ -106,10 +106,9 @@ function kuchyn(T) {
   ]);
   podlaha('#c9805a', '#e6c9a0');
   /* okno se záclonkou */
+  kusy([[66, 10, 44, 36, '#6e4527']]);
+  vyhled(69, 13, 38, 30);
   kusy([
-    [66, 10, 44, 36, '#6e4527'],
-    [69, 13, 38, 30, '#8fd0dc'],
-    [69, 35, 38, 8, '#6ea34d'],
     [87, 13, 2, 30, '#6e4527'],
     [69, 13, 38, 6, '#c93c22'],
     [69, 19, 7, 8, '#c93c22'],
@@ -281,7 +280,8 @@ function sipky(T) {
 /* celý obrázek doma; pet(x, y, nálada) kreslí postavičku v klidu */
 function domecek(mood, T, bob, pet) {
   const veVane = pokoj === 'koupelna' && S.care && S.care.co === 'myti';
-  let x = 60,
+  const zije = zijDoma();
+  let x = Math.round(postavaX),
     y = 64;
   POKOJE[pokoj].kresli(T);
   if (veVane) {
@@ -296,12 +296,14 @@ function domecek(mood, T, bob, pet) {
     } else prichod = null;
   }
   if (hlazeni) pohlazena(x, y, mood, T);
-  else pet(x, y, mood);
+  else pet(x, y - zije.y, zije.nalada || mood);
   if (S.clean < 50)
     for (let i = 0; i < Math.ceil((50 - S.clean) / 8); i++)
       rc(x + 10 + hash(i) * 26, y + 16 + hash(i + 9) * 24 + bob, 3, 2, '#5a3a22');
   if (S.clean < 30 && (T >> 4) % 2) (rc(x + 6, y + 2, 1, 1, '#1c101f'), rc(x + 44, y + 10, 1, 1, '#1c101f'));
   if (veVane) vana(T);
+  if (zije.chce) bublina(x, y, zije.chce);
+  motyl();
   sipky(T);
   if (hracka && ++hracka.n > 60) hracka = null;
 }

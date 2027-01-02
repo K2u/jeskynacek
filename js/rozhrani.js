@@ -147,8 +147,8 @@ function doAct(a) {
   const [k, v] = a.split(':'),
     /* když postavička teprve přichází, jiskry počkají */
     pet = c => {
-      const x = S.care && S.care.co === 'myti' ? 146 : 84;
-      setTimeout(() => burst(x, x > 84 ? 58 : 85, c, 18), prichod ? 650 : 0);
+      const vana = S.care && S.care.co === 'myti';
+      setTimeout(() => burst(vana ? 146 : Math.round(postavaX) + 24, vana ? 58 : 85, c, 18), prichod ? 650 : 0);
     };
   if (k === 'kind') {
     draft.kind = v;

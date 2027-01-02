@@ -102,7 +102,7 @@ class Art {
 function face(a, x, y, dx, m, eye = '#1c101f') {
   for (const s of [-1, 1]) {
     const X = x + s * dx - (s < 0 ? 3 : 0);
-    if (m === 'sleep' || m === 'blink') a.box(X, y + 2, 3, 1, eye);
+    if (m === 'sleep' || m === 'blink' || m === 'zivnuti') a.box(X, y + 2, 3, 1, eye);
     else if (m === 'hurt') {
       a.box(X, y, 1, 1, eye)
         .box(X + 1, y + 1, 1, 1, eye)
@@ -116,6 +116,7 @@ function face(a, x, y, dx, m, eye = '#1c101f') {
       .box(x - 3, y + 7, 1, 1, eye)
       .box(x + 2, y + 7, 1, 1, eye);
   else if (m === 'sleep') a.box(x - 1, y + 6, 2, 1, eye);
+  else if (m === 'zivnuti') a.box(x - 2, y + 5, 4, 4, eye).box(x - 1, y + 7, 2, 1, '#e0607a');
   else
     a.box(x - 3, y + 5, 1, 1, eye)
       .box(x + 2, y + 5, 1, 1, eye)
@@ -883,25 +884,7 @@ function room(night) {
     for (let x = (i % 2) * 24; x < W; x += 48) rc(x, y, 1, 10, night ? '#221833' : '#6e4527');
   }
   rc(20, 14, 46, 42, '#4a2e1a');
-  rc(23, 17, 40, 36, night ? '#1b2350' : '#8fd0dc');
-  if (night) {
-    rc(48, 21, 8, 8, '#f8eec0');
-    rc(46, 20, 6, 6, '#1b2350');
-    for (const [x, y] of [
-      [28, 22],
-      [36, 30],
-      [30, 40],
-      [54, 40],
-      [42, 24],
-    ])
-      rc(x, y, 1, 1, '#fff');
-  } else {
-    rc(23, 42, 40, 11, '#6ea34d');
-    rc(28, 39, 14, 4, '#6ea34d');
-    rc(30, 22, 12, 4, '#fff');
-    rc(33, 20, 6, 2, '#fff');
-    rc(50, 28, 9, 3, '#fff');
-  }
+  vyhled(23, 17, 40, 36);
   rc(42, 17, 2, 36, '#4a2e1a');
   rc(23, 34, 40, 2, '#4a2e1a');
   rc(17, 56, 52, 3, '#6e4527');
@@ -996,6 +979,14 @@ function zare(x, y, T) {
   }
 }
 /* pohlazení: postavička poskočí a předvede, co umí; spokojené létají srdíčka, jinak bublina ukáže, co chybí */
+/* bublina s ikonou, co postavička chce */
+function bublina(x, y, ico) {
+  rc(x + 41, y - 19, 18, 16, '#1c101f');
+  rc(x + 42, y - 18, 16, 14, '#cfe8f0');
+  rc(x + 41, y - 3, 4, 3, '#1c101f');
+  rc(x + 42, y - 4, 2, 3, '#cfe8f0');
+  G.drawImage(icoObr[ico], x + 45, y - 16);
+}
 const SKOK = 28;
 function pohlazena(x, y, m, T) {
   const h = hlazeni,
@@ -1027,11 +1018,7 @@ function pohlazena(x, y, m, T) {
       }
     }
   if (h.chce) {
-    rc(x + 41, y - 19, 18, 16, '#1c101f');
-    rc(x + 42, y - 18, 16, 14, '#cfe8f0');
-    rc(x + 41, y - 3, 4, 3, '#1c101f');
-    rc(x + 42, y - 4, 2, 3, '#cfe8f0');
-    G.drawImage(icoObr[h.chce], x + 45, y - 16);
+    bublina(x, y, h.chce);
   } else
     for (let i = 0; i < 3; i++) {
       const q = still.matches ? 0.4 : (n - i * 12) / 70;

@@ -105,7 +105,69 @@
       ck('šipka na klávesnici', H.pokoj === 'loznice');
       H.doAct('meat');
       ck('bez masa se nikam nejde', H.pokoj === 'loznice');
+      /* sama si něco dělá a ukazuje, co potřebuje */
+      const bez = n => {
+          for (let i = 0; i < n; i++) {
+            prichod = null;
+            zijDoma();
+          }
+        },
+        nech = (co, v) => {
+          H.S.hp = H.S.food = H.S.clean = H.S.joy = 100;
+          H.S.hp = maxHp(H.S);
+          H.S.played = 0;
+          if (co) H.S[co] = v;
+          H.doAct('home');
+          vyrus();
+          prichod = null;
+        };
+      if (!still.matches) {
+        for (const [co, v, kde, x] of [
+          ['food', 30, 'kuchyn', 74],
+          ['clean', 30, 'koupelna', 68],
+          ['hp', 5, 'koupelna', 36],
+          ['joy', 30, 'loznice', 60],
+          ['played', LIMIT - 2 * MIN, 'loznice', 90],
+        ]) {
+          nech(co, v);
+          const odkud = H.pokoj;
+          bez(200);
+          ck('nejdřív počká ' + co, H.pokoj === odkud);
+          bez(600);
+          ck('dojde si pro ' + co, H.pokoj === kde && Math.round(postavaX) === x && !cin);
+          const S0 = stav();
+          bez(300);
+          ck('ukazatele stojí ' + co, stav() === S0);
+        }
+        nech();
+        const videl = new Set();
+        for (let i = 0; i < 1e6 && videl.size < 8; i++) {
+          bez(1);
+          videl.add(H.pokoj);
+          if (cin) videl.add(cin.co);
+          if (postavaX < 10 || postavaX > 100) throw Error('postavička mimo ' + postavaX);
+        }
+        ck('vystřídá nápady i místnosti: ' + [...videl], videl.size === 8);
+        cin = { co: 'motyl', x: 60, konec: 470, n: 100 };
+        P('pointerdown', 5, 5);
+        ck('klepnutí ji vyruší', !cin && klid === 0);
+        nech('food', 30);
+        H.doAct('shop');
+        klid = KLID;
+        bez(50);
+        ck('v obchodě čeká', klid === KLID);
+      }
+      const ob = (m, d, h) => obloha(new Date(2027, m, d, h));
+      ck(
+        'obloha',
+        ob(5, 21, 12).doba === 'den' && ob(5, 21, 20).doba === 'den' && ob(0, 5, 18).doba === 'noc' && ob(5, 21, 23).noc,
+      );
+      ck('svítání a soumrak', ob(5, 21, 5).doba === 'rano' && ob(5, 21, 21).doba === 'vecer' && ob(0, 2, 16).doba === 'vecer');
+      ck('sníh jen v zimě', ob(0, 5, 12).zima && !ob(6, 5, 12).zima && !ob(6, 5, 12).snezi);
+      for (let h = 0; h < 24; h++)
+        for (const m of [0, 3, 6, 9]) if (!(ob(m, 9, h).p >= 0 && ob(m, 9, h).p <= 1)) ck('dráha slunce ' + m + ' ' + h, false);
       H.S.items.maso = maso;
+      H.S.played = 0;
       [H.S.hp, H.S.food, H.S.clean, H.S.joy] = pred.split(',').map(Number);
       H.doAct('home');
     }
