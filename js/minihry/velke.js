@@ -3,7 +3,9 @@
    Každá je samostatná stránka ve vlastní složce a běží v okně přes celou obrazovku, čas do spánku při ní utíká dál.
    Jedna velká konzole = jedna hra. Rozehraná zůstává v S.velkaHra, dokud neskončí, a do té doby jinou velkou spustit nejde.
    Hra dostane v adrese profil=klíč, pod kterým si má ukládat postup, a zvuk=0, když jsou zvuky vypnuté. Zpátky posílá:
-     {letoun: 'konec', mise} hned po výhře nebo prohře, mise = kolik jich hráč splnil; {letoun: 'domu'} = zavřít okno. */
+     {klíč: 'konec', mise} hned po výhře nebo prohře, mise = výsledek do rekordu; {klíč: 'domu'} = zavřít okno.
+     vysledek(m) = výsledek slovy; znovu = věta u rozehrané hry; za = kolik výsledku přidá radost jako jeden bod (jinak 1);
+     drzi:true = uložené údaje jsou rekordy a nová hra je nemaže (smažou se, až když rekord nemá ani postavička). */
 MINIHRY.letoun = {
   velka: true,
   n: 'Letoun',
@@ -12,7 +14,23 @@ MINIHRY.letoun = {
   rekord: 'best6',
   adresa: 'js/minihry/letoun/index.html',
   profil: 'srsen-',
+  vysledek: m => `splněné mise ${m} z 9`,
+  znovu: 'Nedokončená mise začne od začátku.',
   celkem: 9,
+};
+MINIHRY.komin = {
+  velka: true,
+  n: 'Komín',
+  popis: 'skákej nahoru a uteč před vodou',
+  ikona: 'konzole',
+  rekord: 'best7',
+  adresa: 'js/minihry/komin/index.html',
+  profil: 'komin-',
+  vysledek: m => `${m}. patro`,
+  znovu: 'Začne zase odspodu.',
+  celkem: 9999,
+  za: 10,
+  drzi: true,
 };
 let velkaOkno = null; // otevřená hra: {k: klíč, ram: iframe, konec: věta po dohrání}
 function spustVelkou(k) {
@@ -21,7 +39,7 @@ function spustVelkou(k) {
     S.velka--;
     S.velkaHra = k;
     try {
-      localStorage.removeItem(h.profil + KEY);
+      if (!h.drzi || !S[h.rekord]) localStorage.removeItem(h.profil + KEY);
     } catch (e) {}
   }
   const ram = document.createElement('iframe');
@@ -51,7 +69,7 @@ addEventListener('message', e => {
       mise = clamp(Math.floor(+z.mise) || 0, 0, h.celkem),
       d = reward(S, { type: o.k, score: mise });
     S.velkaHra = '';
-    o.konec = `${h.n}: splněné mise ${mise} z ${h.celkem}.${d.joy ? ` Radost +${d.joy} %.` : ''}`;
+    o.konec = `${h.n}: ${h.vysledek(mise)}.${d.joy ? ` Radost +${d.joy} %.` : ''}`;
     save();
   }
   if (z[o.k] === 'domu') {

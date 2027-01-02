@@ -189,7 +189,7 @@ function pGames() {
     ...hry.map(([k, h]) =>
       btn('play:' + k, h.n, {
         i: h.ikona,
-        s: `${h.popis}, rekord ${S[h.rekord]}${h.velka ? ` z ${h.celkem} misí. ${S.velkaHra ? 'Rozehraná hra' : 'Velká hra'}` : h.objevena ? '. Hra na konzoli' : ''}`,
+        s: `${h.popis}, rekord ${h.velka ? `${h.vysledek(S[h.rekord]).replace(/\.$/, '')}. ${S.velkaHra ? 'Rozehraná hra' : 'Velká hra'}` : S[h.rekord] + (h.objevena ? '. Hra na konzoli' : '')}`,
       }),
     ),
     '</div>',
@@ -199,9 +199,9 @@ function pGames() {
         'Vyber si, kterou chceš hrát.</p>',
       ),
     S.velkaHra
-      ? `<p><strong>Hra ${MINIHRY[S.velkaHra].n} čeká rozehraná.</strong> Nedokončená mise začne od začátku.</p>`
+      ? `<p><strong>Hra ${MINIHRY[S.velkaHra].n} čeká rozehraná.</strong> ${MINIHRY[S.velkaHra].znovu}</p>`
       : S.velka &&
-          `<p><strong>Máš ${velkeT(S.velka)}.</strong> Baterka v konzoli vystačí na jednu hru. Prohraná mise ji ukončí.</p>`,
+          `<p><strong>Máš ${velkeT(S.velka)}.</strong> Baterka v konzoli vystačí na jednu hru. Když prohraješ, hra skončí.</p>`,
     btn('home', 'Zpátky'),
   );
 }

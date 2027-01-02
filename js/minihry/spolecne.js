@@ -16,9 +16,10 @@ const jeVelka = () => Object.values(MINIHRY).some(h => h.velka);
 function reward(s, g) {
   if (!g.score) return { joy: 0, rec: false };
   const o = s.joy,
-    b = (MINIHRY[g.type] || MINIHRY.let).rekord,
+    h = MINIHRY[g.type] || MINIHRY.let,
+    b = h.rekord,
     rec = g.score > s[b];
-  s.joy = clamp(s.joy + 10 + g.score * 5, 0, 100);
+  s.joy = clamp(s.joy + 10 + Math.floor(g.score / (h.za || 1)) * 5, 0, 100);
   if (rec) s[b] = g.score;
   tire(s, 6, 0);
   return { joy: s.joy - o, rec };

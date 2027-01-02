@@ -24,6 +24,10 @@ Zatím jen zapsané, ve hře nic z toho není. Hotové věci odsud mazat.
 - [ ] Vyzkoušet na skutečném telefonu ovládání a plynulost a jestli se celá hra stihne do 30 minut.
 - [ ] V popisu 4. mise jsou „sebevražedné drony“, pro malé děti napsat jinak.
 
+## Velká hra Komín (`js/minihry/komin/`)
+
+- [ ] Vyzkoušet s dětmi a na skutečném telefonu. Jeden pád do vody stojí celou konzoli.
+
 ## Nápady na později
 
 - [ ] Stavění z kostiček v pokoji.

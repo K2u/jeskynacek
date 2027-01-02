@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Komín</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0a10;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{display:block;box-shadow:0 0 80px #000}
+html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pad{display:none}
+.touch #pad{display:block;position:fixed;inset:0;pointer-events:none;font:800 34px system-ui,sans-serif;color:#fff}
+#pad div{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));height:110px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff40;border-radius:20px;background:#ffffff14}
+#pad div.on{background:#ff8a3c80}
+#bl{left:2%;width:22%}#br{left:26%;width:22%}#bj{left:54%;width:44%;font-size:22px}
+#pad button{position:absolute;top:calc(64px + env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:12px;background:#0008;color:#fff;font:800 18px system-ui,sans-serif;pointer-events:auto}
+#bp{right:36px}#bm{right:88px}
+@media (orientation:portrait){.touch body{align-items:flex-start}}
+@media (orientation:landscape){#bl{width:13%}#br{left:16%;width:13%}#bj{left:72%;width:26%}#pad #bp{right:12px;top:12px}#pad #bm{right:64px;top:12px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="pad"><div id="bl">◀</div><div id="br">▶</div><div id="bj">SKOK</div><button id="bm" aria-label="Zvuk">♪</button><button id="bp" aria-label="Pauza">II</button></div>
+<script>
+'use strict';
+// ---------- Ladění hratelnosti (px, sekundy) ----------
+const T = {
+  gravity: 2200,
+  jumpBase: 730,      // skok z místa
+  jumpPerSpeed: 1.0,  // kolik výšky přidá rozběh
+  maxSpeed: 640,
+  accGround: 1100,
+  accAir: 950,
+  brake: 2500,        // otočení směru na zemi
+  brakeAir: 1700,
+  friction: 1500,     // puštěné klávesy na zemi
+  drag: 180,          // puštěné klávesy ve vzduchu
+  bounce: 0.96,       // zachovaná rychlost po odrazu od stěny
+  bounceMin: 110,
+  bounceGrace: 0.14,  // po odrazu chvíli ignoruj klávesu směrem do zdi
+  coyote: 0.07,
+  buffer: 0.10,
+  comboTime: 2.8,
+  startFloor: 5,      // od kterého patra začne stoupat voda
+  riseBase: 62, riseStep: 26, riseEvery: 30, riseMaxLevel: 10
+};
+const W = 520, H = 680, WALL = 28, GAP = 80, R = 15, STEP = 1 / 120;
+const THEMES = [
+  {name:'Topeniště',   wall:'#3a1d1c', line:'#281213', top:'#ff8a3c', body:'#7a3320'},
+  {name:'Cihly',       wall:'#4a2b2b', line:'#341c1e', top:'#e8b07a', body:'#8d4b3a'},
+  {name:'Měď',         wall:'#1f3a3b', line:'#152a2c', top:'#f0a56b', body:'#a0552f'},
+  {name:'Mech',        wall:'#25361f', line:'#192615', top:'#a6d34f', body:'#566b35'},
+  {name:'Světlušky',   wall:'#2b2547', line:'#1d1933', top:'#f6e36a', body:'#5d4f93'},
+  {name:'Nad střechami', wall:'#1b2947', line:'#121c33', top:'#8fc7ff', body:'#3c5c92'},
+  {name:'Hvězdy',      wall:'#15121f', line:'#0e0c16', top:'#ff9bd2', body:'#5b3560'}
+];
+const themeAt = f => THEMES[Math.min(THEMES.length - 1, Math.floor(Math.max(0, f) / 50))];
+const CHEERS = [[50,'NEZASTAVITELNÝ!','#ff6bd0'],[35,'RAKETA!','#ff7a4a'],[24,'TO HOŘÍ!','#ffb03a'],[15,'PARÁDA!','#ffe25a'],[8,'JDE TO!','#a6ec6a'],[4,'Hezky','#9fdcff']];
+
+// ---------- Stav ----------
+const S = {mode:'menu'};
+// Spuštěno z Jeskyňáčka: ?profil= odliší uložené rekordy, zvuk=0 ztlumí, konec a návrat domů se hlásí rodiči
+const PARAM = new URLSearchParams(location.search), DOMA = PARAM.get('profil');
+const ohlas = (co, mise) => { if (DOMA) parent.postMessage({komin:co, mise}, '*'); };
+const KEY = DOMA ? 'komin-' + DOMA : 'komin-best';
+let best = {floor:0, score:0, combo:0};
+try { best = Object.assign(best, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const keys = {left:false, right:false, jump:false};
+let floors = new Map(), parts = [], texts = [];
+
+function floorAt(i) {
+  if (i < 0) return null;
+  let f = floors.get(i);
+  if (!f) {
+    const inner = W - 2 * WALL;
+    let w = i % 50 === 0 ? inner : Math.max(88, 205 - i * 0.4) + Math.random() * 46 - 16;
+    f = {i, w, x: WALL + Math.random() * (inner - w)};
+    if (w === inner) f.x = WALL;
+    floors.set(i, f);
+  }
+  return f;
+}
+function reset() {
+  floors = new Map(); parts = []; texts = [];
+  Object.assign(S, {
+    x:W/2, h:0, px:W/2, ph:0, vx:0, vh:0, ground:0, last:0, top:0, face:1,
+    coyote:0, buffer:0, grace:0, graceDir:0, spin:0, pspin:0, spinV:0, squash:0,
+    cam:-90, pcam:-90, rising:false, riseT:0, level:0, time:0,
+    combo:0, jumps:0, comboT:0, bonus:0, bestCombo:0, shake:0, record:false
+  });
+}
+const score = () => S.top * 10 + S.bonus;
+function start() { reset(); S.mode = 'play'; audioInit(); }
+function potvrd() {  // start z nabídky; po konci znovu, nebo zpátky do Jeskyňáčka
+  if (S.mode === 'menu') start();
+  else if (S.mode === 'over' && performance.now() - S.overAt > (DOMA ? 900 : 400)) { if (DOMA) ohlas('domu'); else start(); }
+}
+function gameOver() {
+  endCombo();
+  S.mode = 'over'; S.overAt = performance.now(); S.shake = .4; sfx.splash();
+  S.record = score() > best.score;
+  best = {floor:Math.max(best.floor,S.top), score:Math.max(best.score,score()), combo:Math.max(best.combo,S.bestCombo)};
+  try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) {}
+  ohlas('konec', S.top);
+}
+function endCombo() {
+  if (S.jumps >= 2) {
+    S.bonus += S.combo * S.combo;
+    S.bestCombo = Math.max(S.bestCombo, S.combo);
+    const c = CHEERS.find(c => S.combo >= c[0]);
+    if (c) { texts.push({s:c[1], sub:'+' + S.combo * S.combo, col:c[2], t:0}); sfx.cheer(S.combo); }
+  }
+  S.combo = S.jumps = S.comboT = 0;
+}
+function land(i) {
+  const hit = -S.vh, d = i - S.last;
+  S.h = i * GAP; S.vh = 0; S.ground = i; S.spin = S.pspin = S.spinV = 0;
+  S.squash = Math.min(.35, hit / 3200);
+  if (hit > 300) { dust(4); sfx.land(); }
+  if (d >= 2) {
+    S.combo += d; S.jumps++; S.comboT = T.comboTime;
+    if (S.jumps >= 2) sfx.combo(S.jumps);
+  } else if (d !== 0) endCombo();
+  S.last = i;
+  if (i > S.top) {
+    if (Math.floor(i / 50) > Math.floor(S.top / 50)) texts.push({s:themeAt(i).name, sub:Math.floor(i/50)*50 + '. patro', col:'#fff', t:0});
+    S.top = i;
+  }
+  if (i >= T.startFloor) S.rising = true;
+}
+function dust(n) {
+  for (let k = 0; k < n; k++) parts.push({x:S.x + (Math.random()-.5)*20, h:S.h + 2, vx:(Math.random()-.5)*140, vh:Math.random()*90, t:0, life:.35, r:3, col:'#b9a9a0'});
+}
+const toward = (v, to, by) => v < to ? Math.min(to, v + by) : Math.max(to, v - by);
+
+// ---------- Jeden krok fyziky ----------
+function step(dt) {
+  S.px = S.x; S.ph = S.h; S.pcam = S.cam; S.pspin = S.spin;
+  S.time += dt;
+  let dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  S.grace -= dt;
+  if (S.grace > 0 && dir === S.graceDir) dir = 0;
+  const g = S.ground !== null;
+  if (dir) {
+    const turning = S.vx * dir < 0;
+    const a = turning ? (g ? T.brake : T.brakeAir) : (g ? T.accGround : T.accAir);
+    S.vx = toward(S.vx, dir * T.maxSpeed, a * dt); S.face = dir;
+  } else S.vx = toward(S.vx, 0, (g ? T.friction : T.drag) * dt);
+
+  S.x += S.vx * dt;
+  const lo = WALL + R, hi = W - WALL - R;
+  if (S.x < lo || S.x > hi) {
+    const side = S.x < lo ? -1 : 1;
+    S.x = side < 0 ? lo : hi;
+    if (S.vx * side > 0) {
+      if (Math.abs(S.vx) > T.bounceMin) {
+        S.vx *= -T.bounce; S.grace = T.bounceGrace; S.graceDir = side; S.face = -side; sfx.wall();
+        for (let k = 0; k < 5; k++) parts.push({x:S.x + side*R, h:S.h + R, vx:-side*Math.random()*160, vh:(Math.random()-.3)*200, t:0, life:.3, r:2.5, col:'#ffd27a'});
+      } else S.vx = 0;
+    }
+  }
+
+  S.buffer = keys.jump ? T.buffer : S.buffer - dt;  // držený skok = skáče pořád
+  if (g) {
+    const f = floorAt(S.ground);
+    if (S.x < f.x - R * .6 || S.x > f.x + f.w + R * .6) { S.ground = null; S.vh = 0; S.coyote = T.coyote; }
+  } else S.coyote -= dt;
+  if (S.buffer > 0 && (S.ground !== null || S.coyote > 0)) {
+    const sp = Math.abs(S.vx);
+    S.vh = T.jumpBase + sp * T.jumpPerSpeed;
+    S.ground = null; S.coyote = 0; S.buffer = 0; S.squash = -.25;
+    if (sp > 400) S.spinV = Math.sign(S.vx) * Math.PI * 2 / (2 * S.vh / T.gravity) * 2;
+    dust(3); sfx.jump(sp / T.maxSpeed);
+  }
+  if (S.ground === null) {
+    const old = S.h;
+    S.vh = Math.max(-1400, S.vh - T.gravity * dt);
+    S.h += S.vh * dt; S.spin += S.spinV * dt;
+    if (S.vh <= 0) {
+      const i = Math.floor(old / GAP + 1e-6), f = floorAt(i);
+      if (f && S.h <= i * GAP && S.x > f.x - R * .6 && S.x < f.x + f.w + R * .6) land(i);
+    }
+    if (S.spinV && Math.random() < .35) parts.push({x:S.x, h:S.h + R, vx:0, vh:-30, t:0, life:.45, r:5, col:S.jumps >= 2 ? '#ffb03a' : '#ff6a3c'});
+  }
+  S.squash *= Math.exp(-14 * dt);
+
+  if (S.comboT > 0 && (S.comboT -= dt) <= 0) endCombo();
+
+  if (S.rising) {
+    S.riseT += dt;
+    const lv = Math.min(T.riseMaxLevel, Math.floor(S.riseT / T.riseEvery));
+    if (lv > S.level) { S.level = lv; S.shake = .5; texts.push({s:'Voda zrychluje!', sub:'stupeň ' + (lv + 1), col:'#6fd3ff', t:0}); sfx.alarm(); }
+    S.cam += (T.riseBase + S.level * T.riseStep) * dt;
+  }
+  const want = S.h - H * .45;
+  if (want > S.cam) S.cam += (want - S.cam) * (1 - Math.exp(-8 * dt));
+  S.shake = Math.max(0, S.shake - dt);
+  if (S.h < S.cam - 12) gameOver();
+  const low = Math.floor(S.cam / GAP) - 4;
+  for (const k of floors.keys()) { if (k < low) floors.delete(k); else break; }
+}
+function stepFx(dt) {
+  for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.h += p.vh * dt; }
+  parts = parts.filter(p => p.t < p.life);
+  for (const t of texts) t.t += dt;
+  texts = texts.filter(t => t.t < 1.5);
+}
+
+// ---------- Zvuk (vše syntetizované) ----------
+let ac = null, master = null, muted = false, noteAt = 0, noteN = 0, deg = 0;
+function audioInit() {
+  if (ac) { ac.resume(); return; }
+  const A = globalThis.AudioContext || globalThis.webkitAudioContext;
+  if (!A) return;
+  ac = new A(); master = ac.createGain(); master.gain.value = muted ? 0 : .5; master.connect(ac.destination);
+}
+function tone(f0, f1, len, type, vol, at) {
+  if (!ac) return;
+  const t = at || ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + len);
+}
+const sfx = {
+  jump: p => tone(190 + p*90, 420 + p*520, .13 + p*.1, 'triangle', .25),
+  land: () => tone(130, 60, .07, 'sine', .25),
+  wall: () => tone(330, 150, .07, 'square', .07),
+  combo: n => tone(330 * Math.pow(2, Math.min(n,14)/12), 340 * Math.pow(2, Math.min(n,14)/12), .14, 'square', .08),
+  cheer: n => { if (ac) for (let k = 0; k < Math.min(6, 2 + n/8); k++) tone(440*Math.pow(1.19,k), 445*Math.pow(1.19,k), .2, 'triangle', .2, ac.currentTime + k*.07); },
+  alarm: () => { if (ac) for (let k = 0; k < 3; k++) tone(520, 390, .16, 'sawtooth', .08, ac.currentTime + k*.2); },
+  splash: () => { tone(400, 45, .6, 'sawtooth', .15); tone(200, 40, .8, 'sine', .3); }
+};
+const SCALE = [0,3,5,7,10,12,15,17];
+function music() {  // náhodně generovaný podkres, zrychluje s vodou
+  if (!ac || S.mode !== 'play') { noteAt = 0; return; }
+  if (!noteAt) noteAt = ac.currentTime + .05;
+  while (noteAt < ac.currentTime + .12) {
+    const len = .19 - S.level * .007, root = [0,0,-4,-2][Math.floor(noteN / 16) % 4];
+    if (noteN % 4 === 0) { const f = 73.4 * Math.pow(2, root/12); tone(f, f*.99, len*3, 'triangle', .2, noteAt); }
+    if (noteN % 2 === 0 || Math.random() < .3) {
+      deg = Math.max(0, Math.min(7, deg + Math.floor(Math.random()*5) - 2));
+      const f = 293.7 * Math.pow(2, SCALE[deg]/12); tone(f, f, len*1.4, 'sine', .07, noteAt);
+    }
+    noteN++; noteAt += len;
+  }
+}
+
+// ---------- Kreslení ----------
+const cv = document.getElementById('c'), c = cv.getContext('2d');
+let scale = 1, touch = !!(globalThis.matchMedia && matchMedia('(pointer:coarse)').matches);
+function resize() {
+  if (touch) document.documentElement.classList.add('touch');
+  const room = touch && innerHeight > innerWidth ? 140 : 0;  // na výšku nech místo pro tlačítka
+  const s = Math.min(innerWidth / W, (innerHeight - room) / H), d = Math.min(2, globalThis.devicePixelRatio || 1);
+  cv.style.width = W*s + 'px'; cv.style.height = H*s + 'px';
+  cv.width = Math.round(W*s*d); cv.height = Math.round(H*s*d); scale = cv.width / W;
+}
+addEventListener('resize', resize); resize();
+const tiles = new Map();
+function bricks(th) {  // předkreslená dlaždice pozadí
+  let t = tiles.get(th);
+  if (!t) {
+    t = document.createElement('canvas'); t.width = W; t.height = 160;
+    const b = t.getContext('2d'); b.fillStyle = th.line; b.fillRect(0, 0, W, 160);
+    for (let r = 0; r < 5; r++) for (let k = -1; k < 9; k++) {
+      b.fillStyle = th.wall; b.globalAlpha = .55 + Math.random()*.35;
+      b.fillRect(k*65 + (r%2)*32 + 1.5, r*32 + 1.5, 62, 29);
+    }
+    tiles.set(th, t);
+  }
+  return t;
+}
+function text(s, x, y, size, col, align) {
+  c.font = '800 ' + size + 'px system-ui,sans-serif'; c.textAlign = align || 'center';
+  c.lineWidth = size / 6; c.lineJoin = 'round'; c.strokeStyle = 'rgba(10,6,14,.8)';
+  c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y);
+}
+function hero(x, y, spin) {
+  const run = S.ground !== null && Math.abs(S.vx) > 30, ph = S.x * .11, hot = S.jumps >= 2;
+  c.save(); c.translate(x, y - R - 4); c.rotate(spin); c.scale(1 + S.squash, 1 - S.squash);
+  c.strokeStyle = '#e8743a'; c.lineWidth = 4; c.lineCap = 'round';
+  for (const s of [-1, 1]) {
+    const q = run ? Math.sin(ph + (s > 0 ? Math.PI : 0)) * 7 : 0;
+    c.beginPath(); c.moveTo(s*5, R - 4); c.lineTo(s*6 + q, R + 3); c.stroke();
+  }
+  const t = performance.now() * .012, fl = (hot ? 15 : 9) + Math.sin(t) * 2, lean = -S.vx * .012;
+  for (const [k, col] of [[1, '#ff6a2c'], [.55, '#ffe08a']]) {  // plamínek
+    c.fillStyle = col; c.beginPath(); c.moveTo(-7*k, -R + 3);
+    c.quadraticCurveTo(-6*k + lean*.3, -R - fl*k*.6, lean*k, -R - fl*k); c.quadraticCurveTo(7*k, -R - fl*k*.4, 7*k, -R + 3); c.fill();
+  }
+  const poly = (pts, col) => { c.fillStyle = col; c.beginPath(); for (const [u, v] of pts) c.lineTo(u, v); c.closePath(); c.fill(); };
+  poly([[-9,-15],[7,-16],[15,-6],[14,9],[5,15],[-10,14],[-15,3],[-14,-8]], hot ? '#b8401f' : '#46505f');  // hranatý uhlík
+  poly([[-9,-15],[7,-16],[2,-7],[-14,-8]], hot ? '#e8682c' : '#67758a');
+  poly([[15,-6],[14,9],[5,15],[8,2]], hot ? '#8c2c18' : '#333b48');
+  c.fillStyle = '#25c2a0'; c.fillRect(-15, 5, 30, 5);  // šála vlaje proti směru běhu
+  poly([[-S.face*12, 5], [-S.face*26, 3 + Math.sin(t)*3], [-S.face*25, 9 + Math.sin(t)*3], [-S.face*12, 10]], '#1c9a80');
+  const look = S.face * 4, ey = -3 - Math.sign(S.vh);
+  c.fillStyle = '#ffd35c'; c.fillRect(look - 7, ey - 2, 5, 4); c.fillRect(look + 2, ey - 2, 5, 4);  // žhnoucí štěrbiny očí
+  c.restore();
+}
+function draw(a, now) {
+  const cam = S.pcam + (S.cam - S.pcam) * a, x = S.px + (S.x - S.px) * a, h = S.ph + (S.h - S.ph) * a;
+  const Y = v => H - (v - cam);
+  c.setTransform(scale, 0, 0, scale, 0, 0);
+  const th = themeAt((cam + H/2) / GAP), bg = bricks(th), off = ((cam * .5) % 160 + 160) % 160;
+  for (let y = off - 160; y < H; y += 160) c.drawImage(bg, 0, y, W, 160.5);
+  c.save();
+  if (S.shake > 0) c.translate((Math.random()-.5)*8*S.shake, (Math.random()-.5)*8*S.shake);
+
+  for (let i = Math.max(0, Math.floor(cam / GAP)); i <= (cam + H) / GAP + 1; i++) {
+    const f = floorAt(i), t = themeAt(i), y = Y(i * GAP);
+    c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(f.x + 4, y + 5, f.w, 16);
+    c.fillStyle = t.body; c.beginPath(); c.roundRect(f.x, y, f.w, 16, 5); c.fill();
+    c.fillStyle = t.top; c.beginPath(); c.roundRect(f.x, y, f.w, 5, 3); c.fill();
+    if (i % 10 === 0) text(i, f.x + f.w/2, y + 25, 15, '#fff');
+  }
+  for (const side of [0, 1]) {
+    const wx = side ? W - WALL : 0;
+    c.fillStyle = th.line; c.fillRect(wx, 0, WALL, H);
+    c.fillStyle = th.body; const o = ((cam % 40) + 40) % 40;
+    for (let y = o - 40; y < H; y += 40) c.fillRect(wx + 3, y + 2, WALL - 6, 36);
+  }
+  for (const p of parts) {
+    c.globalAlpha = 1 - p.t / p.life; c.fillStyle = p.col;
+    c.beginPath(); c.arc(p.x, Y(p.h), p.r, 0, 7); c.fill();
+  }
+  c.globalAlpha = 1;
+  if (S.mode !== 'over') hero(x, Y(h), S.pspin + (S.spin - S.pspin) * a);
+
+  c.fillStyle = 'rgba(70,170,225,.75)'; c.beginPath(); c.moveTo(0, H + 10);
+  for (let wx = 0; wx <= W; wx += 10) c.lineTo(wx, H - (S.rising ? 16 : 6) + Math.sin(wx*.035 + now*.004)*4 + Math.sin(wx*.08 - now*.003)*2);
+  c.lineTo(W, H + 10); c.fill();
+  c.restore();
+
+  if (S.mode !== 'menu') {
+    text(score(), 40, 36, 26, '#fff', 'left'); text('patro ' + S.top, 40, 57, 14, '#e9d7c5', 'left');
+    text('rekord ' + best.score, W - 40, 32, 14, '#e9d7c5', 'right');
+    if (S.comboT > 0 && S.jumps >= 1) {
+      c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(40, 70, 110, 9);
+      c.fillStyle = S.jumps >= 2 ? '#ffb03a' : '#8a7794'; c.fillRect(40, 70, 110 * S.comboT / T.comboTime, 9);
+      if (S.jumps >= 2) text('kombo ' + S.combo, 40, 104, 22, '#ffb03a', 'left');
+    }
+  }
+  texts.forEach((t, k) => {
+    c.globalAlpha = Math.min(1, (1.5 - t.t) * 2.5);
+    const s = Math.min(1, .4 + t.t * 5), y = 210 + k*66 - t.t*25;
+    text(t.s, W/2, y, 38*s, t.col); text(t.sub, W/2, y + 26, 18*s, '#fff'); c.globalAlpha = 1;
+  });
+  if (S.mode === 'play') return;
+  c.fillStyle = 'rgba(10,6,14,.68)'; c.fillRect(0, 0, W, H);
+  if (S.mode === 'menu') {
+    text('KOMÍN', W/2, 190, 78, '#ff8a3c'); text('Uteč s Uhlíkem před vodou', W/2, 228, 19, '#e9d7c5');
+    (touch ? ['◀ ▶   běh (levý palec)', 'SKOK   pravý palec (lze držet)'] : ['← →  nebo  A D   běh', 'mezerník / ↑ / W   skok (lze držet)', 'P  pauza     M  zvuk']).forEach((s, k) => text(s, W/2, 300 + k*30, 17, '#fff'));
+    text('Čím rychleji běžíš, tím výš vyskočíš.', W/2, 425, 17, '#ffd27a');
+    text('Skoky přes 2 a víc pater řetěz do komba.', W/2, 450, 17, '#ffd27a');
+    text(touch ? 'Ťukni = start' : 'Mezerník = start', W/2, 530, 26, '#fff');
+  } else if (S.mode === 'pause') {
+    text('PAUZA', W/2, H/2 - 10, 54, '#fff'); text(touch ? 'Ťukni = pokračovat' : 'P = pokračovat', W/2, H/2 + 30, 20, '#e9d7c5');
+  } else {
+    text(S.record ? 'NOVÝ REKORD!' : 'Uhlík zhasl', W/2, 210, 40, S.record ? '#ffe25a' : '#6fd3ff');
+    text(score(), W/2, 300, 70, '#fff');
+    text('patro ' + S.top + '   •   nejlepší kombo ' + S.bestCombo, W/2, 345, 19, '#e9d7c5');
+    text('rekordy: ' + best.score + ' b. / patro ' + best.floor + ' / kombo ' + best.combo, W/2, 380, 16, '#e9d7c5');
+    text((touch ? 'Ťukni' : 'Mezerník') + (DOMA ? ' = zpátky domů' : ' = znovu'), W/2, 470, 26, '#fff');
+  }
+}
+
+// ---------- Ovládání a smyčka ----------
+const MAP = {ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right', Space:'jump', ArrowUp:'jump', KeyW:'jump'};
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = MAP[e.code];
+  if (k) { keys[k] = true; e.preventDefault(); }
+  if (e.repeat) return;
+  if (e.code === 'KeyM') mute();
+  if (e.code === 'KeyP' || e.code === 'Escape') { if (S.mode === 'play') S.mode = 'pause'; else if (S.mode === 'pause') S.mode = 'play'; }
+  if (e.code === 'Space' || e.code === 'Enter') potvrd();
+});
+addEventListener('keyup', e => { const k = MAP[e.code]; if (k) keys[k] = false; });
+const btn = Object.fromEntries(['bl','br','bj','bm','bp'].map(id => [id, document.getElementById(id)]));
+function mute() { muted = !muted; if (master) master.gain.value = muted ? 0 : .5; btn.bm.style.opacity = muted ? .4 : 1; }
+function suspend() { keys.left = keys.right = keys.jump = false; if (S.mode === 'play') S.mode = 'pause'; }
+if (PARAM.get('zvuk') === '0') mute();
+addEventListener('blur', suspend);
+document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
+
+// Dotyk: levá půlka = směr (palec lze přejíždět), pravá = skok
+function onTouch(e) {
+  e.preventDefault();
+  if (!touch) { touch = true; resize(); }
+  if (e.type === 'touchend' && ac) ac.resume();  // prohlížeče pouštějí zvuk až po zvednutí prstu
+  if (e.type === 'touchstart') {
+    if (e.target === btn.bm) mute();
+    else if (S.mode === 'play') { if (e.target === btn.bp) S.mode = 'pause'; }
+    else if (S.mode === 'pause') S.mode = 'play';
+    else potvrd();
+  }
+  keys.left = keys.right = keys.jump = false;
+  const split = innerWidth > innerHeight ? .15 : .25;
+  for (const t of e.touches) {
+    if (t.target === btn.bm || t.target === btn.bp) continue;
+    const u = t.clientX / innerWidth;
+    keys[u >= .5 ? 'jump' : u < split ? 'left' : 'right'] = true;
+  }
+  btn.bl.className = keys.left ? 'on' : ''; btn.br.className = keys.right ? 'on' : ''; btn.bj.className = keys.jump ? 'on' : '';
+}
+for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(n, onTouch, {passive:false});
+addEventListener('contextmenu', e => { if (touch) e.preventDefault(); });
+
+let prev = 0, acc = 0;
+function frame(now) {
+  const dt = Math.min(.1, Math.max(0, (now - prev) / 1000)); prev = now;
+  if (S.mode === 'play') {
+    acc += dt;
+    while (acc >= STEP && S.mode === 'play') { step(STEP); acc -= STEP; }
+  }
+  if (S.mode !== 'play' && S.mode !== 'pause') { acc = 0; S.px = S.x; S.ph = S.h; S.pcam = S.cam; S.shake = Math.max(0, S.shake - dt); }
+  if (S.mode !== 'pause') stepFx(dt);
+  music(); draw(acc / STEP, now);
+  requestAnimationFrame(frame);
+}
+reset(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
