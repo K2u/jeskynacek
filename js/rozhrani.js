@@ -562,7 +562,6 @@ function second() {
   last = now;
   if (!S || document.visibilityState !== 'visible') return;
   const e = tick(S, dt, now);
-  if (e === 'rano') toast('Nový den! ' + S.name + ' má zase ' + LIMIT / MIN + ' minut na hraní.');
   if (e === 'w5') toast('Za 5 minut půjde ' + S.name + ' spát.');
   if (e === 'w1') toast('Poslední minuta! Pak je čas na spánek.');
   if (e === 'sleep') {

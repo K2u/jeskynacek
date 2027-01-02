@@ -181,21 +181,15 @@ function wake(s, now) {
   s.food = Math.max(Math.min(s.food, 25), s.food - 15);
   return true;
 }
-/* Přes noc si postavička odpočine sama: je jiný den a hra aspoň po dobu spánku neběžela. */
-const presNoc = (s, now) =>
-  s.naposled > 0 && now - s.naposled >= NAP && new Date(now).toDateString() !== new Date(s.naposled).toDateString();
-/* vrací 'rano' | 'w5' | 'w1' | 'sleep' | '' */
+/* vrací 'w5' | 'w1' | 'sleep' | ''; o půlnoci začíná čas do spánku znovu */
 function tick(s, dt, now) {
-  const rano = presNoc(s, now);
+  const novyDen = s.naposled > 0 && new Date(now).toDateString() !== new Date(s.naposled).toDateString();
   s.naposled = now;
   if (s.sleep != null) {
     if (now < s.sleep) s.sleep = now;
     return '';
   }
-  if (rano) {
-    s.played = s.warn = 0;
-    return 'rano';
-  }
+  if (novyDen) s.played = s.warn = 0;
   s.played += dt;
   if (s.played >= LIMIT) {
     if (s.run && s.run.fight) return '';

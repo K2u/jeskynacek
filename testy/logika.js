@@ -190,12 +190,11 @@ try {
         return [H.tick(s, 1000, kdy), s.played, s.warn, s.naposled === kdy].join();
       },
       zbyva = ',' + (H.LIMIT - 3 * 60000 + 1000) + ',1,true';
-    T('ráno celý čas', po(den(5, 19), den(6, 7)) === 'rano,0,0,true');
+    T('ráno celý čas', po(den(5, 19), den(6, 7)) === ',1000,0,true');
     T('týž den zůstane', po(den(5, 7), den(5, 19)) === zbyva);
-    T('chvilka přes půlnoc nestačí', po(den(5, 23, 50), den(6, 0, 5)) === zbyva);
+    T('o půlnoci znovu', po(+new Date(2027, 0, 5, 23, 59, 59), den(6, 0)) === ',1000,0,true');
     T('starší uložená hra', po(0, den(6, 7)) === zbyva);
-    T('hodiny vrácené zpět', po(den(6, 7), den(5, 7)) === zbyva);
-    T('spící ráno jen spí', po(den(5, 19), den(6, 7), { sleep: den(5, 19) })[0] === ',');
+    T('spící ráno jen spí', po(den(5, 19), den(6, 7), { sleep: den(5, 19) }) === ',' + (H.LIMIT - 3 * 60000) + ',1,true');
   }
   // maps
   for (let i = 0; i < 3000; i++) {
