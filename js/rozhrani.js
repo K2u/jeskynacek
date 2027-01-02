@@ -110,6 +110,12 @@ function late() {
 }
 const R = Math.random;
 let vtip = '';
+/* vymění hlášku doma bez překreslení panelu */
+function rekni(klic) {
+  vtip = hlaska(klic, S.kind);
+  if ($('vtip')) $('vtip').textContent = vtip;
+  return vtip;
+}
 /* hlášky k souboji: než dítě odpoví a potom podle toho, jak to dopadlo */
 function vtipAct() {
   const f = S.run && S.run.fight;
@@ -183,6 +189,7 @@ function doAct(a) {
       view = 'home';
       dojdi('loznice');
       tma = false;
+      vtip = hlaska('vstavani', S.kind);
     }
   } else if (k === 'understood') {
     if (S.run && S.run.fight && S.run.fight.fb) S.run.fight.fb = null;
@@ -570,6 +577,7 @@ function second() {
   }
   if (S.sleep != null && !S.notice) {
     const l = napLeft(S, now);
+    if (beat % 20 === 19) S.sen = rekni('spanek');
     if (!l && $('nap')) render();
     else if ($('nap')) $('nap').textContent = mmss(l);
   }

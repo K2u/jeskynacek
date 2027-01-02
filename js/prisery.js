@@ -77,7 +77,7 @@ const MON = {
     n: 'Pavouk',
     hp: 26,
     atk: 8,
-    koruna: 0,
+    koruna: 19,
     kresli(a) {
       for (const s of [-1, 1])
         for (let i = 0; i < 4; i++) {

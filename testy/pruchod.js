@@ -170,6 +170,7 @@
         H.S.predvede = 2;
         bez(200);
         ck('po bossovi předvádí souboj', cin && cin.co === 'boj' && cin.patro === 2);
+        ck('hláška k tomu, co dělá', document.getElementById('vtip').textContent === vtip && !!vtip);
         vyrus();
         ck('vyrušená ho předvede znovu', H.S.predvede === 2);
         const S1 = stav();

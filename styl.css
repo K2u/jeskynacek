@@ -255,6 +255,9 @@ header .b:hover:not(:disabled) {
   font-size: 17px;
   color: #6b3f4d;
 }
+.vtip.doma {
+  min-height: 2lh;
+}
 .fb {
   padding: 12px 14px;
   background: var(--paper2);

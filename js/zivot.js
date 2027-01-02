@@ -182,6 +182,7 @@ function zijDoma() {
   }
   if (cin && (stoji || cin.co === 'motyl')) {
     const n = cin.n++;
+    if (!n && HLASKY[cin.co]) rekni(cin.co);
     if (cin.co === 'boj') bojuje(n, ven);
     else if (cin.co === 'zivnuti') ven.nalada = 'zivnuti';
     else if (cin.co === 'okno') ven.y = Math.round(Math.abs(Math.sin((n / 40) * Math.PI)) * 10);

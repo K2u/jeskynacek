@@ -28,6 +28,8 @@ const lootT = L =>
     .join(', ') || 'zatím nic';
 /* spojí kusy HTML; prázdné a nepravdivé vynechá, takže jde psát podmínka && kus */
 const html = (...kusy) => kusy.filter(Boolean).join('');
+/* doma a ve spánku se hláška mění sama; má stálé místo, aby tlačítka neposkakovala */
+const vtipDoma = h => `<p class="vtip doma" id="vtip">${esc(h)}</p>`;
 const vtipP = h => (h ? `<p class="vtip">${esc(h)}</p>` : '');
 const malusP = t => (t ? `<p class="malus">${t}</p>` : '');
 const fbBox = f =>
@@ -151,7 +153,7 @@ function pSleep() {
   const l = napLeft(S, Date.now());
   return html(
     `<h2>${esc(S.name)} spí</h2>`,
-    vtipP(S.sen),
+    vtipDoma(S.sen),
     l
       ? `<p class="q num" id="nap">${mmss(l)}</p><p>Potom půjde vzbudit. Spánek běží, i když hru zavřeš, a může trvat, jak dlouho chceš.</p>`
       : '<p>Energie je zpátky. Můžete vstávat, nebo ještě chvíli odpočívat.</p>',
@@ -166,7 +168,7 @@ function pHome() {
     mince(esc(S.name)),
     `<p>Úroveň ${S.lvl}, zkušenosti ${S.xp} z ${need(S)}. </p>`,
     malusP(malus(S)),
-    vtipP(vtip),
+    vtipDoma(vtip),
     '<div class="btns">',
     btn('feed', 'Dát kaši', { i: 'jidlo', s: 'zdarma', d: S.food >= 100 }),
     btn('meat', 'Dát maso', { i: 'maso', s: `máš ${S.items.maso}`, d: !S.items.maso || S.food >= 100 }),

@@ -320,6 +320,12 @@ try {
         if (H.HLASKY['kase-' + d].some(t => t.replace('{1}', '') === H.hlaska('kase', d).replace(/Dráček|Golem|Víla/, ''))) n++;
       T('vlastní kaše ' + d, n > 30);
     }
+    for (const q of [...Object.values(NAPADY).flat(), BOJ])
+      if (q.co !== 'jinam')
+        T(
+          'hlášky k ' + q.co,
+          ['', '-drak', '-golem', '-vila'].every(d => H.HLASKY[q.co + d]),
+        );
     for (const k in H.KINDS) for (const p of ['uvod', 'trefa', 'chyba']) T('schopnost ' + k, H.HLASKY[p + '-spec-' + k]);
     for (const k in H.MON) for (const p of ['chyba', 'trefa', 'vyhra']) T('příšera má hlášku ' + p + k, H.HLASKY[p + '-' + k]);
     T(
