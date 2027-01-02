@@ -31,7 +31,7 @@ try {
   const delala = [];
   for (let i = 0; i < 7; i++) {
     cl('Ať si něco dělá');
-    delala.push(cin && pokoj + ':' + cin.co);
+    delala.push(cin && H.pokoj + ':' + cin.co);
   }
   T('pokaždé něco jiného ' + delala, view === 'home' && !delala.includes(null) && new Set(delala).size === 7);
   cl('1. patro: příšera');

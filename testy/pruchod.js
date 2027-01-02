@@ -38,6 +38,7 @@
     {
       const c = document.getElementById('cv'),
         klep = (x, y) => {
+          dojdi();
           const b = c.getBoundingClientRect();
           c.dispatchEvent(
             new MouseEvent('click', {
@@ -50,7 +51,6 @@
         stav = () => [H.S.hp, H.S.food, H.S.clean, H.S.joy].join(),
         pred = stav();
       ck('mytí vede do koupelny', H.pokoj === 'koupelna');
-      prichod = null;
       klep(70, 30);
       ck('vedle postavičky nic', !H.hlazeni);
       klep(84, 90);
@@ -77,7 +77,7 @@
       ck('při úloze se nechodí', H.pokoj === 'koupelna');
       H.doAct('home');
       klep(6, 30);
-      ck('šipka do ložnice', H.pokoj === 'loznice' && !!prichod);
+      ck('šipka do ložnice', H.pokoj === 'loznice' && odchod.smer === -1);
       klep(158, 20);
       ck('lampička zhasne', H.tma);
       klep(158, 20);
@@ -88,7 +88,6 @@
       P('pointerup', 190, 110);
       ck('přejetí do kuchyně', H.pokoj === 'kuchyn');
       klep(84, 90);
-      prichod = null;
       ck('klik po přejetí se nepočítá', !H.hlazeni);
       P('pointerdown', 100, 100);
       P('pointerup', 110, 190);
@@ -108,7 +107,7 @@
       /* sama si něco dělá a ukazuje, co potřebuje */
       const bez = n => {
           for (let i = 0; i < n; i++) {
-            prichod = null;
+            if (odchod || prichod) dojdi();
             zijDoma();
           }
         },
@@ -119,9 +118,31 @@
           if (co) H.S[co] = v;
           H.doAct('home');
           vyrus();
-          prichod = null;
+          dojdi();
         };
       if (!still.matches) {
+        /* do jiné místnosti doskáče: ven pravým krajem, dovnitř zleva */
+        nech('food', 50);
+        dojdi('loznice');
+        H.S.food = 50;
+        H.doAct('feed');
+        ck('nejdřív je vidět stará místnost', pokoj === 'loznice' && H.pokoj === 'kuchyn' && H.S.food === 75);
+        const xs = [];
+        for (let i = 0; i < 300 && (odchod || prichod); i++) {
+          draw(0);
+          xs.push([pokoj, postavaX]);
+        }
+        const zmena = xs.findIndex(q => q[0] === 'kuchyn');
+        ck('odskáče vlevo ven ' + zmena, zmena > 30 && zmena < 90 && xs[zmena - 1][1] < -40);
+        ck('přiskáče zprava ' + xs.length, xs[zmena][1] === 192 && xs.at(-1)[1] === 60 && xs.length < 180 && !poPrichodu);
+        vedle(1);
+        for (let i = 0; i < 20; i++) draw(0);
+        vedle(-1);
+        ck('cestou si to rozmyslí', !odchod && prichod && H.pokoj === 'kuchyn');
+        vedle(1);
+        vedle(1);
+        for (let i = 0; i < 300 && (odchod || prichod); i++) draw(0);
+        ck('dvě šipky hned po sobě', pokoj === 'koupelna' && postavaX === 60);
         for (const [co, v, kde, x] of [
           ['food', 30, 'kuchyn', 74],
           ['clean', 30, 'koupelna', 68],

@@ -148,7 +148,9 @@ function doAct(a) {
     /* když postavička teprve přichází, jiskry počkají */
     pet = c => {
       const vana = S.care && S.care.co === 'myti';
-      setTimeout(() => burst(vana ? 146 : Math.round(postavaX) + 24, vana ? 58 : 85, c, 18), prichod ? 650 : 0);
+      const jiskry = () => burst(vana ? 146 : Math.round(postavaX) + 24, vana ? 58 : 85, c, 18);
+      if (odchod || prichod) poPrichodu = jiskry;
+      else jiskry();
     };
   if (k === 'kind') {
     draft.kind = v;
@@ -159,7 +161,7 @@ function doAct(a) {
     const o = draft.carry || 0;
     S = fresh((draft.name.trim() || KINDS[draft.kind].n).slice(0, 14), draft.kind);
     S.played = o;
-    pokoj = 'loznice';
+    dojdi('loznice');
     draft = { name: '', kind: 'drak' };
     try {
       localStorage.removeItem(KEY + '-draft');
@@ -186,7 +188,7 @@ function doAct(a) {
     if (wake(S, Date.now())) {
       snd('win');
       view = 'home';
-      pokoj = 'loznice';
+      dojdi('loznice');
       tma = false;
     }
   } else if (k === 'understood') {
@@ -280,7 +282,7 @@ function doAct(a) {
   } else if (k === 'run') {
     if (!canGo(S) && +v <= S.floor && !S.run) {
       S.run = makeRun(+v, R);
-      pokoj = 'loznice';
+      dojdi('loznice');
       tma = false;
       msg = '';
       view = 'home';
@@ -617,7 +619,7 @@ window.HRA = {
   hlaska,
   potreba,
   get pokoj() {
-    return pokoj;
+    return kamJde();
   },
   get tma() {
     return tma;

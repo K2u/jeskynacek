@@ -28,10 +28,14 @@ const POKOJE = {
     ],
   },
 };
-const PORADI = Object.keys(POKOJE);
+const PORADI = Object.keys(POKOJE),
+  KROK = 2.2, // o kolik postavička poskočí za snímek, přes půl pokoje jí to trvá asi vteřinu
+  SKOK_DELKA = 27;
 let pokoj = 'loznice',
   tma = false, // zhasnutá lampička v ložnici
-  prichod = null, // postavička přichází: {od: -1 zleva | 1 zprava, n: kolikátý snímek}
+  odchod = null, // postavička skáče z pokoje ven: {kam: pokoj, smer: -1 doleva | 1 doprava}
+  prichod = false, // přiskakuje z kraje na své místo
+  poPrichodu = null, // co se má stát, až dojde (jiskry po jídle)
   hracka = null; // hýbe se: {co, n}
 const HRACKY = {
   lampa() {
@@ -42,15 +46,48 @@ const HRACKY = {
   kachna: () => snd('pip'),
 };
 const doma = () => !!S && !game && !velkaOkno && !S.run && !S.notice && S.sleep == null;
+/* kde postavička je, nebo kam zrovna jde */
+const kamJde = () => (odchod ? odchod.kam : pokoj);
+/* pošle postavičku do pokoje: doskáče k okraji, pak se změní obrázek a z druhé strany přiskáče */
 function jdi(k) {
-  if (k === pokoj) return;
-  prichod = { od: PORADI.indexOf(k) > PORADI.indexOf(pokoj) ? -1 : 1, n: 0 };
-  pokoj = k;
-  hlazeni = hracka = null;
+  if (k === kamJde()) return;
+  hlazeni = hracka = poPrichodu = null;
+  prichod = k === pokoj; // rozmyslela si to cestou ven, jen se vrátí
+  odchod = prichod ? null : { kam: k, smer: PORADI.indexOf(k) > PORADI.indexOf(pokoj) ? 1 : -1 };
+  if (still.matches) dojdi();
+}
+/* rovnou na místě, bez skákání */
+function dojdi(k = kamJde()) {
+  pokoj = postavaKde = k;
+  odchod = null;
+  prichod = false;
+  postavaX = STRED;
+}
+/* jeden snímek cesty, vrací výšku skoku */
+function skacDal(cil) {
+  if (odchod) {
+    postavaX += odchod.smer * KROK;
+    if (postavaX <= -48 || postavaX >= W) {
+      pokoj = postavaKde = odchod.kam;
+      postavaX = odchod.smer > 0 ? -48 : W;
+      odchod = null;
+      prichod = true;
+    }
+  } else {
+    const d = cil - postavaX;
+    postavaX = Math.abs(d) <= KROK ? cil : postavaX + Math.sign(d) * KROK;
+    if (postavaX === cil) {
+      prichod = false;
+      if (poPrichodu) poPrichodu();
+      poPrichodu = null;
+      return 0;
+    }
+  }
+  return Math.round(Math.abs(Math.sin((postavaX / SKOK_DELKA) * Math.PI)) * 9);
 }
 /* o pokoj vedle: -1 doleva, 1 doprava */
 function vedle(d) {
-  const k = PORADI[PORADI.indexOf(pokoj) + d];
+  const k = PORADI[PORADI.indexOf(kamJde()) + d];
   if (!k) return;
   jdi(k);
   snd('click');
@@ -70,7 +107,7 @@ function klepDoma(x, y) {
   if (pokoj === 'loznice' && ((S.konzole && x > 144 && y > 88) || ((S.velka || S.velkaHra) && x < 50 && y > 60)))
     return doAct('games');
   if (x > postavaX - 2 && x < postavaX + 50 && y > 60 && y < 114) {
-    if (!prichod && !(hlazeni && hlazeni.n < SKOK)) pohlad();
+    if (!odchod && !prichod && !(hlazeni && hlazeni.n < SKOK)) pohlad();
     return;
   }
   const v = POKOJE[pokoj].veci.find(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
@@ -279,21 +316,16 @@ function sipky(T) {
 }
 /* celý obrázek doma; pet(x, y, nálada) kreslí postavičku v klidu */
 function domecek(mood, T, bob, pet) {
-  const veVane = pokoj === 'koupelna' && S.care && S.care.co === 'myti';
-  const zije = zijDoma();
+  const myti = pokoj === 'koupelna' && S.care && S.care.co === 'myti',
+    skok = odchod || prichod ? skacDal(myti ? 92 : STRED) : 0,
+    veVane = myti && !odchod && !prichod,
+    zije = zijDoma();
   let x = Math.round(postavaX),
-    y = 64;
+    y = 64 - skok;
   POKOJE[pokoj].kresli(T);
   if (veVane) {
-    prichod = null;
     x = 122;
     y = 36;
-  } else if (prichod) {
-    const p = still.matches ? 1 : prichod.n++ / 40;
-    if (p < 1) {
-      x = Math.round(x + prichod.od * 130 * (1 - p));
-      y -= Math.round(Math.abs(Math.sin(p * Math.PI * 4)) * 7);
-    } else prichod = null;
   }
   if (hlazeni) pohlazena(x, y, mood, T);
   else pet(x, y - zije.y, zije.nalada || mood);

@@ -131,7 +131,7 @@ function zijDoma() {
     postavaKde = pokoj;
     postavaX = STRED;
   }
-  if (!doma() || view !== 'home' || S.care || hlazeni || prichod || $('dlg').open) return ven;
+  if (!doma() || view !== 'home' || S.care || hlazeni || odchod || prichod || $('dlg').open) return ven;
   klid++;
   const chce = chceDoma(),
     [kde, misto] = MISTA[chce] || [pokoj, STRED];
