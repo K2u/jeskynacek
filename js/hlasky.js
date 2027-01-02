@@ -767,6 +767,7 @@ const HLASKY = {
     '{1} jí kaši s plnou pusou a prská kolem.',
   ],
   'kase-drak': [
+    '{1} si pomlaskává, kaše ze síry a popela je moc dobrá.',
     '{1} se pouští do kaše z horké lávy. Mňam!',
     '{1} si do kaše nasypal uhlí a hlasitě chroupe.',
     '{1} jí pálivou kaši a z uší mu jde kouř.',
