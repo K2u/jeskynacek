@@ -28,6 +28,10 @@ Zatím jen zapsané, ve hře nic z toho není. Hotové věci odsud mazat.
 
 - [ ] Vyzkoušet s dětmi a na skutečném telefonu. Na jednu konzoli je 10 pokusů (`POKUSU`).
 
+## Velká hra Runa (`js/minihry/runa/`)
+
+- [ ] Vyzkoušet s dětmi a na skutečném telefonu, hlavně obtížnost (4 srdce, 3 životy navíc) a jestli se kolo stihne do spánku.
+
 ## Nápady na později
 
 - [ ] Stavění z kostiček v pokoji.

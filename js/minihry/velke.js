@@ -6,7 +6,8 @@
      {klíč: 'konec', mise} hned po výhře nebo prohře, mise = výsledek do rekordu; {klíč: 'domu'} = zavřít okno.
      vysledek(m) = výsledek slovy; znovu = věta u rozehrané hry; za = kolik výsledku přidá radost jako jeden bod (jinak 1);
      drzi:true = uložené údaje jsou rekordy a nová hra je nemaže (smažou se, až když rekord nemá ani postavička);
-     postava:true = hra dostane v adrese za # obrázek postavičky. */
+     postava:true = hra dostane v adrese za # obrázek postavičky; postava:'vyrazy' = zmenšený ve čtyřech výrazech vedle sebe
+     a navíc kdo=druh postavičky. */
 MINIHRY.letoun = {
   velka: true,
   n: 'Letoun',
@@ -35,6 +36,28 @@ MINIHRY.vez = {
   drzi: true,
   postava: true,
 };
+MINIHRY.runa = {
+  velka: true,
+  n: 'Runa',
+  popis: 'skákej, sbírej jídlo a poraz bosse ve třech kolech',
+  ikona: 'konzole',
+  rekord: 'best8',
+  adresa: 'js/minihry/runa/index.html',
+  profil: 'runa-',
+  vysledek: m => pl(m, 'bod', 'body', 'bodů'),
+  znovu: 'Pokračuješ od posledního ohně.',
+  celkem: 9999999,
+  za: 2000,
+  postava: 'vyrazy',
+};
+function vyrazy() {
+  const o = ['ok', 'blink', 'hurt', 'zivnuti'].map(m => mini(S.kind, m)),
+    c = document.createElement('canvas');
+  c.width = o[0].width * o.length;
+  c.height = o[0].height;
+  o.forEach((q, i) => c.getContext('2d').drawImage(q, i * q.width, 0));
+  return c;
+}
 let velkaOkno = null; // otevřená hra: {k: klíč, ram: iframe, konec: věta po dohrání}
 function spustVelkou(k) {
   const h = MINIHRY[k];
@@ -47,7 +70,8 @@ function spustVelkou(k) {
   }
   const ram = document.createElement('iframe');
   ram.title = h.n;
-  ram.src = `${h.adresa}?profil=${KEY}${S.sound ? '' : '&zvuk=0'}${h.postava ? '#' + petArt(S.kind, 'ok', S.promena).toDataURL() : ''}`;
+  const obr = h.postava && (h.postava === 'vyrazy' ? vyrazy() : petArt(S.kind, 'ok', S.promena));
+  ram.src = `${h.adresa}?profil=${KEY}&kdo=${S.kind}${S.sound ? '' : '&zvuk=0'}${obr ? '#' + obr.toDataURL() : ''}`;
   ram.onload = () => ram.focus();
   $('velkaNazev').textContent = h.n;
   $('velka').append(ram);

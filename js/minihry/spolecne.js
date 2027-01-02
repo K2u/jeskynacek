@@ -28,13 +28,13 @@ function reward(s, g) {
 let game = null,
   gAcc = 0,
   gLast = 0;
-const mini = k => {
+const mini = (k, m = 'ok') => {
   const s = S.promena;
   return (
-    cache['m' + k + s] ||
-    (cache['m' + k + s] = (() => {
+    cache['m' + k + s + m] ||
+    (cache['m' + k + s + m] = (() => {
       const a = new Art(0.62);
-      PET[k](a, 'ok', s);
+      PET[k](a, m, s);
       return a.done();
     })())
   );

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#120e18">
+<title>Runa</title>
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+<canvas id="game" width="384" height="216" aria-label="Plošinová hra Runa"></canvas>
+<div id="touch">
+  <div id="stick" aria-label="Joystick"><i></i></div>
+  <div class="act">
+    <button data-k="KeyC" class="thr">Kámen</button>
+    <button data-k="ArrowUp" class="jump">Skok</button>
+    <button data-k="Space" class="hit">Palice</button>
+  </div>
+</div>
+<div id="sys">
+  <button data-a="pause" aria-label="Pauza">II</button>
+  <button data-a="mute" aria-label="Zvuk">♪</button>
+  <button data-a="full" aria-label="Celá obrazovka">⛶</button>
+</div>
+<script src="js/art.js?v=6"></script>
+<script src="js/audio.js?v=6"></script>
+<script src="js/level.js?v=6"></script>
+<script src="js/level2.js?v=6"></script>
+<script src="js/level3.js?v=6"></script>
+<script src="js/game.js?v=6"></script>
+</body>
+</html>

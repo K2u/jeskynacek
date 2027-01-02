@@ -248,12 +248,13 @@ try {
       }
       return c;
     };
-    const { letoun, vez } = H.MINIHRY;
+    const { letoun, vez, runa } = H.MINIHRY;
     delete H.MINIHRY.letoun;
     delete H.MINIHRY.vez;
+    delete H.MINIHRY.runa;
     const b = souboj(5, 'boss');
     T('bez velké hry bez výběru', !b.notice.vyber && b.konzole === 1 && !b.velka && !kolik(4, 800).velka);
-    Object.assign(H.MINIHRY, { letoun, vez });
+    Object.assign(H.MINIHRY, { letoun, vez, runa });
     T('2. patro bez výběru', souboj(2, 'boss').konzole === 1);
     for (const fl of [3, 4, 5])
       for (const co of ['konzole', 'velka']) {
@@ -321,6 +322,19 @@ try {
       T('věž: patro a radost', H.S.velkaHra === '' && H.S.best7 === 37 && H.S.best6 === 1620 && H.S.joy === 45);
       zprava({ vez: 'domu' });
       T('věž: výsledek', /37\. patro\. Radost/.test(document.getElementById('toast').textContent));
+      /* Runa: dostane druh postavičky a obrázek se čtyřmi výrazy, výsledkem je skóre */
+      H.S.velka = 1;
+      H.S.joy = 20;
+      H.doAct('play:runa');
+      T(
+        'runa: postavička',
+        okno()
+          .querySelector('iframe')
+          .src.includes('&kdo=' + H.S.kind) && vyrazy().width === vyrazy().height * 4,
+      );
+      zprava({ runa: 'konec', mise: 4100 });
+      T('runa: skóre a radost', H.S.velkaHra === '' && H.S.best8 === 4100 && H.S.joy === 40);
+      zprava({ runa: 'domu' });
       T('neznámá rozehraná', H.validate({ ...JSON.parse(JSON.stringify(H.S)), velkaHra: 'nic' }).velkaHra === '');
     }
     H.S = null;
