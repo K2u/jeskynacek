@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Komín</title>
+<title>Věž</title>
 <style>
 html,body{margin:0;height:100%;background:#0d0a10;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center}
@@ -48,7 +48,7 @@ const T = {
 };
 const W = 520, H = 680, WALL = 28, GAP = 80, R = 15, STEP = 1 / 120;
 const THEMES = [
-  {name:'Topeniště',   wall:'#3a1d1c', line:'#281213', top:'#ff8a3c', body:'#7a3320'},
+  {name:'Sklepení',   wall:'#3a1d1c', line:'#281213', top:'#ff8a3c', body:'#7a3320'},
   {name:'Cihly',       wall:'#4a2b2b', line:'#341c1e', top:'#e8b07a', body:'#8d4b3a'},
   {name:'Měď',         wall:'#1f3a3b', line:'#152a2c', top:'#f0a56b', body:'#a0552f'},
   {name:'Mech',        wall:'#25361f', line:'#192615', top:'#a6d34f', body:'#566b35'},
@@ -61,11 +61,15 @@ const CHEERS = [[50,'NEZASTAVITELNÝ!','#ff6bd0'],[35,'RAKETA!','#ff7a4a'],[24,'
 
 // ---------- Stav ----------
 const S = {mode:'menu'};
-// Spuštěno z Jeskyňáčka: ?profil= odliší uložené rekordy, zvuk=0 ztlumí, konec a návrat domů se hlásí rodiči
+// Spuštěno z Jeskyňáčka: ?profil= odliší uložené rekordy, zvuk=0 ztlumí, za # je obrázek postavičky, konec a návrat domů se hlásí rodiči
 const PARAM = new URLSearchParams(location.search), DOMA = PARAM.get('profil');
-const ohlas = (co, mise) => { if (DOMA) parent.postMessage({komin:co, mise}, '*'); };
-const KEY = DOMA ? 'komin-' + DOMA : 'komin-best';
-let best = {floor:0, score:0, combo:0};
+const ohlas = (co, mise) => { if (DOMA) parent.postMessage({vez:co, mise}, '*'); };
+const KEY = DOMA ? 'vez-' + DOMA : 'vez-best';
+const POKUSU = 10;  // na jednu konzoli; samostatně spuštěná hra je nepočítá
+const pokusy = n => n + (n === 1 ? ' pokus' : n < 5 ? ' pokusy' : ' pokusů');
+const postava = new Image();
+if (location.hash.startsWith('#data:image/png')) postava.src = location.hash.slice(1);
+let best = {floor:0, score:0, combo:0, pokusy:POKUSU, tady:0};  // tady = nejvyšší patro na této konzoli
 try { best = Object.assign(best, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const keys = {left:false, right:false, jump:false};
 let floors = new Map(), parts = [], texts = [];
@@ -95,15 +99,18 @@ const score = () => S.top * 10 + S.bonus;
 function start() { reset(); S.mode = 'play'; audioInit(); }
 function potvrd() {  // start z nabídky; po konci znovu, nebo zpátky do Jeskyňáčka
   if (S.mode === 'menu') start();
-  else if (S.mode === 'over' && performance.now() - S.overAt > (DOMA ? 900 : 400)) { if (DOMA) ohlas('domu'); else start(); }
+  else if (S.mode === 'over' && performance.now() - S.overAt > (S.konec ? 900 : 400)) { if (S.konec) ohlas('domu'); else start(); }
 }
 function gameOver() {
   endCombo();
   S.mode = 'over'; S.overAt = performance.now(); S.shake = .4; sfx.splash();
   S.record = score() > best.score;
-  best = {floor:Math.max(best.floor,S.top), score:Math.max(best.score,score()), combo:Math.max(best.combo,S.bestCombo)};
+  const tady = Math.max(best.tady, S.top), zbyva = best.pokusy - 1;
+  S.konec = DOMA && zbyva < 1;
+  best = {floor:Math.max(best.floor,S.top), score:Math.max(best.score,score()), combo:Math.max(best.combo,S.bestCombo),
+    pokusy:S.konec || !DOMA ? POKUSU : zbyva, tady:S.konec ? 0 : tady};
   try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) {}
-  ohlas('konec', S.top);
+  if (S.konec) ohlas('konec', tady);
 }
 function endCombo() {
   if (S.jumps >= 2) {
@@ -278,26 +285,12 @@ function text(s, x, y, size, col, align) {
   c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y);
 }
 function hero(x, y, spin) {
-  const run = S.ground !== null && Math.abs(S.vx) > 30, ph = S.x * .11, hot = S.jumps >= 2;
-  c.save(); c.translate(x, y - R - 4); c.rotate(spin); c.scale(1 + S.squash, 1 - S.squash);
-  c.strokeStyle = '#e8743a'; c.lineWidth = 4; c.lineCap = 'round';
-  for (const s of [-1, 1]) {
-    const q = run ? Math.sin(ph + (s > 0 ? Math.PI : 0)) * 7 : 0;
-    c.beginPath(); c.moveTo(s*5, R - 4); c.lineTo(s*6 + q, R + 3); c.stroke();
-  }
-  const t = performance.now() * .012, fl = (hot ? 15 : 9) + Math.sin(t) * 2, lean = -S.vx * .012;
-  for (const [k, col] of [[1, '#ff6a2c'], [.55, '#ffe08a']]) {  // plamínek
-    c.fillStyle = col; c.beginPath(); c.moveTo(-7*k, -R + 3);
-    c.quadraticCurveTo(-6*k + lean*.3, -R - fl*k*.6, lean*k, -R - fl*k); c.quadraticCurveTo(7*k, -R - fl*k*.4, 7*k, -R + 3); c.fill();
-  }
-  const poly = (pts, col) => { c.fillStyle = col; c.beginPath(); for (const [u, v] of pts) c.lineTo(u, v); c.closePath(); c.fill(); };
-  poly([[-9,-15],[7,-16],[15,-6],[14,9],[5,15],[-10,14],[-15,3],[-14,-8]], hot ? '#b8401f' : '#46505f');  // hranatý uhlík
-  poly([[-9,-15],[7,-16],[2,-7],[-14,-8]], hot ? '#e8682c' : '#67758a');
-  poly([[15,-6],[14,9],[5,15],[8,2]], hot ? '#8c2c18' : '#333b48');
-  c.fillStyle = '#25c2a0'; c.fillRect(-15, 5, 30, 5);  // šála vlaje proti směru běhu
-  poly([[-S.face*12, 5], [-S.face*26, 3 + Math.sin(t)*3], [-S.face*25, 9 + Math.sin(t)*3], [-S.face*12, 10]], '#1c9a80');
-  const look = S.face * 4, ey = -3 - Math.sign(S.vh);
-  c.fillStyle = '#ffd35c'; c.fillRect(look - 7, ey - 2, 5, 4); c.fillRect(look + 2, ey - 2, 5, 4);  // žhnoucí štěrbiny očí
+  c.save(); c.translate(x, y); c.scale(1 + S.squash, 1 - S.squash);
+  if (postava.width) {
+    const v = postava.width, krok = S.ground !== null && Math.abs(S.vx) > 30 ? Math.abs(Math.sin(S.x * .11)) * 4 : 0;
+    c.translate(0, -v / 2 - krok); c.rotate(spin); c.scale(S.face, 1);
+    c.imageSmoothingEnabled = false; c.drawImage(postava, -v / 2, -v / 2 + 1);
+  } else { c.fillStyle = '#ffd35c'; c.beginPath(); c.arc(0, -R, R, 0, 7); c.fill(); }  // samostatně spuštěná hra postavičku nedostane
   c.restore();
 }
 function draw(a, now) {
@@ -337,6 +330,7 @@ function draw(a, now) {
   if (S.mode !== 'menu') {
     text(score(), 40, 36, 26, '#fff', 'left'); text('patro ' + S.top, 40, 57, 14, '#e9d7c5', 'left');
     text('rekord ' + best.score, W - 40, 32, 14, '#e9d7c5', 'right');
+    if (DOMA && S.mode !== 'over') text('zbývá ' + pokusy(best.pokusy), W - 40, 54, 16, '#ffd27a', 'right');
     if (S.comboT > 0 && S.jumps >= 1) {
       c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(40, 70, 110, 9);
       c.fillStyle = S.jumps >= 2 ? '#ffb03a' : '#8a7794'; c.fillRect(40, 70, 110 * S.comboT / T.comboTime, 9);
@@ -351,19 +345,21 @@ function draw(a, now) {
   if (S.mode === 'play') return;
   c.fillStyle = 'rgba(10,6,14,.68)'; c.fillRect(0, 0, W, H);
   if (S.mode === 'menu') {
-    text('KOMÍN', W/2, 190, 78, '#ff8a3c'); text('Uteč s Uhlíkem před vodou', W/2, 228, 19, '#e9d7c5');
+    text('VĚŽ', W/2, 190, 78, '#ff8a3c'); text('Uteč před vodou', W/2, 228, 19, '#e9d7c5');
     (touch ? ['◀ ▶   běh (levý palec)', 'SKOK   pravý palec (lze držet)'] : ['← →  nebo  A D   běh', 'mezerník / ↑ / W   skok (lze držet)', 'P  pauza     M  zvuk']).forEach((s, k) => text(s, W/2, 300 + k*30, 17, '#fff'));
     text('Čím rychleji běžíš, tím výš vyskočíš.', W/2, 425, 17, '#ffd27a');
     text('Skoky přes 2 a víc pater řetěz do komba.', W/2, 450, 17, '#ffd27a');
+    if (DOMA) text('Máš ' + pokusy(best.pokusy) + '.', W/2, 485, 20, '#fff');
     text(touch ? 'Ťukni = start' : 'Mezerník = start', W/2, 530, 26, '#fff');
   } else if (S.mode === 'pause') {
     text('PAUZA', W/2, H/2 - 10, 54, '#fff'); text(touch ? 'Ťukni = pokračovat' : 'P = pokračovat', W/2, H/2 + 30, 20, '#e9d7c5');
   } else {
-    text(S.record ? 'NOVÝ REKORD!' : 'Uhlík zhasl', W/2, 210, 40, S.record ? '#ffe25a' : '#6fd3ff');
+    text(S.record ? 'NOVÝ REKORD!' : 'Šplouch!', W/2, 210, 40, S.record ? '#ffe25a' : '#6fd3ff');
     text(score(), W/2, 300, 70, '#fff');
     text('patro ' + S.top + '   •   nejlepší kombo ' + S.bestCombo, W/2, 345, 19, '#e9d7c5');
     text('rekordy: ' + best.score + ' b. / patro ' + best.floor + ' / kombo ' + best.combo, W/2, 380, 16, '#e9d7c5');
-    text((touch ? 'Ťukni' : 'Mezerník') + (DOMA ? ' = zpátky domů' : ' = znovu'), W/2, 470, 26, '#fff');
+    if (DOMA) text(S.konec ? 'To byl poslední pokus.' : 'Ještě máš ' + pokusy(best.pokusy) + '.', W/2, 425, 20, '#ffd27a');
+    text((touch ? 'Ťukni' : 'Mezerník') + (S.konec ? ' = zpátky domů' : ' = znovu'), W/2, 470, 26, '#fff');
   }
 }
 

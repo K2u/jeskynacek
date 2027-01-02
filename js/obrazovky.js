@@ -200,8 +200,7 @@ function pGames() {
       ),
     S.velkaHra
       ? `<p><strong>Hra ${MINIHRY[S.velkaHra].n} čeká rozehraná.</strong> ${MINIHRY[S.velkaHra].znovu}</p>`
-      : S.velka &&
-          `<p><strong>Máš ${velkeT(S.velka)}.</strong> Baterka v konzoli vystačí na jednu hru. Když prohraješ, hra skončí.</p>`,
+      : S.velka && `<p><strong>Máš ${velkeT(S.velka)}.</strong> Baterka v konzoli vystačí na jednu hru.</p>`,
     btn('home', 'Zpátky'),
   );
 }

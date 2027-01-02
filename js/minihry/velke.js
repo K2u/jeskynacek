@@ -5,7 +5,8 @@
    Hra dostane v adrese profil=klíč, pod kterým si má ukládat postup, a zvuk=0, když jsou zvuky vypnuté. Zpátky posílá:
      {klíč: 'konec', mise} hned po výhře nebo prohře, mise = výsledek do rekordu; {klíč: 'domu'} = zavřít okno.
      vysledek(m) = výsledek slovy; znovu = věta u rozehrané hry; za = kolik výsledku přidá radost jako jeden bod (jinak 1);
-     drzi:true = uložené údaje jsou rekordy a nová hra je nemaže (smažou se, až když rekord nemá ani postavička). */
+     drzi:true = uložené údaje jsou rekordy a nová hra je nemaže (smažou se, až když rekord nemá ani postavička);
+     postava:true = hra dostane v adrese za # obrázek postavičky. */
 MINIHRY.letoun = {
   velka: true,
   n: 'Letoun',
@@ -18,19 +19,20 @@ MINIHRY.letoun = {
   znovu: 'Nedokončená mise začne od začátku.',
   celkem: 9,
 };
-MINIHRY.komin = {
+MINIHRY.vez = {
   velka: true,
-  n: 'Komín',
-  popis: 'skákej nahoru a uteč před vodou',
+  n: 'Věž',
+  popis: 'skákej nahoru a uteč před vodou, na jednu konzoli 10 pokusů',
   ikona: 'konzole',
   rekord: 'best7',
-  adresa: 'js/minihry/komin/index.html',
-  profil: 'komin-',
+  adresa: 'js/minihry/vez/index.html',
+  profil: 'vez-',
   vysledek: m => `${m}. patro`,
-  znovu: 'Začne zase odspodu.',
+  znovu: 'Zbylé pokusy ti zůstaly.',
   celkem: 9999,
   za: 10,
   drzi: true,
+  postava: true,
 };
 let velkaOkno = null; // otevřená hra: {k: klíč, ram: iframe, konec: věta po dohrání}
 function spustVelkou(k) {
@@ -44,7 +46,7 @@ function spustVelkou(k) {
   }
   const ram = document.createElement('iframe');
   ram.title = h.n;
-  ram.src = `${h.adresa}?profil=${KEY}${S.sound ? '' : '&zvuk=0'}`;
+  ram.src = `${h.adresa}?profil=${KEY}${S.sound ? '' : '&zvuk=0'}${h.postava ? '#' + petArt(S.kind, 'ok', S.promena).toDataURL() : ''}`;
   ram.onload = () => ram.focus();
   $('velkaNazev').textContent = h.n;
   $('velka').append(ram);

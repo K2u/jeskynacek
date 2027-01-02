@@ -248,12 +248,12 @@ try {
       }
       return c;
     };
-    const { letoun, komin } = H.MINIHRY;
+    const { letoun, vez } = H.MINIHRY;
     delete H.MINIHRY.letoun;
-    delete H.MINIHRY.komin;
+    delete H.MINIHRY.vez;
     const b = souboj(5, 'boss');
     T('bez velké hry bez výběru', !b.notice.vyber && b.konzole === 1 && !b.velka && !kolik(4, 800).velka);
-    Object.assign(H.MINIHRY, { letoun, komin });
+    Object.assign(H.MINIHRY, { letoun, vez });
     T('2. patro bez výběru', souboj(2, 'boss').konzole === 1);
     for (const fl of [3, 4, 5])
       for (const co of ['konzole', 'velka']) {
@@ -307,20 +307,20 @@ try {
       H.doAct('play:letoun');
       T('další hra stojí další konzoli', H.S.velka === 0 && H.S.velkaHra === 'letoun');
       document.getElementById('velkaDomu').click();
-      /* Komín: jinou velkou hru rozehraná nepustí, výsledkem je patro */
+      /* Věž: jinou velkou hru rozehraná nepustí, výsledkem je patro */
       H.S.velka = 1;
-      H.doAct('play:komin');
+      H.doAct('play:vez');
       T('rozehraná jinou nepustí', !H.velkaOkno && H.S.velka === 1);
       H.S.velkaHra = '';
       H.S.joy = 20;
-      H.doAct('play:komin');
-      T('komín spuštěn', H.S.velkaHra === 'komin' && H.S.velka === 0);
+      H.doAct('play:vez');
+      T('věž spuštěn', H.S.velkaHra === 'vez' && H.S.velka === 0);
       zprava({ letoun: 'konec', mise: 5 });
-      T('zpráva jiné hry nic', H.S.velkaHra === 'komin');
-      zprava({ komin: 'konec', mise: 37 });
-      T('komín: patro a radost', H.S.velkaHra === '' && H.S.best7 === 37 && H.S.best6 === 3 && H.S.joy === 45);
-      zprava({ komin: 'domu' });
-      T('komín: výsledek', /37\. patro\. Radost/.test(document.getElementById('toast').textContent));
+      T('zpráva jiné hry nic', H.S.velkaHra === 'vez');
+      zprava({ vez: 'konec', mise: 37 });
+      T('věž: patro a radost', H.S.velkaHra === '' && H.S.best7 === 37 && H.S.best6 === 3 && H.S.joy === 45);
+      zprava({ vez: 'domu' });
+      T('věž: výsledek', /37\. patro\. Radost/.test(document.getElementById('toast').textContent));
       T('neznámá rozehraná', H.validate({ ...JSON.parse(JSON.stringify(H.S)), velkaHra: 'nic' }).velkaHra === '');
     }
     H.S = null;
