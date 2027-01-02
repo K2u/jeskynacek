@@ -99,7 +99,11 @@ function vyhled(x, y, w, h) {
 /* ----- postavička v klidu ----- */
 const KLID = 480, // po kolika snímcích bez klepnutí si začne něco dělat, asi 8 sekund
   PROSI = 600, // jak dlouho stojí u toho, co potřebuje, než se zase něčím zabaví
-  STRED = 60;
+  STRED = 60,
+  BOJ = { co: 'boj', x: STRED, n: 450 }, // po výhře nad bossem doma předvede souboj
+  UDERY = [90, 145, 200],
+  KOUZLO = 255,
+  PAD = 325;
 /* kam se postaví, když něco potřebuje */
 const MISTA = {
   srdce: ['koupelna', 36],
@@ -141,9 +145,9 @@ function vyrus() {
   cin = null;
 }
 for (const u of ['pointerdown', 'keydown']) addEventListener(u, vyrus, true);
-/* jeden snímek; vrací {y: výška poskoku, nalada: jiný výraz nebo '', chce: ikona do bubliny nebo ''} */
+/* jeden snímek; vrací {x: výpad dopředu, y: výška poskoku, nalada: jiný výraz nebo '', chce: ikona do bubliny nebo ''} */
 function zijDoma() {
-  const ven = { y: 0, nalada: '', chce: '' };
+  const ven = { x: 0, y: 0, nalada: '', chce: '' };
   if (postavaKde !== pokoj) {
     postavaKde = pokoj;
     postavaX = STRED;
@@ -153,6 +157,7 @@ function zijDoma() {
   const chce = chceDoma(),
     [kde, misto] = MISTA[chce] || [pokoj, STRED];
   /* k potřebě dojde, až když si dítě nehraje; kdo už tam stojí, zůstane */
+  if (S.predvede && !cin && klid > 120 && !still.matches) napadlo(BOJ).patro = S.predvede;
   let cil = kde === pokoj && (klid > KLID || postavaX === misto) ? misto : STRED;
   if (klid > KLID && chce && !cin && (klid < KLID + PROSI || still.matches)) {
     if (kde !== pokoj) {
@@ -177,7 +182,8 @@ function zijDoma() {
   }
   if (cin && (stoji || cin.co === 'motyl')) {
     const n = cin.n++;
-    if (cin.co === 'zivnuti') ven.nalada = 'zivnuti';
+    if (cin.co === 'boj') bojuje(n, ven);
+    else if (cin.co === 'zivnuti') ven.nalada = 'zivnuti';
     else if (cin.co === 'okno') ven.y = Math.round(Math.abs(Math.sin((n / 40) * Math.PI)) * 10);
     else if (n === 10 && HRACKY[cin.co]) hracka = { co: cin.co, n: 0 };
     else if (cin.co === 'jinam') jdi(pokoj === 'loznice' ? PORADI[Math.random() < 0.5 ? 0 : 2] : 'loznice');
@@ -187,6 +193,66 @@ function zijDoma() {
     }
   }
   return ven;
+}
+/* tři údery, zvláštní schopnost a radost z výhry */
+function bojuje(n, ven) {
+  const u = UDERY.find(q => Math.abs(n - q) < 16);
+  if (u) {
+    const k = Math.cos(((n - u) / 32) * Math.PI);
+    ven.x = Math.round(k * 20);
+    ven.y = Math.round(k * 12);
+    if (n === u) burst(124, 44, ['#fff', '#ffd84d'], 10);
+  }
+  if (n >= KOUZLO - 20 && n < KOUZLO) ven.x = -Math.round((n - KOUZLO + 20) / 4);
+  if (n >= KOUZLO && n < PAD - 15) ven.x = 4 + ((n >> 2) % 2);
+  if (n === PAD) {
+    S.predvede = 0;
+    save();
+  }
+  if (n > PAD + 20) ven.y = Math.round(Math.abs(Math.sin(((n - PAD - 20) / 35) * Math.PI)) * 14);
+  if (n === PAD + 38) burst(84, 60, ['#ffd84d', '#fff', '#c93c22'], 26);
+}
+/* vzpomínka na bosse v obláčku a schopnost, která na něj letí */
+function predvadi() {
+  if (!cin || cin.co !== 'boj' || !cin.n) return;
+  const n = cin.n,
+    f = Math.min(1, n / 20, (BOJ.n - 50 - n) / 15),
+    zasah = UDERY.some(u => n >= u && n < u + 16) || (n > KOUZLO + 15 && n < PAD);
+  if (f > 0) {
+    for (const [b, o] of [
+      ['#1c101f', 1],
+      ['#cfe8f0', 0],
+    ]) {
+      rc(107 - o, 66 - o, 4 + o * 2, 4 + o * 2, b);
+      rc(113 - o, 58 - o, 6 + o * 2, 6 + o * 2, b);
+      const v = Math.round(29 * f) + o;
+      for (let y = -v; y <= v; y++) {
+        const w = Math.round((32 * f + o) * Math.sqrt(1 - (y / (v + 1)) ** 2));
+        rc(147 - w, 33 + y, w * 2, 1, b);
+      }
+    }
+  }
+  if (f === 1 && !(zasah && n % 6 < 2)) {
+    const pad = clamp((n - PAD) / 25, 0, 1);
+    G.save();
+    G.globalAlpha = 1 - pad * 0.5;
+    G.translate(147 + (zasah ? ((n >> 1) % 2) * 2 : 0), 33 + Math.round(Math.sin(n / 14)) * (pad ? 0 : 1));
+    G.rotate((pad * Math.PI) / 2);
+    G.drawImage(foeArt(FLOORS[cin.patro - 1].boss[0], true, 0.9), -21, -22);
+    G.restore();
+  }
+  if (n >= KOUZLO && n < PAD)
+    for (let i = 0; i < 14; i++) {
+      const q = (n - KOUZLO - i * 3) / 26;
+      if (q > 0 && q < 1)
+        rc(
+          104 + Math.round(q * 34),
+          82 - Math.round(q * 44 + Math.sin(q * 9 + i * 2) * 5),
+          3 + (i % 3),
+          3 + (i % 3),
+          SPEC_BARVY[S.kind][i % 2],
+        );
+    }
 }
 function motyl() {
   if (!cin || cin.co !== 'motyl') return;

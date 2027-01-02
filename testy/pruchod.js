@@ -167,6 +167,20 @@
           ck('i tak se občas zabaví ' + co, hral && H.pokoj === kde);
         }
         nech();
+        H.S.predvede = 2;
+        bez(200);
+        ck('po bossovi předvádí souboj', cin && cin.co === 'boj' && cin.patro === 2);
+        vyrus();
+        ck('vyrušená ho předvede znovu', H.S.predvede === 2);
+        const S1 = stav();
+        for (const b of FLOORS.keys()) {
+          H.S.predvede = b + 1;
+          vyrus();
+          for (let i = 0; i < 620; i++) draw(0);
+          ck('předvedla ' + b, H.S.predvede === 0 && !(cin && cin.co === 'boj'));
+        }
+        ck('předvádění nic nemění', stav() === S1);
+        nech();
         const videl = new Set();
         for (let i = 0; i < 1e6 && videl.size < 8; i++) {
           bez(1);

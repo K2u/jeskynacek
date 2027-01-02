@@ -327,8 +327,11 @@ function domecek(mood, T, bob, pet) {
     x = 122;
     y = 36;
   }
+  predvadi();
+  x += zije.x;
+  y -= zije.y;
   if (hlazeni) pohlazena(x, y, mood, T);
-  else pet(x, y - zije.y, zije.nalada || mood);
+  else pet(x, y, zije.nalada || mood);
   if (S.clean < 50)
     for (let i = 0; i < Math.ceil((50 - S.clean) / 8); i++)
       rc(x + 10 + hash(i) * 26, y + 16 + hash(i + 9) * 24 + bob, 3, 2, '#5a3a22');

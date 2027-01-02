@@ -189,6 +189,17 @@ if (DEV) {
         },
       ],
       [
+        'Předvede souboj s bossem',
+        () => {
+          domu();
+          if (still.matches) return toast('V zařízení jsou vypnuté animace, postavička proto stojí.');
+          S.predvede = (S.predvede % FLOORS.length) + 1;
+          dojdi('loznice');
+          vyrus();
+          klid = 120;
+        },
+      ],
+      [
         'Ať si něco dělá',
         () => {
           domu();

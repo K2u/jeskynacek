@@ -320,10 +320,10 @@ const petArt = (k, m, s = 0) =>
     PET[k](a, m, s);
     return a.done();
   })());
-const foeArt = (k, boss) =>
-  cache['f' + k + boss] ||
-  (cache['f' + k + boss] = (() => {
-    const a = new Art(boss ? 1.7 : 1.35);
+const foeArt = (k, boss, m = boss ? 1.7 : 1.35) =>
+  cache['f' + k + boss + m] ||
+  (cache['f' + k + boss + m] = (() => {
+    const a = new Art(m);
     MON[k].kresli(a);
     if (boss && MON[k].koruna != null) {
       const y = MON[k].koruna;
@@ -993,6 +993,7 @@ function bublina(x, y, ico) {
   rc(x + 42, y - 4, 2, 3, '#cfe8f0');
   G.drawImage(icoObr[ico === 'radost' ? oblicej(S.joy) : ico], x + 45, y - 16);
 }
+const SPEC_BARVY = { drak: ['#e8772e', '#f7dc5a'], golem: ['#9fb0b8', '#fff'], vila: ['#8fd0dc', '#e87f9b'] };
 const SKOK = 28;
 function pohlazena(x, y, m, T) {
   const h = hlazeni,

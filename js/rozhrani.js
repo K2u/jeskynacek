@@ -69,14 +69,7 @@ function play(ev) {
       if (e.t === 'hit') {
         flash = 24;
         num(104, 58, '−' + e.n, '#ffd84d');
-        burst(
-          104,
-          75,
-          e.spec
-            ? { drak: ['#e8772e', '#f7dc5a'], golem: ['#9fb0b8', '#fff'], vila: ['#8fd0dc', '#e87f9b'] }[S.kind]
-            : ['#fff', '#ffd84d'],
-          e.spec ? 34 : 14,
-        );
+        burst(104, 75, e.spec ? SPEC_BARVY[S.kind] : ['#fff', '#ffd84d'], e.spec ? 34 : 14);
         snd('ok');
         snd('hit', 0.1);
       }

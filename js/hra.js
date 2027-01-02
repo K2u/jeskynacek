@@ -24,6 +24,7 @@ const fresh = (name, kind) => {
     arm: 0,
     floor: 1,
     won: false,
+    predvede: 0, // patro poraženého bosse, dokud doma nepředvede, jak bojovala
     played: 0,
     warn: 0,
     naposled: 0, // kdy hra naposled běžela
@@ -429,7 +430,7 @@ function win(s, r, ev) {
     up = gainXp(s, x);
   s.notice = { k: 'win', m: m.n, c, x, it, up, lvl: s.lvl, promena: s.promena > byl ? s.promena : 0, slabost };
   if (m.boss) {
-    s.notice.boss = run.floor;
+    s.notice.boss = s.predvede = run.floor;
     s.notice.first = s.floor === run.floor && !s.won;
     if (run.floor === FLOORS.length) s.won = true;
     s.floor = Math.max(s.floor, Math.min(FLOORS.length, run.floor + 1));
@@ -505,6 +506,7 @@ function validate(s) {
     s.floor++;
     s.won = false;
   }
+  s.predvede = clamp(Math.floor(s.predvede), 0, FLOORS.length);
   s.hp = clamp(s.hp, 1, maxHp(s));
   if (s.sleep != null && !isFinite(s.sleep)) s.sleep = null;
   if (
