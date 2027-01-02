@@ -154,7 +154,10 @@ function zijDoma() {
     ven.y = Math.round(Math.abs(Math.sin(klid / 5)) * 3);
   } else postavaX = cil;
   const stoji = postavaX === cil;
-  if (chce && !cin && klid > KLID && stoji && klid % 420 < 260) ven.chce = chce;
+  if (chce && !cin && klid > KLID && stoji && klid % 420 < 260) {
+    ven.chce = chce;
+    if (chce !== 'mesic' && klid % 190 < 184) ven.nalada = 'sad'; // zbytek je mrknutí
+  }
   if (cin && (stoji || cin.co === 'motyl')) {
     const n = cin.n++;
     if (cin.co === 'zivnuti') ven.nalada = 'zivnuti';

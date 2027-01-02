@@ -362,6 +362,10 @@ const ICO = {
   lektvar: '...nnn....|...sss....|...s.s....|...s.s....|..spppss..|.sppwpps..|.sppppps..|.sppppps..|..sssss...|..........',
   maso: '..........|...rrrr...|..roorrr..|.roorrrrr.|.rorrrrrr.|.rrrrrrr..|..rrrrs...|......ss..|.......sss|........s.',
   radost: '..........|..gggggg..|.gggggggg.|.ggkggkgg.|.ggkggkgg.|.gggggggg.|.gkggggkg.|.ggkkkkgg.|..gggggg..|..........',
+  smich: '..........|..gggggg..|.gggggggg.|.ggkggkgg.|.ggkggkgg.|.gkkkkkkg.|.gkrrrrkg.|.ggkkkkgg.|..gggggg..|..........',
+  klid: '..........|..gggggg..|.gggggggg.|.ggkggkgg.|.ggkggkgg.|.gggggggg.|.ggkkkkgg.|.gggggggg.|..gggggg..|..........',
+  smutek: '..........|..gggggg..|.gggggggg.|.ggkggkgg.|.ggkggkgg.|.gggggggg.|.ggkkkkgg.|.gkggggkg.|..gggggg..|..........',
+  plac: '..........|..gggggg..|.gggggggg.|.ggkggkgg.|.ggkggkgg.|.gbggggbg.|.gbkkkkbg.|.gkggggkg.|..gggggg..|..........',
   mesic: '...ttt....|..tt......|.tt.......|.tt.......|.tt.......|.ttt....t.|..tttttt..|...tttt...|..........|..........',
   konzole: '..........|....k.....|....k.....|.pppppppp.|pwppppprpp|wwwppprppp|pwppppprpp|pppppppppp|ppp....ppp|.p......p.',
   kapesni: '.ssssssss.|.skkkkkks.|.skzzzzks.|.skzkkzks.|.skzzzzks.|.skkkkkks.|.sskssssp.|.skkksspp.|.ssksspss.|.ssssssss.',
@@ -388,6 +392,8 @@ for (const k in ICO) {
   icoObr[k] = c;
   icoUrl[k] = c.toDataURL();
 }
+/* obličej podle radosti; pod 50 % si postavička o radost říká, proto je od té chvíle smutný */
+const oblicej = v => (v >= 90 ? 'smich' : v >= 70 ? 'radost' : v >= 50 ? 'klid' : v >= 25 ? 'smutek' : 'plac');
 const ico = k => `<img class="ico" src="${icoUrl[k]}" alt="">`;
 
 /* ===== Scéna ===== */
@@ -985,7 +991,7 @@ function bublina(x, y, ico) {
   rc(x + 42, y - 18, 16, 14, '#cfe8f0');
   rc(x + 41, y - 3, 4, 3, '#1c101f');
   rc(x + 42, y - 4, 2, 3, '#cfe8f0');
-  G.drawImage(icoObr[ico], x + 45, y - 16);
+  G.drawImage(icoObr[ico === 'radost' ? oblicej(S.joy) : ico], x + 45, y - 16);
 }
 const SKOK = 28;
 function pohlazena(x, y, m, T) {

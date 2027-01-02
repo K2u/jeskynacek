@@ -36,7 +36,7 @@ function bars() {
     ['srdce', 'Zdraví', (S.hp / m) * 100, '#e0523a', `${S.hp}/${m}`],
     ['jidlo', 'Sytost', S.food, '#e8932e'],
     ['kapka', 'Čistota', S.clean, '#4a9fc9'],
-    ['radost', 'Radost', S.joy, '#e87f9b'],
+    [oblicej(S.joy), 'Radost', S.joy, '#e87f9b'],
     ['blesk', 'Energie', e, '#f2b63d'],
   ]
     .map(

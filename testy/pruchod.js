@@ -184,6 +184,10 @@
         bez(50);
         ck('v obchodě čeká', klid === KLID);
       }
+      const tvare = [100, 90, 89, 70, 69, 50, 49, 25, 24, 0].map(oblicej).join();
+      ck('obličeje', tvare === 'smich,smich,radost,radost,klid,klid,smutek,smutek,plac,plac');
+      const obraz = v => ((H.S.joy = v), H.render(), document.querySelectorAll('#bars .ico')[3].src);
+      ck('ukazatel mění obličej', new Set([95, 75, 60, 30, 10].map(obraz)).size === 5);
       const ob = (m, d, h) => obloha(new Date(2027, m, d, h));
       ck(
         'obloha',
