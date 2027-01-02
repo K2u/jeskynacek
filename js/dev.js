@@ -203,6 +203,14 @@ if (DEV) {
     ],
     Spánek: [
       [
+        'Zbývaly 3 minuty a přišlo ráno',
+        () => {
+          domu();
+          S.played = LIMIT - 3 * MIN;
+          S.naposled = Date.now() - 24 * 60 * MIN;
+        },
+      ],
+      [
         'Spát za 5 sekund',
         () => {
           S.played = LIMIT - 5000;

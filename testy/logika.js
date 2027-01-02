@@ -182,6 +182,21 @@ try {
     s.run.fight = null;
     T('then', H.tick(s, 1000, t) === 'sleep' && s.coins === c + 7 && !s.run);
   }
+  // přes noc se čas do spánku vynuluje
+  {
+    const den = (d, h, m = 0) => +new Date(2027, 0, d, h, m),
+      po = (od, kdy, jine = {}) => {
+        const s = { ...H.fresh('a', 'drak'), played: H.LIMIT - 3 * 60000, warn: 1, naposled: od, ...jine };
+        return [H.tick(s, 1000, kdy), s.played, s.warn, s.naposled === kdy].join();
+      },
+      zbyva = ',' + (H.LIMIT - 3 * 60000 + 1000) + ',1,true';
+    T('ráno celý čas', po(den(5, 19), den(6, 7)) === 'rano,0,0,true');
+    T('týž den zůstane', po(den(5, 7), den(5, 19)) === zbyva);
+    T('chvilka přes půlnoc nestačí', po(den(5, 23, 50), den(6, 0, 5)) === zbyva);
+    T('starší uložená hra', po(0, den(6, 7)) === zbyva);
+    T('hodiny vrácené zpět', po(den(6, 7), den(5, 7)) === zbyva);
+    T('spící ráno jen spí', po(den(5, 19), den(6, 7), { sleep: den(5, 19) })[0] === ',');
+  }
   // maps
   for (let i = 0; i < 3000; i++) {
     const r = H.makeRun(1 + (i % 5), R),

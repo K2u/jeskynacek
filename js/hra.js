@@ -26,6 +26,7 @@ const fresh = (name, kind) => {
     won: false,
     played: 0,
     warn: 0,
+    naposled: 0, // kdy hra naposled běžela
     sleep: null,
     wrong: {},
     recent: [],
@@ -180,11 +181,20 @@ function wake(s, now) {
   s.food = Math.max(Math.min(s.food, 25), s.food - 15);
   return true;
 }
-/* vrací 'w5' | 'w1' | 'sleep' | '' */
+/* Přes noc si postavička odpočine sama: je jiný den a hra aspoň po dobu spánku neběžela. */
+const presNoc = (s, now) =>
+  s.naposled > 0 && now - s.naposled >= NAP && new Date(now).toDateString() !== new Date(s.naposled).toDateString();
+/* vrací 'rano' | 'w5' | 'w1' | 'sleep' | '' */
 function tick(s, dt, now) {
+  const rano = presNoc(s, now);
+  s.naposled = now;
   if (s.sleep != null) {
     if (now < s.sleep) s.sleep = now;
     return '';
+  }
+  if (rano) {
+    s.played = s.warn = 0;
+    return 'rano';
   }
   s.played += dt;
   if (s.played >= LIMIT) {
