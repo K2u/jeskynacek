@@ -81,6 +81,7 @@ function vyhled(x, y, w, h) {
 
 /* ----- postavička v klidu ----- */
 const KLID = 480, // po kolika snímcích bez klepnutí si začne něco dělat, asi 8 sekund
+  PROSI = 600, // jak dlouho stojí u toho, co potřebuje, než se zase něčím zabaví
   STRED = 60;
 /* kam se postaví, když něco potřebuje */
 const MISTA = {
@@ -94,7 +95,7 @@ const MISTA = {
 const NAPADY = {
   loznice: [
     { co: 'okno', x: 20, n: 160 },
-    { co: 'zivnuti', x: STRED, n: 80 },
+    { co: 'zivnuti', x: STRED, n: 150 },
     { co: 'motyl', x: STRED, n: 470 },
     { co: 'jinam', x: STRED, n: 0 },
   ],
@@ -106,7 +107,7 @@ const NAPADY = {
   ],
   koupelna: [
     { co: 'kachna', x: 72, n: 90 },
-    { co: 'zivnuti', x: STRED, n: 80 },
+    { co: 'zivnuti', x: STRED, n: 150 },
     { co: 'jinam', x: STRED, n: 0 },
   ],
 };
@@ -117,6 +118,7 @@ let klid = 0, // snímky od posledního klepnutí
 /* co potřebuje i s ospalostí před spaním */
 const chceDoma = () => potreba(S) || (LIMIT - S.played < 5 * MIN ? 'mesic' : '');
 const motylX = n => -10 + n * 0.45 + Math.sin(n / 25) * 14;
+const napadlo = q => (cin = { co: q.co, x: q.x, konec: q.n, n: 0 });
 function vyrus() {
   klid = 0;
   cin = null;
@@ -135,15 +137,14 @@ function zijDoma() {
     [kde, misto] = MISTA[chce] || [pokoj, STRED];
   /* k potřebě dojde, až když si dítě nehraje; kdo už tam stojí, zůstane */
   let cil = kde === pokoj && (klid > KLID || postavaX === misto) ? misto : STRED;
-  if (klid > KLID && chce) {
-    cin = null;
+  if (klid > KLID && chce && !cin && (klid < KLID + PROSI || still.matches)) {
     if (kde !== pokoj) {
       jdi(kde);
       return ven;
     }
   } else if (klid > KLID && !cin && !still.matches) {
-    const q = NAPADY[pokoj][Math.floor(Math.random() * NAPADY[pokoj].length)];
-    cin = { co: q.co, x: q.x, konec: q.n, n: 0 };
+    const q = NAPADY[pokoj].filter(q => !chce || q.co !== 'jinam');
+    napadlo(q[Math.floor(Math.random() * q.length)]);
   }
   if (cin) cil = cin.co === 'motyl' ? clamp(motylX(cin.n) - 24, 14, 96) : cin.x;
   const d = cil - postavaX;
@@ -153,7 +154,7 @@ function zijDoma() {
     ven.y = Math.round(Math.abs(Math.sin(klid / 5)) * 3);
   } else postavaX = cil;
   const stoji = postavaX === cil;
-  if (chce && klid > KLID && stoji && klid % 420 < 260) ven.chce = chce;
+  if (chce && !cin && klid > KLID && stoji && klid % 420 < 260) ven.chce = chce;
   if (cin && (stoji || cin.co === 'motyl')) {
     const n = cin.n++;
     if (cin.co === 'zivnuti') ven.nalada = 'zivnuti';

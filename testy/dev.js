@@ -26,6 +26,14 @@ try {
   cl('Úroveň 1');
   cl('Těsně před proměnou');
   T('před proměnou', H.S.lvl === 4);
+  H.S.joy = 20;
+  doAct('shop');
+  const delala = [];
+  for (let i = 0; i < 7; i++) {
+    cl('Ať si něco dělá');
+    delala.push(cin && pokoj + ':' + cin.co);
+  }
+  T('pokaždé něco jiného ' + delala, view === 'home' && !delala.includes(null) && new Set(delala).size === 7);
   cl('1. patro: příšera');
   T('souboj', !!H.S.run.fight);
   cl('Příšera má 1 zdraví');

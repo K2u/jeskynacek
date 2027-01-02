@@ -138,6 +138,12 @@
           const S0 = stav();
           bez(300);
           ck('ukazatele stojí ' + co, stav() === S0);
+          let hral = false;
+          for (let i = 0; i < 400; i++) {
+            bez(1);
+            hral = hral || !!cin;
+          }
+          ck('i tak se občas zabaví ' + co, hral && H.pokoj === kde);
         }
         nech();
         const videl = new Set();

@@ -4,6 +4,7 @@
    Ukládá se zvlášť (viz KEY v zaklad.js), takže skutečný postup zůstane, jak je.
    Nové tlačítko: přidej do některé skupiny [nápis, co se má stát]. */
 if (DEV) {
+  let dalsi = 0; // kolikátý nápad postavičky je na řadě
   const domu = () => {
     game = null;
     cv.classList.remove('fly');
@@ -183,7 +184,13 @@ if (DEV) {
       [
         'Ať si něco dělá',
         () => {
-          klid = KLID;
+          domu();
+          if (still.matches) return toast('V zařízení jsou vypnuté animace, postavička proto stojí.');
+          const vse = Object.entries(NAPADY).flatMap(([p, n]) => n.filter(q => q.co !== 'jinam').map(q => [p, q])),
+            [p, q] = vse[dalsi++ % vse.length];
+          jdi(p);
+          klid = 0;
+          napadlo(q);
         },
       ],
     ],
