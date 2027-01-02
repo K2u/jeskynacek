@@ -39,7 +39,7 @@ MINIHRY.vez = {
 MINIHRY.runa = {
   velka: true,
   n: 'Runa',
-  popis: 'skákej, sbírej jídlo a poraz bosse ve třech kolech',
+  popis: 'projdi mapou a poraz bosse',
   ikona: 'konzole',
   rekord: 'best8',
   adresa: 'js/minihry/runa/index.html',

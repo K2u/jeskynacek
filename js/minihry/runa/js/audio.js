@@ -37,6 +37,7 @@ const Sound = (() => {
     life: () => [67, 71, 74, 79].forEach((n, i) => tone(hz(n), hz(n), .2, 'square', .1, now(i * .1))),
     sizzle: () => { noise(.5, 3500, .3, 0, 'highpass'); tone(260, 60, .35, 'sawtooth', .14); }, geyser: () => noise(.7, 2200, .14, 0, 'bandpass'), spit: () => { noise(.15, 900, .25); tone(300, 120, .16, 'sawtooth', .12); },
     thunder: () => { noise(1.1, 260, .6); noise(.12, 3000, .22); }, gust: () => noise(1, 800, .2, 0, 'bandpass'), stone: () => { noise(.6, 300, .5); tone(80, 50, .5, 'square', .12); },
+    zap: () => { for (let i = 0; i < 5; i++) tone(1500 - i * 160, 200, .05, 'sawtooth', .13, now(i * .04)); noise(.25, 5000, .2, 0, 'highpass'); }, tide: () => noise(1.6, 600, .25, 0, 'bandpass'), blop: () => tone(300, 900, .09, 'sine', .25),
     roar: () => { tone(95, 42, .9, 'sawtooth', .45); tone(70, 38, 1, 'square', .25); noise(.9, 350, .5); },
     die: () => [64, 60, 57, 50].forEach((n, i) => tone(hz(n), hz(n - 1), .24, 'square', .13, now(i * .17))),
     win: () => [57, 60, 64, 69, 67, 69, 72, 76].forEach((n, i) => tone(hz(n), hz(n), i === 7 ? .9 : .2, 'triangle', .3, now(i * .15))), menu: () => tone(440, 660, .08, 'square', .1)
@@ -48,6 +49,9 @@ const Sound = (() => {
     ice: { bpm: 96, root: 62, scale: [0, 2, 5, 7, 9], lead: ['f...h...j...h.g.', 'e...g...h.......', 'f...h...k...j.h.', 'g.e.c...d.......'], bass: ['a.....c.....d...', 'd.....c.....b...'], drum: ['x.....s...o...s.', 'x...s.....o.s...'] },
     hot: { bpm: 116, root: 55, scale: [0, 2, 3, 7, 9], lead: ['c.f..e.f....h.g.', 'f..e..c.e.......', 'c.f..e.f....i.h.', 'k.h.g..e.f......'], bass: ['a..a.a..d..d.c..', 'a..a.a..c..b....'], drum: ['x.sox.s.xo.sx.o.', 'x.sox.s.xoosx.oo'] },
     lava: { bpm: 126, root: 48, scale: [0, 1, 3, 7, 8], lead: ['k..j..h.k.......', 'k..j..h.i.h.....', 'm..k..j.h..i.h..', 'g...h...f.......'], bass: ['a.a.a.a.b.a.a.d.', 'a.a.a.a.e.d.c.b.'], drum: ['x..sx..ox..sx.oo', 'x..sx..ox.osxoxo'] },
+    sea: { bpm: 112, root: 60, scale: [0, 2, 4, 7, 9], lead: ['c..e..f...h.f...', 'e..c..d...b.....', 'c..e..f...i.h...', 'f.e.c..d.c......'], bass: ['a...d...c...b...', 'd...c...b...a...'], drum: ['x..so..sx.xso.s.', 'x..so..sx.xsoxoo'] },
+    deep: { bpm: 92, root: 47, scale: [0, 2, 3, 7, 10], lead: ['f...j...i...h...', 'g.......e.......', 'f...j...k...i...', 'h...g...f.......'], bass: ['a.....a...d.....', 'c.....c...b.....'], drum: ['x...s...o.....s.', 'x...s...o..x..s.'] },
+    boss4: { bpm: 160, root: 46, scale: [0, 1, 3, 6, 8], lead: ['k..n..m.k..j..h.', 'k..n..p.o.n.m...', 'p.p.o.n.m.n.k...', 'h.j.k.m.n.m.k.j.'], bass: ['a.a.d.a.a.a.e.d.', 'b.b.e.b.d.c.b.a.'], drum: ['x.sox.sxx.sox.oo', 'x.sox.sxxoxoxsoo'] },
     jungle: { bpm: 104, root: 52, scale: [0, 3, 5, 7, 10], lead: ['k...h.i...g.....', 'f..g.h......e...', 'k...m.k...i.h...', 'g..h.f..........'], bass: ['a..c..a...d..c..', 'a..c..e...d.....'], drum: ['x..oo.x..s.o..s.', 'x..oo.xs.o.oo.s.'] },
     ruin: { bpm: 88, root: 49, scale: [0, 1, 5, 7, 8], lead: ['f.....g.f...e...', 'd.......e.......', 'f.....i.h...g...', 'f...............'], bass: ['a.......b.......', 'a.......d...c...'], drum: ['x.....o.....o...', 'x.....o...s.s...'] },
     storm: { bpm: 132, root: 54, scale: [0, 2, 3, 7, 8], lead: ['h..i..h.f...g...', 'e..f..g.h.......', 'k..j..h.i..h..g.', 'f...g...h.......'], bass: ['a.a.c.a.d.a.c.a.', 'd.d.e.d.c.c.b.b.'], drum: ['x.s.ox.sx.s.oxss', 'x.s.ox.sx.xxo.oo'] },

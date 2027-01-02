@@ -354,3 +354,26 @@ const VICHRAVA = [-22, -4, 16, 99].map(u => bake(148, 92, 74, 50, ({ R, E, P, L 
   for (const x of [67, 81]) if (d) { L(x - 3, 31, x + 3, 37, INK, 2); L(x + 3, 31, x - 3, 37, INK, 2); } else { E(x, 34, 4, 4, '#ffcf3d'); R(x - 1, 32, 3, 5, INK); } if (!d) { L(58, 26, 71, 30, '#242a62', 2); L(90, 26, 77, 30, '#242a62', 2); }
   for (const x of [66, 80]) P([[x - 3, 68], [x, 78], [x + 4, 68]], '#f0a33c');
 }));
+
+/* ---------- 4. kolo ---------- */
+// poustevník: krab v točité ulitě, zblízka se schová (snímek 2)
+FOES.poustevnik = [0, 1, 2].map(i => bake(38, 32, 19, 29, ({ R, E, P, L }) => { if (i < 2) { for (const k of [0, 5, 10]) L(17 + k, 22, 15 + k + (i ? 2 : 0), 28, '#c85848', 2); E(26, 21, 6, 5, '#e87858'); R(28, 12, 1, 6, '#c85848'); R(31, 13, 1, 6, '#c85848'); E(28, 11, 1, 1, INK); E(32, 12, 1, 1, INK); E(33, 23, 3, 3, '#ff9a78'); } E(14, 17, 11, 10, '#7a5aa0'); E(13, 15, 8, 7, '#a888cc'); E(12, 14, 5, 4, '#7a5aa0'); E(12, 14, 3, 2, '#e0c8f0'); P([[6, 9], [1, 3], [11, 7]], '#a888cc'); if (i === 2) { E(23, 22, 3, 5, '#3a2850'); R(22, 20, 1, 2, '#fff'); R(24, 20, 1, 2, '#fff'); } }));
+// ježovka: sedí na místě a střílí ostny
+FOES.jezovka = [0, 1].map(i => bake(38, 36, 19, 32, ({ R, E, L }) => { const q = i ? 15 : 12; for (let k = 0; k < 11; k++) { const a = Math.PI + k / 10 * Math.PI; L(19, 23, 19 + Math.cos(a) * q, 23 + Math.sin(a) * q * 1.15, k % 2 ? '#f0a0c8' : '#8a3c80', 2); } E(19, 24, 9, 8, '#5a2c68'); E(17, 21, 4, 3, '#8a4c98'); R(14, 23, 3, 3, '#fff'); R(22, 23, 3, 3, '#fff'); R(15, 24, 2, 2, INK); R(22, 24, 2, 2, INK); R(17, 28, 5, 1, INK); }));
+// medujka: malá medúza, chvílemi pod proudem (snímky 2-3)
+FOES.medujka = [0, 1, 2, 3].map(i => bake(34, 38, 17, 27, ({ R, E, L }) => { const h = i > 1, s = i % 2 ? 2 : -1; for (let k = 0; k < 4; k++) { L(10 + k * 5, 16, 10 + k * 5 + s, 24, h ? '#c8fff8' : '#4898b0', 2); L(10 + k * 5 + s, 24, 10 + k * 5 - s, 31, h ? '#fff' : '#68c0cc', 1); } E(17, 12, 10, 8, h ? '#e8fff0' : '#58b0c4'); E(15, 9, 5, 3, h ? '#fff' : '#a8e8e8'); R(7, 15, 21, 2, h ? '#ffe860' : '#3878a0'); R(13, 11, 2, 3, INK); R(20, 11, 2, 3, INK); if (h) { L(3, 5 + s, 7, 9, '#ffe860', 2); L(30, 5 - s, 26, 10, '#ffe860', 2); } }));
+// buřeň: mořský pták, létá v dlouhých obloucích
+FOES.buren = [0, 1, 2].map(i => bake(46, 34, 23, 22, ({ R, E, P }) => { const u = [-10, 0, 8][i]; P([[20, 15], [9, 13 + u], [3, 17 + u], [16, 20]], '#8898a8'); E(22, 17, 9, 4, '#f4f4ec'); R(16, 19, 11, 2, '#c0ccd0'); P([[25, 15], [20, 11 + u], [10, 13 + u], [17, 19]], '#dce4e8'); P([[10, 13 + u], [14, 12 + u], [15, 16 + u * .6]], '#39404c'); E(31, 13, 4, 4, '#f4f4ec'); P([[34, 12], [43, 14], [34, 16]], '#f08838'); R(32, 11, 2, 2, INK); P([[14, 16], [5, 18], [14, 20]], '#39404c'); }));
+ITEMS.spine = item(12, 8, ({ P }) => { P([[0, 3], [11, 1], [11, 6]], '#8a3c80'); P([[0, 3], [10, 2], [10, 4]], '#f0a0c8'); });
+ITEMS.pearl = item(14, 14, ({ E }) => { E(6, 7, 5, 5, '#d8a8d8'); E(6, 6, 4, 4, '#f8e8f4'); E(5, 5, 1, 1, '#fff'); });
+ITEMS.bub = bake(40, 34, 4, 2, ({ E, c }) => { E(20, 16, 15, 14, '#68c8d8'); E(20, 16, 13, 12, '#2c5c80'); E(14, 10, 3, 2, '#e8ffff'); E(26, 23, 2, 1, '#a8e8f0'); c.globalCompositeOperation = 'source-over'; }, '#c8f8ff');
+ITEMS.bone = bake(52, 16, 2, 3, ({ R, E }) => { R(6, 3, 40, 8, '#e8dcc0'); R(6, 3, 40, 2, '#fff8e4'); R(6, 9, 40, 2, '#b0a088'); for (const x of [5, 46]) { E(x, 4, 3, 2, '#e8dcc0'); E(x, 10, 3, 2, '#d0c0a0'); } });
+// Medura: královna medúz
+const MEDURA = [0, 1, 2, 3, 4].map(i => bake(112, 124, 56, 44, ({ R, E, P, L }) => { // 0-2 plave, 3 nabitá, 4 vybitá
+  const hot = i === 3, off = i === 4, s = [0, 3, -3, 2, 0][i], A = hot ? '#fff0a0' : off ? '#6a6488' : '#d85c98', C = hot ? '#fff' : off ? '#8a86a4' : '#ff9cc0', D = hot ? '#58e8e0' : off ? '#4a4666' : '#8c3478';
+  for (let k = 0; k < 7; k++) { const x = 26 + k * 10; let ox = x, oy = 50; for (let j = 1; j <= 7; j++) { const nx = x + Math.sin(j * .9 + k + i * 1.6) * (2 + j * .7), ny = 50 + j * (off ? 4 : 8 + k % 2 * 1.4); L(ox, oy, nx, ny, k % 2 ? D : A, j < 4 ? 4 : 2); ox = nx; oy = ny; } }
+  E(56, 34, 38 + s, 27 - s, D); E(56, 31, 35 + s, 24 - s, A); E(46, 22, 18, 9, C); R(20 - s, 46, 73 + s * 2, 5, D); for (let k = 0; k < 8; k++) E(23 + k * 9.4, 51, 4, 4, k % 2 ? A : C);
+  for (const [x, y] of [[34, 30], [56, 18], [78, 29]]) { E(x, y, 5, 4, D); E(x, y, 3, 2, hot ? '#fff' : off ? '#6a6488' : '#58e8e0'); }
+  for (const x of [45, 67]) if (off) { L(x - 4, 36, x + 4, 42, INK, 2); L(x + 4, 36, x - 4, 42, INK, 2); } else { E(x, 39, 6, 5, '#fff8e8'); E(x + 1, 40, 3, 3, '#3a1850'); R(x - 6, 33, 13, 2, D); }
+  if (hot) for (const [a, b] of [[8, 20], [104, 24], [20, 66], [94, 64]]) { L(a, b, a + 5, b + 6, '#ffe860', 2); L(a + 5, b + 6, a + 1, b + 11, '#ffe860', 2); }
+}));

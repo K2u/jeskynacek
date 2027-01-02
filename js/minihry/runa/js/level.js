@@ -18,8 +18,8 @@ function builder() {
   const crumb = (x, y) => e.push({ type: 'crumb', x: x * T, y: y * T, w: 32 });
   return { g, e, fill, add, food, plat, crumb };
 }
-const buildLevel = n => [null, level1, level2, level3][n]();
-const LEVEL_NAMES = ['', 'RUDÉ ÚDOLÍ', 'OHNIVÁ HORA', 'PŘÍZRAČNÝ PRALES'];
+const buildLevel = n => [null, level1, level2, level3, level4][n]();
+const LEVEL_NAMES = ['', 'RUDÉ ÚDOLÍ', 'OHNIVÁ HORA', 'PŘÍZRAČNÝ PRALES', 'KOSTNÍ POBŘEŽÍ'];
 
 function level1() {
   LW = 238; LH = 34; ARENA = 213;
@@ -80,6 +80,8 @@ const THEMES = {
   jungle: { top: '#3fa07a', topL: '#8fe8b0', topD: '#22604f', base: '#4b3a5e', lo: '#372a4a', dk: '#241b36', sp: '#665080' },
   ruin: { top: '#8f9a62', topL: '#c8cf8a', topD: '#5c6444', base: '#7c6a5a', lo: '#5a4c44', dk: '#372f30', sp: '#9c8a72' },
   storm: { top: '#5c8a5a', topL: '#9cc47c', topD: '#345444', base: '#5e4438', lo: '#45322e', dk: '#2b2026', sp: '#7c5c46' },
+  beach: { top: '#f0d08a', topL: '#fff0c0', topD: '#c89858', base: '#a8765a', lo: '#7e5650', dk: '#4c3644', sp: '#c8987a' },
+  coral: { top: '#e0708a', topL: '#ffb0b8', topD: '#983c64', base: '#3c4a7a', lo: '#2b355e', dk: '#1c2242', sp: '#5868a0' },
   snow: { top: '#e8f4fc', topL: '#ffffff', topD: '#a4c3dc', base: '#56668a', lo: '#404c70', dk: '#2a3150', sp: '#7284a8' }
 };
 const themeAt = x => THEMES[zoneAt(x).th];
@@ -124,8 +126,8 @@ function paintLevel(L0) {
   const B = pen(b);
   // zadní stěna jeskyně
   for (const [x0, x1, y0, y1] of LV.backs) for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (!solidV(g[y][x]) || g[y][x] === CRACK) {
-    const X = x * T, Y = y * T; const ash = LV.id === 2, ruin = LV.id === 3; B.R(X, Y, T, T, ruin ? '#2b2528' : ash ? '#2a1a26' : '#231d36');
-    for (let i = 0; i < 4; i++) { const p = hash(x * 3 + i, y * 9), q = hash(x * 5, y * 3 + i); B.R(X + p * 11, Y + q * 12, 5, 3, ruin ? (i % 2 ? '#383034' : '#221d22') : i % 2 ? (ash ? '#38222c' : '#2c2543') : (ash ? '#20131e' : '#1c172c')); }
+    const X = x * T, Y = y * T; const ash = LV.id === 2, ruin = LV.id === 3, sea = LV.id === 4; B.R(X, Y, T, T, sea ? '#16213c' : ruin ? '#2b2528' : ash ? '#2a1a26' : '#231d36');
+    for (let i = 0; i < 4; i++) { const p = hash(x * 3 + i, y * 9), q = hash(x * 5, y * 3 + i); B.R(X + p * 11, Y + q * 12, 5, 3, sea ? (i % 2 ? '#1e2d50' : '#111a30') : ruin ? (i % 2 ? '#383034' : '#221d22') : i % 2 ? (ash ? '#38222c' : '#2c2543') : (ash ? '#20131e' : '#1c172c')); }
     if (hash(x, y * 3) > .9) { B.R(X + 3, Y + 4, 8, 6, '#332b4e'); B.R(X + 3, Y + 4, 8, 1, '#433960'); }
   }
   // kresby předků na stěně
@@ -133,12 +135,16 @@ function paintLevel(L0) {
   // stromy, kameny a traviny na odkrytých vrcholech
   for (let x = 1; x < LW - 1; x++) for (let y = 1; y < LH; y++) {
     if (g[y][x] !== EARTH || g[y - 1][x] !== AIR) continue;
-    const X = x * T + 8, Y = y * T, r = hash(x * 17, y * 31), cave = inCave(x), snow = isSnow(x), moss = zoneAt(x).th === 'moss', ash = zoneAt(x).th === 'ash', jungle = zoneAt(x).th === 'jungle', storm = zoneAt(x).th === 'storm';
+    const X = x * T + 8, Y = y * T, r = hash(x * 17, y * 31), cave = inCave(x), snow = isSnow(x), moss = zoneAt(x).th === 'moss', ash = zoneAt(x).th === 'ash', jungle = zoneAt(x).th === 'jungle', beach = zoneAt(x).th === 'beach', coral = zoneAt(x).th === 'coral', storm = zoneAt(x).th === 'storm';
     const flat = g[y][x - 1] === EARTH && g[y][x + 1] === EARTH && !g[y - 1][x - 1] && !g[y - 1][x + 1];
     let roof = false; for (let i = 2; i < 7; i++) if (solidV(cell(g, x, y - i))) roof = true;
     if (!cave && !roof && flat && r > .72) {
       if (snow) pine(b, X, Y, 54 + r * 34, '#3a5870', '#e4f1fa');
       else if (ash) { const h = 18 + hash(x, 9) * 26; B.P([[X - 7, Y], [X - 2, Y - h], [X + 2, Y - h * .8], [X + 8, Y]], '#2a1f2c'); B.L(X - 2, Y - h + 2, X - 5, Y, '#5c4a5a'); B.L(X + 1, Y - h * .6, X + 3, Y - 2, '#a83a24'); }
+      else if (beach) { // žebra dávného obra a naplavené dřevo
+        if (hash(x, 5) > .45) { const h = 38 + hash(x, 9) * 34, d = hash(x, 6) > .5 ? 1 : -1; let ox = X, oy = Y; for (let i = 1; i <= 12; i++) { const q = i / 12, nx = X + d * Math.sin(q * 2.4) * 20, ny = Y - h * q; B.L(ox, oy, nx, ny, '#a89888', Math.round(6 - q * 4)); B.L(ox - 1, oy, nx - 1, ny, '#e8dcc0', Math.max(1, Math.round(4 - q * 3))); ox = nx; oy = ny; } }
+        else { B.L(X - 14, Y - 2, X + 12, Y - 7, '#6b4c46', 5); B.L(X - 14, Y - 4, X + 12, Y - 9, '#a07c68', 1); B.L(X + 2, Y - 6, X + 8, Y - 16, '#6b4c46', 2); }
+      }
       else if (jungle) { // svítící velikán
         const h = 60 + hash(x, 9) * 36; B.P([[X - 9, Y], [X - 4, Y - 12], [X - 3, Y - h], [X + 4, Y - h], [X + 5, Y - 12], [X + 11, Y]], '#2c2344'); B.L(X + 2, Y - h, X + 3, Y - 4, '#4b3a66');
         for (const [dx, dy, s, k] of [[-18, 4, 13, 0], [17, 3, 14, 0], [0, -4, 20, 0], [-9, -8, 12, 1], [12, -7, 11, 1], [1, -14, 10, 1]]) B.E(X + dx, Y - h + dy, s, s * .6, ['#1d4a4c', '#2c6e62'][k]);
@@ -158,6 +164,8 @@ function paintLevel(L0) {
     }
     for (let i = 0; i < 4; i++) { const k = hash(x * 4 + i, y), px = x * T + i * 4 + k * 3, h = 2 + k * 5;
       if (ash) { if (k > .75) { B.R(px, Y - 2, 3, 2, '#5c4a5a'); if (k > .92) B.R(px + 1, Y - 2, 1, 1, '#ffb53a'); } }
+      else if (coral) { if (k > .45) { const c = k > .8 ? '#ff9a7a' : k > .62 ? '#d070c0' : '#58c8c0'; B.L(px, Y, px, Y - h - 3, c, 2); B.L(px, Y - 3, px + 4, Y - h - 4, c); B.R(px + 3, Y - h - 5, 2, 2, '#fff0d8'); } }
+      else if (beach) { if (k > .84) { B.E(px, Y - 2, 2, 2, k > .92 ? '#ff9a8a' : '#f8ecd8'); B.R(px, Y - 3, 1, 2, '#b87868'); } else if (k < .12) B.L(px, Y, px + 3, Y - h - 4, '#7c9a68'); }
       else if (jungle) { if (k > .3) { B.L(px, Y, px + (k - .5) * 6, Y - h - 1, k > .7 ? '#5fd09a' : '#2c7a62'); if (k > .86) B.R(px - 1, Y - h - 4, 3, 3, k > .93 ? '#f4a8ff' : '#8ffce0'); } }
       else if (moss || storm) { if (k > .3) { B.L(px, Y, px + (k - .5) * 6, Y - h - 1, k > .7 ? '#a8c458' : '#56803e'); if (k > .9) B.R(px, Y - h - 3, 3, 2, '#e87fa8'); } }
       else if (cave) { if (k > .8) { B.R(px, Y - 3, 3, 3, '#4f9a8c'); B.R(px - 1, Y - 4, 5, 2, '#7fe0c0'); } }
@@ -177,6 +185,8 @@ const SKY = {
 };
 SKY.jungle = { sky: ['#101a3c', '#1b2f5c', '#2c4f7a', '#4a7f90', '#86b8a0', '#e0dca4'], far: ['#2c5272', '#5a90a0'], mid: ['#1f3d5c', null], near: '#162a42' };
 SKY.storm = { sky: ['#15132c', '#252046', '#3a3362', '#554a7e', '#78699a', '#a497b2'], far: ['#453e6a', '#7a70a0'], mid: ['#312b52', null], near: '#211d3c' };
+SKY.sea = { sky: ['#1f4f78', '#3480a0', '#5cb0b8', '#a4d4c0', '#f4dca8', '#ffc08a'], far: ['#4f93a4', '#8cc4c0'], mid: ['#3a7488', null], near: '#2a566c' };
+SKY.deepsea = { sky: ['#14203c', '#1c3454', '#2a5068', '#47727c', '#7c948c', '#c0a88c'], far: ['#2c5266', '#547c88'], mid: ['#213f54', null], near: '#172e40' };
 const skyCache = {};
 function paintSky(kind) {
   if (skyCache[kind]) return skyCache[kind];
@@ -184,8 +194,9 @@ function paintSky(kind) {
   for (let y = 0; y < H; y++) { const t = Math.min(4.999, y / 150 * 5), i = t | 0, fr = t - i; s.R(0, y, 384, 1, D.sky[i]); for (let x = 0; x < 384; x++) if (fr > BAYER[y & 3][x & 3] / 16) s.R(x, y, 1, 1, D.sky[i + 1]); }
   if (winter) { s.E(300, 42, 13, 13, '#e8eefc'); s.E(305, 39, 11, 11, '#3a4876'); for (let i = 0; i < 50; i++) s.R(hash(i, 1) * 384, hash(i, 2) * 75, 1, 1, '#dfe8ff'); }
   else if (kind === 'autumn') { s.E(290, 92, 27, 27, '#fbc46a'); s.E(290, 92, 21, 21, '#fff0b4'); }
+  else if (kind === 'sea') { s.E(270, 88, 20, 20, '#fff0c0'); for (let i = 0; i < 7; i++) s.E(20 + i * 58 + hash(i, 4) * 20, 30 + hash(i, 5) * 30, 24 + hash(i, 6) * 16, 3 + hash(i, 8) * 3, i % 2 ? '#c8e4dc' : '#8cc8cc'); }
   else if (kind === 'jungle') { s.E(96, 50, 17, 17, '#f0f4d0'); s.E(91, 46, 4, 3, '#cfd8b8'); s.E(102, 56, 3, 2, '#cfd8b8'); for (let i = 0; i < 40; i++) s.R(hash(i, 1) * 384, hash(i, 2) * 90, 1, 1, '#d8f4e8'); }
-  else for (let i = 0; i < (kind === 'storm' ? 16 : 9); i++) s.E(30 + i * 44 + hash(i, 4) * 20, 26 + hash(i, 5) * 34, 30 + hash(i, 6) * 18, 4 + hash(i, 8) * 4, kind === 'storm' ? (i % 2 ? '#2c2650' : '#1d1a38') : i % 2 ? '#24343a' : '#1a2a32');
+  else for (let i = 0; i < (kind === 'storm' || kind === 'deepsea' ? 16 : 9); i++) s.E(30 + i * 44 + hash(i, 4) * 20, 26 + hash(i, 5) * 34, 30 + hash(i, 6) * 18, 4 + hash(i, 8) * 4, kind === 'deepsea' ? (i % 2 ? '#1a3048' : '#122238') : kind === 'storm' ? (i % 2 ? '#2c2650' : '#1d1a38') : i % 2 ? '#24343a' : '#1a2a32');
   const ridge = (base, amp, seed, col, hl, pre) => { const c = mkCanvas(W, H), p = pen(c.getContext('2d')); if (pre) pre(p); let prev = 0;
     for (let x = 0; x <= W; x++) { const a = x / W * TAU; let y = base; for (let k = 1; k < 9; k++) y += Math.abs(Math.sin(a * k + hash(seed, k) * 6)) * -amp / k * hash(k, seed); y = Math.round(y); p.R(x, y, 1, H - y, col); if (hl) { const sl = y - prev; p.R(x, y, 1, sl < 0 ? 9 + hash(x >> 2, seed) * 8 : 3, hl); } prev = y; } return { c, p }; };
   const cone = p => { // dýmající sopka na obzoru

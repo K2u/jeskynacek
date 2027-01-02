@@ -68,32 +68,40 @@ const Game = (() => {
   /* ---------- stav ---------- */
   const G = { state: 'play', t: 0, cam: { x: 0, y: 60 } };
   ITEMS.flint = ZBRAN.s; document.querySelector('.thr').textContent = ZBRAN.n;
-  if (location.hash.startsWith('#data:image/png')) { const img = new Image(); img.onload = () => Object.assign(HERO, petHero(img, PARAM.get('kdo'))); img.src = location.hash.slice(1); }
+  /* Hra se spustí, až je postavička hotová; když obrázek chybí nebo je vadný, hraje Runa. */
+  function withHero(start) {
+    if (!location.hash.startsWith('#data:image/png')) return start();
+    const img = new Image(); img.onerror = start;
+    img.onload = () => { try { Object.assign(HERO, petHero(img, PARAM.get('kdo'))); } catch (e) { console.warn('Postavičku nejde použít', e); } start(); };
+    img.src = location.hash.slice(1);
+  }
 
   /* ---------- rozehraná hra: pokračuje se od posledního ohně, hotové a sebrané věci zůstanou ---------- */
-  const KEY = 'runa-' + (DOMA || 'hra'), ohlas = (co, mise) => { if (DOMA) parent.postMessage({ runa: co, mise }, '*'); };
+  const KEY = 'runa-' + (DOMA || 'hra'), ohlas = (co, mise, vyhra) => { if (DOMA) parent.postMessage({ runa: co, mise, vyhra }, '*'); };
   let saved = null;
   const store = o => { saved = o; try { if (o) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); } catch { } };
   const keep = ks => Object.fromEntries(ks.map(k => [k, G[k]]));
   function saveAt() {
     const here = new Map(ents.map(e => [e.id, e]));
-    store({ level: G.level, gone: L.e.map((_, i) => i).filter(i => { const e = here.get(i); return !e || e.dead || e.used || e.lit; }), carry: keep(['score', 'lives', 'flints', 'lifeAt', 'food', 'idols', 'kills', 'time', 'check']) });
+    const drops = ents.filter(e => e.type === 'food' && e.count && e.id === undefined).map(e => [e.k, Math.round(e.x), Math.round(e.y)]); // jídlo vypadlé z keřů
+    store({ level: G.level, drops, gone: L.e.map((_, i) => i).filter(i => { const e = here.get(i); return !e || e.dead || e.used || e.lit; }), carry: keep(['score', 'lives', 'flints', 'lifeAt', 'food', 'idols', 'kills', 'time', 'check']) });
   }
   const nextCarry = () => ({ score: G.score, lives: G.lives, flints: Math.max(5, G.flints), lifeAt: G.lifeAt });
-  function endGame() { store(null); ohlas('konec', G.score); }
+  function endGame(vyhra) { store(null); ohlas('konec', G.score, vyhra); }
   const again = () => DOMA ? ohlas('domu') : newGame(1);
   let L, art, p, ents, parts, shots, pops, boss, cam = G.cam;
 
   function newPlayer(x, y) { return { x: x - 5, y: y - 24, w: 10, h: 24, vx: 0, vy: 0, dir: 1, ground: false, coyote: 0, buf: 0, noVine: 0, swing: null, atk: 0, toss: 0, inv: 0, hurt: 0, slam: false, climb: false, on: null, drop: 0, run: 0, hp: 4, max: 4, hitset: new Set(), safe: { x: x - 5, y: y - 24 } }; }
-  const SIZE = { ostnac: [20, 15, 1], skokan: [20, 16, 2], netopyr: [14, 12, 1], siskar: [16, 26, 2], hrebenac: [24, 12, 2], rohal: [30, 24, 4], kluzoun: [26, 17, 2], skvarek: [22, 17, 2], plivnik: [18, 27, 2], jiskra: [14, 15, 1], srsen: [18, 14, 1], krtos: [22, 17, 2], pavouk: [18, 16, 1], maska: [20, 26, 2] };
-  const FLY = ['netopyr', 'hrebenac', 'jiskra', 'srsen', 'pavouk', 'maska'];
-  const PTS = { ostnac: 100, skokan: 150, netopyr: 120, siskar: 250, hrebenac: 250, rohal: 400, kluzoun: 180, skvarek: 300, plivnik: 200, jiskra: 150, srsen: 180, krtos: 220, pavouk: 150, maska: 300 };
+  const SIZE = { ostnac: [20, 15, 1], skokan: [20, 16, 2], netopyr: [14, 12, 1], siskar: [16, 26, 2], hrebenac: [24, 12, 2], rohal: [30, 24, 4], kluzoun: [26, 17, 2], skvarek: [22, 17, 2], plivnik: [18, 27, 2], jiskra: [14, 15, 1], srsen: [18, 14, 1], krtos: [22, 17, 2], pavouk: [18, 16, 1], maska: [20, 26, 2], poustevnik: [24, 20, 2], jezovka: [22, 20, 3], medujka: [20, 22, 2], buren: [22, 12, 2] };
+  const FLY = ['netopyr', 'hrebenac', 'jiskra', 'srsen', 'pavouk', 'maska', 'medujka', 'buren'];
+  const PTS = { ostnac: 100, skokan: 150, netopyr: 120, siskar: 250, hrebenac: 250, rohal: 400, kluzoun: 180, skvarek: 300, plivnik: 200, jiskra: 150, srsen: 180, krtos: 220, pavouk: 150, maska: 300, poustevnik: 220, jezovka: 260, medujka: 220, buren: 240 };
 
   /* carry = co se přenáší z předchozího kola nebo z uložené hry, gone = čísla věcí, které už jsou pryč */
-  function newGame(n = 1, carry = null, gone = []) {
+  function newGame(n = 1, carry = null, gone = [], drops = []) {
     G.level = n; L = buildLevel(n); for (const q of LV.skies) paintSky(q[1]); art = paintLevel(L); parts = []; shots = []; pops = []; boss = null;
     ents = L.e.map((e, id) => ({ ...e, id })).map(e => {
       if (SIZE[e.type]) { const [w, h, hp] = SIZE[e.type]; return { ...e, foe: true, x: e.x - w / 2, y: e.y - h, hx: e.x, hy: e.y - h, w, h, hp, dir: -1, vx: 0, vy: 0, t: hash(e.x) * 90 | 0, st: 0, flash: 0 }; }
+      if (e.type === 'bub') return { ...e, bx: e.x, by: e.y, dx: 0, dy: 0, h: 8 };
       if (e.type === 'plat') return { ...e, bx: e.x, by: e.y, dx: 0, dy: 0, h: 8 };
       if (e.type === 'rune') return { ...e, dx: 0, dy: 0, h: 8, on: true };
       if (e.type === 'crumb') return { ...e, by: e.y, dx: 0, dy: 0, h: 8, t: 0 };
@@ -102,9 +110,11 @@ const Game = (() => {
       return { ...e, x: e.x - d[0] / 2, y: e.y - d[1], w: d[0], h: d[1], cx: e.x, by: e.y };
     });
     G.total = ents.filter(e => e.count).length + ents.filter(e => e.type === 'bush').length * 2;
-    Object.assign(G, { state: 'play', score: 0, food: 0, idols: 0, flints: 5, lives: 3, time: 0, stop: 0, shake: 0, combo: 0, comboT: 0, dark: 0, fade: 1, banner: 200, kills: 0, check: { ...L.start }, deadT: 0, winT: 0, lifeAt: 5000, msg: null, rise: null, riseDone: false, herd: null, herdDone: false, gust: 0, flash: 0, sky: null, skyT: 0, toast: null }, carry);
+    Object.assign(G, { state: 'play', score: 0, food: 0, idols: 0, flints: 5, lives: 3, time: 0, stop: 0, shake: 0, combo: 0, comboT: 0, dark: 0, fade: 1, banner: 200, kills: 0, check: { ...L.start }, deadT: 0, winT: 0, lifeAt: 5000, msg: null, rise: null, riseDone: false, herd: null, herdDone: false, gust: 0, flash: 0, flood: null, sky: null, skyT: 0, toast: null }, carry);
+    if (LV.lifeStep && !(carry && carry.check)) G.lifeAt = G.score + LV.lifeStep; // bonus z minula životy nerozdává
     const off = new Set(gone);
     ents = ents.filter(e => { if (!off.has(e.id)) return true; if (e.type === 'brazier') openGate(e); else if (e.type === 'bush') e.used = true; else if (e.type === 'fire') e.lit = true; else return false; return true; });
+    for (const [k, x, y] of drops) ents.push({ type: 'food', k, count: true, x, y, w: 14, h: 14, vx: 0, vy: 0, phys: true });
     p = newPlayer(G.check.x, G.check.y); cam.x = clamp(p.x - VW / 2, 0, LW * T - VW); cam.y = p.y - 130; Sound.song(zoneAt(p.x / T).song); saveAt();
   }
 
@@ -124,7 +134,7 @@ const Game = (() => {
   const part = (x, y, vx, vy, col, life = 30, s = 2, g = .15) => { if (parts.length < 500) parts.push({ x, y, vx, vy, col, life, s, g }); };
   const burst = (x, y, n, cols, v = 2, g = .15) => { for (let i = 0; i < n; i++) part(x, y, rnd(-v, v), rnd(-v, v * .6), cols[Math.random() * cols.length | 0], rnd(15, 38), rnd(1, 3.5) | 0 || 1, g); };
   const pop = (x, y, s, col = '#ffe28a') => pops.push({ x, y, s, col, t: 50 });
-  function score(n, x, y) { G.score += n; if (x !== undefined) pop(x, y, n); if (G.score >= G.lifeAt) { G.lifeAt += 7000; G.lives++; play('life'); pop(p.x, p.y - 14, 'ŽIVOT +1', '#8ff0a8'); } }
+  function score(n, x, y) { G.score += n; if (x !== undefined) pop(x, y, n); if (G.score >= G.lifeAt) { G.lifeAt += LV.lifeStep || 7000; G.lives++; play('life'); pop(p.x, p.y - 14, 'ŽIVOT +1', '#8ff0a8'); } }
   const dropFood = (x, y, k, count = false) => ents.push({ type: 'food', k, count, x: x - 7, y: y - 14, w: 14, h: 14, vx: rnd(-1.3, 1.3), vy: rnd(-4, -2.6), phys: true, wait: 18 });
 
   function breakAt(x, y) { // rozbije celý souvislý blok praskliny
@@ -136,7 +146,8 @@ const Game = (() => {
   function hitFoe(e, dmg, dir, silent) {
     if (e.dead || e.hid) return false;
     if (e.type === 'maska' && dmg < 2 && dir === -e.dir) { play('clang'); G.stop = 3; pop(e.x + 10, e.y - 6, 'ZEZADU!', '#d8caa0'); burst(e.x + 10, e.y + 12, 5, ['#d8caa0', '#fff'], 2); return false; }
-    if (e.hot && dmg < 2) { play('clang'); G.stop = 3; pop(e.x + e.w / 2, e.y - 6, 'ŽHAVÝ!', '#ffb53a'); burst(e.x + e.w / 2, e.y + 6, 5, ['#ffb53a', '#fff0b0'], 2); return false; }
+    if (e.type === 'poustevnik' && e.hide && dmg < 2) { play('clang'); G.stop = 3; pop(e.x + 12, e.y - 6, 'V ULITĚ!', '#e0c8f0'); return false; }
+    if (e.hot && dmg < 2) { play('clang'); G.stop = 3; pop(e.x + e.w / 2, e.y - 6, e.type === 'medujka' ? 'POD PROUDEM!' : 'ŽHAVÝ!', '#ffb53a'); burst(e.x + e.w / 2, e.y + 6, 5, ['#ffb53a', '#fff0b0'], 2); return false; }
     e.hp -= dmg; e.flash = 7; if (e.type !== 'netopyr' && !FLY.includes(e.type)) e.vx = dir * 1.5; G.stop = 4;
     burst(e.x + e.w / 2, e.y + e.h / 2, 7, ['#fff', '#ffe28a', '#ff9a4a'], 2.2);
     if (e.hp > 0) { if (!silent) play('hit'); return true; }
@@ -168,11 +179,11 @@ const Game = (() => {
     if (foot > G.rise + 5 && px > (q.x0 - 4) * T) { if (!p.inv) { play('sizzle'); hurt(px - p.dir); G.rise += 34; } if (G.state === 'play') { p.vy = -7.6; p.rise = false; p.slam = false; p.ground = false; } }
   }
   function respawn() {
-    G.lives--; if (G.lives < 0) { G.state = 'over'; endGame(); return; }
+    G.lives--; if (G.lives < 0) { G.state = 'over'; endGame(false); return; }
     if (saved) { saved.carry.lives = G.lives; store(saved); }
     const c = G.check; p = newPlayer(c.x, c.y); p.inv = 90; cam.x = p.x - VW / 2; cam.y = p.y - 120; shots = []; G.state = 'play'; G.fade = 1; G.flints = Math.max(G.flints, 3);
     if (boss) { boss = null; for (let y = LV.floor - 6; y < LV.floor; y++) setTile(ARENA - 1, y, AIR); }
-    resetRise(); G.herd = null; G.gust = 0; Sound.song(zoneAt(p.x / T).song);
+    resetRise(); G.herd = null; G.gust = 0; G.flood = null; Sound.song(zoneAt(p.x / T).song);
   }
 
   /* ---------- 3. kolo: liány, vítr, stádo ---------- */
@@ -187,6 +198,15 @@ const Game = (() => {
     if (px < G.herd + 16 && p.hp > 0) { if (!p.inv) hurt(px - 20); G.herd = Math.min(G.herd, px) - 70; if (G.state === 'play') { p.vx = 3; p.vy = -4; } }
   }
   function openGate(e) { e.lit = true; const [x, a, b] = e.gate; for (let y = a; y <= b; y++) { setTile(x, y, AIR); burst(x * T + 8, y * T + 8, 7, ['#9c8a72', '#5a4c44'], 2); } }
+  /* příliv: voda stoupá a klesá, kdo v ní stojí, toho vymrští */
+  const tideY = q => q.lo + (q.hi - q.lo) * (1 - Math.cos(G.time * q.spd)) / 2;
+  function updTide() {
+    const px = p.x + 5, foot = p.y + 24; let y = G.flood;
+    if (!G.noTide) for (const q of LV.tides || []) if (px >= q.x0 * T && px < (q.x1 + 1) * T) y = tideY(q);
+    if (y === null || y === undefined || foot - 4 <= y || p.hp <= 0) return;
+    if (!p.inv) { play('splash'); burst(px, y, 14, ['#7fd0d8', '#dff8f8'], 2.6); hurt(px - p.dir); }
+    if (G.state === 'play') { p.vy = -7.2; p.rise = false; p.slam = false; p.ground = false; p.on = null; }
+  }
   function lightBrazier(e) { if (e.lit) return; openGate(e); play('fire'); play('stone'); G.shake = 9; G.toast = ['BRÁNA SE OTEVŘELA', 120]; score(200, e.cx, e.y); burst(e.cx, e.y + 8, 20, ['#e8622c', '#ffb53a', '#fff0b0'], 2.4, -.03); }
 
   /* ---------- hráčka ---------- */
@@ -231,7 +251,7 @@ const Game = (() => {
     moveX(p);
     const foot = p.y + p.h, fell = p.vy; p.ground = false; const wasOn = p.on; p.on = null;
     let land = moveY(p) === 1;
-    if (!land && p.vy >= 0 && !p.drop) for (const e of ents) if ((e.type === 'plat' || (e.type === 'crumb' && e.t < 32) || (e.type === 'rune' && e.on)) && p.x + 9 > e.x && p.x + 1 < e.x + e.w && foot <= e.y + 3 && p.y + p.h >= e.y - (wasOn === e ? 3 : 0)) { p.y = e.y - p.h; p.vy = 0; p.on = e; land = true; break; }
+    if (!land && p.vy >= 0 && !p.drop) for (const e of ents) if ((e.type === 'plat' || (e.type === 'crumb' && e.t < 32) || (e.type === 'rune' && e.on) || (e.type === 'bub' && e.on)) && p.x + 9 > e.x && p.x + 1 < e.x + e.w && foot <= e.y + 3 && p.y + p.h >= e.y - (wasOn === e ? 3 : 0)) { p.y = e.y - p.h; p.vy = 0; p.on = e; land = true; break; }
     if (land) {
       p.ground = true; p.coyote = 7;
       if (p.slam) slamLand(); else if (fell > 4.5) for (let i = 0; i < 5; i++) part(p.x + 5, p.y + 24, rnd(-1.6, 1.6), rnd(-.8, 0), '#d8c4a8', 16, 2, 0);
@@ -248,7 +268,7 @@ const Game = (() => {
     const b = { x: p.dir > 0 ? p.x + 5 : p.x - 23, y: p.y - 9, w: 28, h: 34 };
     for (const e of ents) { if (p.hitset.has(e) || !e.w || !hitBox(b, e)) continue; if (e.foe && !e.dead) { p.hitset.add(e); hitFoe(e, 1, p.dir); } else if (e.type === 'bush') smashBush(e); else if (e.type === 'brazier') lightBrazier(e); }
     if (boss && !p.hitset.has(boss) && hitBox(b, boss)) { p.hitset.add(boss); hitBoss(1, p.dir); }
-    for (const s of shots) if (s.kind !== 'flint' && s.kind !== 'wave' && s.kind !== 'flame' && s.kind !== 'bolt' && !s.gone && hitBox(b, s)) { s.gone = true; play('hit'); burst(s.x + 5, s.y + 5, 8, ['#fff', '#c0b0a0'], 2); score(20, s.x, s.y); }
+    for (const s of shots) if (s.kind !== 'flint' && s.kind !== 'wave' && s.kind !== 'flame' && s.kind !== 'bolt' && s.kind !== 'tent' && !s.gone && hitBox(b, s)) { s.gone = true; play('hit'); burst(s.x + 5, s.y + 5, 8, ['#fff', '#c0b0a0'], 2); score(20, s.x, s.y); }
     for (let y = Math.floor(b.y / T); y <= Math.floor((b.y + b.h - 4) / T); y++) for (let x = Math.floor(b.x / T); x <= Math.floor((b.x + b.w) / T); x++) if (cell(L.g, x, y) === CRACK && y * T < p.y + p.h - 2) breakAt(x, y);
   }
   function slamLand() {
@@ -278,6 +298,11 @@ const Game = (() => {
       e.dir = sign(dx); e.vx *= .8; moveX(e); if (Math.abs(dx) < 185) { e.st++; if (e.st === 95) { const t = 48; toss(ecx, e.y + 2, 'cone', clamp(dx / t, -3, 3), clamp((dy + 10 - .5 * .15 * t * t) / t, -6, 1)); play('toss'); } if (e.st > 105) e.st = 0; }
     } else if (e.type === 'hrebenac') {
       e.x += e.dir * .95; if (Math.abs(e.x - e.hx) > 72) e.dir = sign(e.hx - e.x); e.y = e.hy + Math.sin(e.t * .05) * 12; if (e.st) e.st--; else if (Math.abs(dx) < 14 && dy > 20) { e.st = 110; toss(ecx, e.y + 16, 'rock', e.dir * .4, 0); play('toss'); }
+    } else if (e.type === 'poustevnik') { // zblízka se na chvíli schová do ulity, pak vyrazí
+      e.c = (e.c || 0) + 1; if (e.hide) { e.vx = 0; if (e.c > 55) { e.hide = false; e.c = 0; e.dir = sign(dx); } } else { walk(e, e.c < 70 && Math.abs(dx) < 110 ? 1.35 : .5); if (e.c > 95 && Math.abs(dx) < 62 && Math.abs(dy) < 40) { e.hide = true; e.c = 0; } }
+    } else if (e.type === 'jezovka') { e.vx *= .6; moveX(e); if (Math.abs(dx) < 180 && Math.abs(dy) < 110 && ++e.st > 105) { e.st = 0; play('spit'); for (const a of [-2.75, -2.1, -1.57, -1.04, -.39]) toss(ecx + Math.cos(a) * 12, e.y + 6 + Math.sin(a) * 10, 'spine', Math.cos(a) * 2.3, Math.sin(a) * 2.3, .02); }
+    } else if (e.type === 'medujka') { const q = e.t % 190; e.hot = q > 115; if (q === 116 && Math.abs(dx) < 170) play('zap'); e.x = e.hx - 10 + Math.sin(e.t * .012) * 22; e.y = e.hy + Math.sin(e.t * .031) * 24; if (e.hot && !p.inv && Math.hypot(dx, dy) < 27) hurt(ecx);
+    } else if (e.type === 'buren') { const a = e.t * .022; e.dir = sign(Math.cos(a)); e.x = e.hx - 11 + Math.sin(a) * 104; e.y = e.hy + Math.abs(Math.cos(a)) * 46;
     } else if (e.type === 'srsen') { // 0 krouží, 1 míří, 2 střemhlav, 3 návrat
       e.c = (e.c || 0) + 1; if (e.st !== 2) e.dir = sign(dx);
       if (e.st === 0) { e.x = e.hx - 9 + Math.sin(e.t * .04) * 26; e.y = e.hy + Math.sin(e.t * .09) * 6; if (Math.hypot(dx, dy) < 105 && e.c > 40) { e.st = 1; e.c = 0; } }
@@ -308,11 +333,12 @@ const Game = (() => {
 
   /* ---------- boss ---------- */
   function startBoss() {
-    boss = LV.id === 3 ? { kind: 3, x: 0, y: 0, w: 48, h: 40, hp: 30, max: 30, dir: -1, st: 'enter', t: 0, flash: 0, n: 0, hx: (ARENA + 12) * T, hy: (LV.floor - 18) * T } : LV.id === 2 ? { kind: 2, x: 0, y: 0, w: 46, h: 32, hp: 30, max: 30, dir: -1, st: 'hide', t: 0, flash: 0, n: 0, vx: (LV.vents[1] + 1) * T, hx: (LV.vents[1] + 1) * T, hy: LV.floor * T + 40 } : { x: (ARENA + 17) * T, y: LV.floor * T - 52, w: 68, h: 52, hp: 20, max: 20, dir: -1, vx: 0, vy: 0, st: 'roar', t: 0, flash: 0, n: 0, run: 0 };
+    boss = LV.id === 4 ? { kind: 4, x: 0, y: 0, w: 56, h: 40, hp: 34, max: 34, dir: -1, st: 'enter', t: 0, flash: 0, n: 0, hx: (ARENA + 12) * T, hy: (LV.floor - 18) * T } : LV.id === 3 ? { kind: 3, x: 0, y: 0, w: 48, h: 40, hp: 30, max: 30, dir: -1, st: 'enter', t: 0, flash: 0, n: 0, hx: (ARENA + 12) * T, hy: (LV.floor - 18) * T } : LV.id === 2 ? { kind: 2, x: 0, y: 0, w: 46, h: 32, hp: 30, max: 30, dir: -1, st: 'hide', t: 0, flash: 0, n: 0, vx: (LV.vents[1] + 1) * T, hx: (LV.vents[1] + 1) * T, hy: LV.floor * T + 40 } : { x: (ARENA + 17) * T, y: LV.floor * T - 52, w: 68, h: 52, hp: 20, max: 20, dir: -1, vx: 0, vy: 0, st: 'roar', t: 0, flash: 0, n: 0, run: 0 };
     for (let y = LV.floor - 6; y < LV.floor; y++) setTile(ARENA - 1, y, GATE); G.shake = 12; Sound.song(LV.bossSong); play('roar');
   }
   function hitBoss(d, dir) {
     const b = boss; if (['dead', 'roar', 'hide', 'enter'].includes(b.st)) return;
+    if (b.kind === 4 && (b.st === 'shock' || (b.st === 'shock0' && b.t > 14))) { play('zap'); G.stop = 3; pop(b.hx, b.hy - 40, 'POD PROUDEM!', '#ffe860'); return; }
     if (b.st === 'charge' && sign(p.x - b.x - b.w / 2) === b.dir) { play('clang'); G.stop = 3; p.vx = -dir * 2; burst(b.x + b.w / 2 + b.dir * 38, b.y + 24, 6, ['#fff', '#ffe28a'], 2); pop(b.x + b.w / 2, b.y - 8, 'TVRDÁ LEBKA!', '#c6d6d4'); return; }
     b.hp -= b.st === 'dizzy' ? d * 2 : d; b.flash = 7; G.stop = 5; G.shake = Math.max(G.shake, 4); play('hit'); burst(p.x + 5 + dir * 20, p.y + 8, 10, ['#fff', '#ffcf3d', '#80568a'], 2.8);
     if (b.hp <= 0) { b.hp = 0; b.st = 'dead'; b.t = 0; b.vx = 0; shots = []; G.stop = 22; G.shake = 20; Sound.song(null); play('roar'); score(5000, b.x + 34, b.y - 10); }
@@ -323,7 +349,7 @@ const Game = (() => {
     const cx = b.x + b.w / 2;
     if (b.t < 110 && b.t % 9 === 0) { burst(b.x + rnd(0, b.w), b.y + rnd(0, b.h), 14, ['#fff', '#ffcf3d', '#e8622c', '#80568a'], 3.4); play('hit'); G.shake = 5; }
     if (b.t === 110) { b.hide = true; burst(cx, b.y + 26, 90, ['#fff', '#ffcf3d', '#6f9a4e', '#80568a'], 5); play('crack'); G.shake = 14; for (let i = 0; i < 12; i++) { dropFood(cx + (i - 6) * 5, Math.min(b.y + 30, LV.floor * T - 12), i % 6); const f = ents[ents.length - 1]; f.vx = (i - 5.5) * .55; f.vy = -5; } }
-    if (b.t === 330) { G.state = 'win'; G.winT = 0; const pct = G.food / G.total; G.bonus = Math.round(pct * 3000) + G.idols * 1000 + Math.max(0, 300 - (G.time / 60 | 0)) * 10 + G.lives * 500; G.score += G.bonus; if (G.level < LAST) store({ level: G.level + 1, carry: nextCarry() }); else endGame(); Sound.song(null); play('win'); }
+    if (b.t === 330) { G.state = 'win'; G.winT = 0; const pct = G.food / G.total; G.bonus = Math.round(pct * 3000) + G.idols * 1000 + Math.max(0, 300 - (G.time / 60 | 0)) * 10 + G.lives * 500; G.score += G.bonus; if (G.level < LAST) store({ level: G.level + 1, carry: nextCarry() }); else endGame(true); Sound.song(null); play('win'); }
   }
   /* Škvár: vynoří se z průduchu, plive oheň, pak se vrhne na hráčku a uvázne. */
   function updSkvar() {
@@ -373,7 +399,34 @@ const Game = (() => {
     const hb = { x: b.x + 5, y: b.y + 5, w: b.w - 10, h: b.h - 8 };
     if (hitBox(p, hb)) { if (p.slam) { hitBoss(2, sign(px - b.hx)); p.slam = false; p.vy = -5.4; p.vx = sign(px - b.hx) * 2.6; p.inv = Math.max(p.inv, 26); play('bounce'); } else if (!p.inv && b.st !== 'dizzy' && b.st !== 'rise') hurt(b.hx); }
   }
+  /* Medura: perly, chapadla ze země, příliv v aréně a výboj, po kterém klesne vybitá. */
+  function updMedura() {
+    const b = boss, fury = b.hp <= b.max / 2, F = LV.floor * T, px = p.x + 5, L0 = ARENA * T, R0 = (LW - 1) * T, go = s => { b.st = s; b.t = 0; b.ox = b.hx; b.oy = b.hy; };
+    b.t++; if (b.flash) b.flash--;
+    const glide = (x, y, n) => { const q = Math.min(1, b.t / n), k = q * q * (3 - 2 * q); b.hx = b.ox + (x - b.ox) * k; b.hy = b.oy + (y - b.oy) * k; return q >= 1; };
+    const drift = (v, h = 108) => { b.hx = clamp(b.hx + clamp((px - b.hx) * .03, -v, v), L0 + 40, R0 - 40); b.hy += (F - h + Math.sin(G.t * .06) * 5 - b.hy) * .08; };
+    const pearls = n => { for (let i = 0; i < n; i++) { const a = Math.atan2(p.y + 12 - b.hy, px - b.hx) + (i - (n - 1) / 2) * .3; toss(b.hx + Math.cos(a) * 26, b.hy + 16 + Math.sin(a) * 14, 'pearl', Math.cos(a) * 1.9, Math.sin(a) * 1.9, 0); } play('toss'); };
+    if (b.st === 'dead') { G.flood = null; if (b.t < 110) b.hy = Math.min(F - 22, b.hy + 1.5); bossDeath(b); }
+    else if (b.st === 'enter') { if (b.t === 1) { b.ox = b.hx; b.oy = b.hy; } if (glide((ARENA + 12) * T, F - 108, 80)) go('hover'); }
+    else if (b.st === 'hover') { drift(1); if (b.t > (fury ? 30 : 48)) go(['pearls', 'shock0', 'tent', 'shock0', 'flood', 'shock0'][b.n++ % 6]); }
+    else if (b.st === 'pearls') { drift(.6); const k = fury ? 34 : 44; if (b.t % k === 0) pearls(fury ? 5 : 3); if (b.t > k * 3 + 10) go('hover'); }
+    else if (b.st === 'tent') { drift(.5); const k = fury ? 46 : 60; if (b.t % k === 1 && b.t < k * (fury ? 3 : 2)) { for (const d of fury ? [-112, -56, 0, 56, 112] : [-72, 0, 72]) { const x = px + d; if (x > L0 + 8 && x < R0 - 8) shots.push({ x: x - 8, y: F - 74, w: 16, h: 74, vx: 0, vy: 0, g: 0, kind: 'tent', t: 0, delay: fury ? 34 : 42 }); } } if (b.t > k * (fury ? 3 : 2) + 40) go('hover'); }
+    else if (b.st === 'flood') {
+      drift(.35, 122); if (b.t === 1) { G.toast = ['PŘÍLIV! NA LÁVKU!', 110]; play('tide'); G.shake = 8; }
+      const up = clamp((b.t - 70) / 50, 0, 1), dn = clamp((b.t - 270) / 45, 0, 1); G.flood = b.t > 70 ? F + 10 - 46 * (up - dn) : null;
+      if (b.t > 120 && b.t < 260 && b.t % (fury ? 48 : 66) === 0) pearls(fury ? 3 : 2); if (b.t > 315) { G.flood = null; go('hover'); }
+    }
+    else if (b.st === 'shock0') { if (b.t < (fury ? 46 : 58)) drift(fury ? 2.1 : 1.6, 84); if (b.t === 15) play('zap'); if (b.t % 3 === 0) part(b.hx + rnd(-44, 44), b.hy + rnd(-30, 30), 0, -.4, '#ffe860', 14, 2, 0); if (b.t > (fury ? 64 : 82)) { go('shock'); play('thunder'); G.shake = 10; G.flash = .6; } }
+    else if (b.st === 'shock') { b.r = Math.min(86, b.t * 7); if (!p.inv && Math.hypot(px - b.hx, p.y + 12 - b.hy) < b.r + 4 && b.t < 24) hurt(b.hx); if (b.t > 28) go('sink'); }
+    else if (b.st === 'sink') { if (glide(b.hx, F - 20, 26)) { go('dizzy'); G.shake = 6; play('slam'); } }
+    else if (b.st === 'dizzy') { if (b.t > (fury ? 84 : 106)) go('rise'); }
+    else if (b.st === 'rise') { if (glide(b.hx, F - 108, 34)) go('hover'); }
+    b.x = b.hx - b.w / 2; b.y = b.hy - b.h / 2; if (b.st === 'dead' || b.st === 'enter') return;
+    const hb = { x: b.x + 5, y: b.y + 4, w: b.w - 10, h: b.h - 6 };
+    if (hitBox(p, hb)) { if (p.slam && b.st !== 'shock' && b.st !== 'shock0') { hitBoss(2, sign(px - b.hx)); p.slam = false; p.vy = -5.4; p.vx = sign(px - b.hx) * 2.6; p.inv = Math.max(p.inv, 26); play('bounce'); } else if (!p.inv && !['dizzy', 'rise', 'sink'].includes(b.st)) hurt(b.hx); }
+  }
   function updBoss() {
+    if (boss.kind === 4) return updMedura();
     if (boss.kind === 2) return updSkvar(); if (boss.kind === 3) return updVichrava();
     const b = boss, fury = b.hp <= b.max / 2; b.t++; if (b.flash) b.flash--;
     const cx = b.x + b.w / 2, dx = p.x + 5 - cx, go = s => { b.st = s; b.t = 0; }, floor = LV.floor * T - b.h;
@@ -401,7 +454,7 @@ const Game = (() => {
       if (e.t) { e.t++; if (e.t < 24) { if (e.t % 4 === 0) part(e.x, e.y + 2, rnd(-.5, .5), 0, '#968eb5', 20, 1); } else { e.vy = Math.min(e.vy + .3, 6.5); e.y += e.vy; if (hitBox(p, { x: e.x - 5, y: e.y, w: 10, h: 24 })) { hurt(e.x); e.gone = true; } if (solid(e.x, e.y + 25)) e.gone = true; if (e.gone) { play('crack'); burst(e.x, e.y + 20, 14, ['#968eb5', '#6a6386', '#c8c0e0'], 2.4); } } }
       return;
     }
-    if (['plat', 'crumb', 'rune'].includes(e.type)) return;
+    if (['plat', 'crumb', 'rune', 'bub'].includes(e.type)) return;
     if (e.type === 'swing') { if (!p.swing && !p.ground && !p.noVine && !p.slam && !p.hurt && p.hp > 0) for (const q of [1, .9, .8, .7, .6, .5]) { const t = swingTip(e, q); if (Math.abs(p.x + 5 - t.x) < 19 && t.y > p.y - 14 && t.y < p.y + 22) { p.swing = e; p.hang = q; p.buf = 0; play('toss'); break; } } return; }
     if (e.type === 'brazier') { if (e.lit && G.t % 7 === 0) part(e.cx + rnd(-6, 6), e.y + 4, 0, -.8, '#ffb53a', 28, 1, 0); return; }
     if (e.type === 'geyser') { // 0-105 klid, 105-130 bublá, pak tryská
@@ -422,7 +475,8 @@ const Game = (() => {
   }
   function updPlats() {
     for (const e of ents) {
-      if (e.type === 'plat') { const ox = e.x, oy = e.y, a = (1 - Math.cos(G.time * e.spd)) / 2; if (e.ax) e.x = e.bx + e.ax * a; if (e.ay) e.y = e.by + e.ay * a; if (p.on === e) { const d = e.x - ox; if (!boxSolid(p.x + d, p.y - 1, p.w, p.h - 1)) p.x += d; if (!boxSolid(p.x, e.y - p.h, p.w, p.h - .5)) p.y = e.y - p.h; } }
+      if (e.type === 'plat') { const ox = e.x, oy = e.y, a = (1 - Math.cos(G.time * e.spd)) / 2; if (e.ax) e.x = e.bx + e.ax * a; if (e.ay) e.y = e.by + e.ay * a; if (e.r) { e.x = e.bx + Math.cos(G.time * e.spd + e.ph) * e.r; e.y = e.by + Math.sin(G.time * e.spd + e.ph) * e.r; } if (p.on === e) { const d = e.x - ox; if (!boxSolid(p.x + d, p.y - 1, p.w, p.h - 1)) p.x += d; if (!boxSolid(p.x, e.y - p.h, p.w, p.h - .5)) p.y = e.y - p.h; } }
+      else if (e.type === 'bub') { const q = (G.time + e.ph) * e.spd % e.len, was = e.y; e.y = e.by - q; e.on = q > 8; if (e.y > was + 20) { if (p.on === e) { p.on = null; play('blop'); } burst(e.x + 16, was + 12, 8, ['#c8f8ff', '#68c8d8'], 1.8, 0); } else if (p.on === e && !boxSolid(p.x, e.y - p.h, p.w, p.h - .5)) p.y = e.y - p.h; }
       else if (e.type === 'rune') { const q = (G.time + e.ph) % 210; e.on = q < 145; e.blink = q > 105; }
       else if (e.type === 'crumb') { if (e.t || p.on === e) { e.t++; if (e.t === 2) play('step'); if (e.t === 32) { play('crack'); burst(e.x + 16, e.y + 5, 10, ['#8d7d78', '#c2b0a0'], 1.6); } if (e.t > 32) e.y += Math.min(6, (e.t - 32) * .3); if (e.t > 170) { e.t = 0; e.y = e.by; } } }
     }
@@ -432,6 +486,7 @@ const Game = (() => {
       if (s.gone) continue; s.t++;
       if (s.kind === 'ice') { if (s.t < s.delay) continue; s.vy = Math.min(s.vy + .22, 6); }
       if (s.kind === 'bolt') { if (s.t === s.delay) { play('thunder'); G.shake = 6; } if (s.t > s.delay + 12) s.gone = true; else if (s.t >= s.delay && !p.inv && hitBox(p, s)) hurt(s.x + 7); continue; }
+      if (s.kind === 'tent') { if (s.t === s.delay) { play('splash'); burst(s.x + 8, LV.floor * T - 2, 8, ['#d85c98', '#f4dca8'], 2); } if (s.t > s.delay + 30) s.gone = true; else if (s.t > s.delay + 3 && !p.inv && hitBox(p, { x: s.x + 3, y: s.y + 4, w: 10, h: 70 })) hurt(s.x + 8); continue; }
       if (s.kind === 'flame') { if (s.t > 75) s.gone = true; else if (!p.inv && hitBox(p, { x: s.x + 2, y: s.y + 3, w: s.w - 4, h: s.h - 3 })) hurt(s.x + 6); continue; }
       s.vy += s.g; s.x += s.vx; s.y += s.vy; const cx = s.x + s.w / 2, cy = s.y + s.h / 2;
       if (s.kind === 'flint' && ZBRAN.trail) part(cx, cy, rnd(-.4, .4), rnd(-.5, .3), ZBRAN.cols[s.t % 3], 14, 2, 0);
@@ -453,14 +508,14 @@ const Game = (() => {
     updPlats(); updPlayer(inp); if (G.state !== 'play') return;
     for (const e of ents) if (!e.gone) updEnt(e); ents = ents.filter(e => !e.gone); updShots();
     if (boss) { p.x = clamp(p.x, ARENA * T, (LW - 1) * T - 12); updBoss(); if (won) p.inv = 2; } else if (p.x > ARENA * T + 26) startBoss();
-    if (!boss) Sound.song(zoneAt((p.x + 5) / T).song); updRise(); updHerd();
+    if (!boss) Sound.song(zoneAt((p.x + 5) / T).song); updRise(); updHerd(); updTide();
   }
   function updFx() {
     for (const q of parts) { q.life--; q.vy += q.g; q.x += q.vx; q.y += q.vy; } parts = parts.filter(q => q.life > 0);
     for (const q of pops) { q.t--; q.y -= .45; } pops = pops.filter(q => q.t > 0);
     if (G.flash > 0) G.flash -= .06; if (G.fade > 0) G.fade = Math.max(0, G.fade - .03); if (G.shake > 0) G.shake -= .5;
     const dk = zoneAt((p.x + 5) / T).dark || 0; if (G.skyT > 0) G.skyT -= .02; G.dark += (dk - G.dark) * .05;
-    let tx = p.x + 5 - VW / 2 + p.dir * 34, ty = p.y - 118; if (boss) { tx = ARENA * T; if (boss.kind === 3) ty -= 30; } if (p.slam) ty += 14;
+    let tx = p.x + 5 - VW / 2 + p.dir * 34, ty = p.y - 118; if (boss) { tx = ARENA * T; if (boss.kind === 3) ty -= 30; if (boss.kind === 4) ty = LV.floor * T - 172; } if (p.slam) ty += 14;
     cam.x += (clamp(tx, 0, LW * T - VW) - cam.x) * .075; cam.y += (clamp(ty, 0, LH * T - VH) - cam.y) * (p.vy > 5 ? .2 : .085);
   }
   function step() {
@@ -491,7 +546,7 @@ const Game = (() => {
   function drawEnt(e, X, Y) {
     if (e.hid) return;
     const x = e.x - X, y = e.y - Y; if (x < -70 || x > VW + 70) return; const cx = x + (e.w || 0) / 2, by = y + (e.h || 0);
-    if (e.foe) { let f = 0; const t = e.t; if (e.type === 'ostnac') f = (t >> 3) % 3; else if (e.type === 'skokan') f = e.onG ? 0 : 1; else if (e.type === 'netopyr') f = e.st ? (t >> 2) & 1 : 2; else if (e.type === 'siskar') f = e.st > 65 && e.st < 95 ? 1 : 0; else if (e.type === 'hrebenac') f = [0, 1, 2, 1][(t >> 3) & 3]; else if (['jiskra', 'krtos', 'pavouk', 'maska'].includes(e.type)) f = (t >> 3) & 1; else if (e.type === 'srsen') f = (t >> 1) & 1; else if (e.type === 'plivnik') f = e.st > 72 ? 1 : 0; else if (e.type === 'skvarek') f = (e.hot ? 2 : 0) + ((t >> 3) & 1); else if (e.type === 'kluzoun') f = e.st === 2 ? 2 : (t >> 3) & 1; else f = e.st === 3 ? 0 : (t >> (e.st ? 2 : 4)) % 3;
+    if (e.foe) { let f = 0; const t = e.t; if (e.type === 'ostnac') f = (t >> 3) % 3; else if (e.type === 'skokan') f = e.onG ? 0 : 1; else if (e.type === 'netopyr') f = e.st ? (t >> 2) & 1 : 2; else if (e.type === 'siskar') f = e.st > 65 && e.st < 95 ? 1 : 0; else if (e.type === 'hrebenac') f = [0, 1, 2, 1][(t >> 3) & 3]; else if (['jiskra', 'krtos', 'pavouk', 'maska'].includes(e.type)) f = (t >> 3) & 1; else if (e.type === 'poustevnik') f = e.hide ? 2 : (t >> 3) & 1; else if (e.type === 'jezovka') f = e.st > 82 ? 1 : 0; else if (e.type === 'medujka') f = (e.hot ? 2 : 0) + ((t >> 3) & 1); else if (e.type === 'buren') f = [0, 1, 2, 1][(t >> 3) & 3]; else if (e.type === 'srsen') f = (t >> 1) & 1; else if (e.type === 'plivnik') f = e.st > 72 ? 1 : 0; else if (e.type === 'skvarek') f = (e.hot ? 2 : 0) + ((t >> 3) & 1); else if (e.type === 'kluzoun') f = e.st === 2 ? 2 : (t >> 3) & 1; else f = e.st === 3 ? 0 : (t >> (e.st ? 2 : 4)) % 3;
       if (e.type === 'pavouk' && !e.dead) { ctx.fillStyle = '#c8e8e0'; ctx.fillRect(cx | 0, e.hy - 32 - Y | 0, 1, y - (e.hy - 32 - Y) + 4 | 0); }
       blit(ctx, FOES[e.type][f], cx + (e.st === 1 && (e.type === 'rohal' || e.type === 'kluzoun') ? G.t & 1 : 0), by + 1 + (e.type === 'netopyr' ? 1 : 0), e.dir < 0, e.flash > 2, e.dead ? e.rot : 0); if (e.type === 'hrebenac' && !e.st && !e.dead) blit(ctx, ITEMS.rock, cx, by + 9); return; }
     switch (e.type) {
@@ -507,7 +562,8 @@ const Game = (() => {
       case 'geyser': { const b = e.by - Y, q = e.on ? 1 : 0; ctx.fillStyle = '#4a3432'; ctx.fillRect(cx - 11 | 0, b - 3 | 0, 22, 4); ctx.fillStyle = '#c8a890'; ctx.fillRect(cx - 9 | 0, b - 4 | 0, 18, 2); if (q) for (let i = 0; i < 23; i++) { const w = 5 + i * .35 + Math.sin(G.t * .5 + i) * 1.5; ctx.fillStyle = (i + (G.t >> 1)) % 3 ? '#bfe8ecb0' : '#ffffffd0'; ctx.fillRect(cx - w | 0, b - 6 - i * 4 | 0, w * 2 | 0, 4); } break; }
       case 'sign': blit(ctx, ITEMS.sign, cx, by + 1); break;
       case 'stala': blit(ctx, ITEMS.stala, x + (e.t && e.t < 24 ? (G.t >> 1 & 1) * 2 - 1 : 0), y + 27); break;
-      case 'plat': blit(ctx, ITEMS.raft, x, y); break;
+      case 'plat': if (e.r) { const hx = e.hx - X, hy = e.hy + 4 - Y, mx = x + 24, my = y + 4; for (let i = 0; i <= 14; i++) { ctx.fillStyle = i % 2 ? '#b0a088' : '#e8dcc0'; ctx.fillRect(hx + (mx - hx) * i / 14 - 1 | 0, hy + (my - hy) * i / 14 - 1 | 0, 4, 4); } ctx.fillStyle = INK; ctx.fillRect(hx - 6 | 0, hy - 6 | 0, 12, 12); ctx.fillStyle = '#fff8e4'; ctx.fillRect(hx - 5 | 0, hy - 5 | 0, 10, 10); blit(ctx, ITEMS.bone, x, y); } else blit(ctx, ITEMS.raft, x, y); break;
+      case 'bub': ctx.globalAlpha = .8; blit(ctx, ITEMS.bub, x, y + (p.on === e ? 1 : 0)); ctx.globalAlpha = 1; break;
       case 'crumb': blit(ctx, ITEMS.crumb, x + (e.t && e.t < 32 ? G.t % 3 - 1 : 0), y); break;
     }
   }
@@ -531,13 +587,16 @@ const Game = (() => {
     ctx.drawImage(art.front, X, Y, VW, VH, 0, 0, VW, VH);
     for (const e of ents) if (!(e.type === 'bush' || e.type === 'sign' || e.type === 'stala')) drawEnt(e, X, Y);
     if (G.herd !== null && (!G.herdDone || G.herd > X - 90)) for (let i = 4; i >= 0; i--) { const hx = G.herd - i * 34 - 14; let gy = 0; for (let y = 15; y < 30 && !gy; y++) if (solidV(cell(L.g, hx / T | 0, y)) && !solidV(cell(L.g, hx / T | 0, y - 1))) gy = y * T; blit(ctx, TURON[G.herdDone || G.herd >= LV.chase.end - 30 ? 0 : 1 + ((G.t >> 2) + i) % 2], hx - X, (gy || 23 * T) - Y + 1 - Math.abs(Math.sin(G.t * .2 + i)) * 4); }
+    if (boss && boss.kind === 4 && !boss.hide) { const b = boss, off = ['dizzy', 'sink', 'dead', 'rise'].includes(b.st), hot = b.st === 'shock' || (b.st === 'shock0' && b.t > 14 && G.t >> 2 & 1); if (b.st === 'shock') for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, q = b.r + (i + (G.t >> 1)) % 3 * 4; ctx.fillStyle = i % 2 ? '#ffe860' : '#c8fff8'; ctx.fillRect(b.hx - X + Math.cos(a) * q - 2 | 0, b.hy - Y + Math.sin(a) * q - 2 | 0, 4, 4); } blit(ctx, MEDURA[off ? 4 : hot ? 3 : [0, 1, 0, 2][(G.t >> 4) & 3]], b.hx - X + (b.st === 'dead' ? (G.t & 2) - 1 : 0), b.hy - Y + 6, false, b.flash > 2); if (b.st === 'dizzy') for (let i = 0; i < 4; i++) { const a = G.t * .09 + i * TAU / 4; ctx.fillStyle = '#ffe28a'; ctx.fillRect(b.hx - X + Math.cos(a) * 26 | 0, b.hy - Y - 42 + Math.sin(a) * 5 | 0, 3, 3); } }
     if (boss && boss.kind === 3 && !boss.hide) { const b = boss, d = b.st === 'dizzy' || b.st === 'dead', f = d ? 3 : b.st === 'drop' ? 0 : b.st === 'swoop' ? 1 : [0, 1, 2, 1][(G.t >> (b.st === 'gust' ? 2 : 3)) & 3]; if (b.st === 'drop0' && G.t >> 2 & 1) { ctx.fillStyle = '#ffe28a'; ctx.fillRect(b.hx - X - 24 | 0, LV.floor * T - Y - 2, 48, 2); } if ((b.st === 'swoop0' || b.st === 'turn') && G.t >> 2 & 1) text(ctx, '!', b.hx - X, b.hy - Y - 58, '#ffe28a', .5, 2); blit(ctx, VICHRAVA[f], b.hx - X + (b.st === 'dead' ? (G.t & 2) - 1 : 0), b.hy - Y + 2, false, b.flash > 2); if (b.st === 'dizzy') for (let i = 0; i < 4; i++) { const a = G.t * .09 + i * TAU / 4; ctx.fillStyle = '#ffe28a'; ctx.fillRect(b.hx - X + Math.cos(a) * 20 | 0, b.hy - Y - 34 + Math.sin(a) * 5 | 0, 3, 3); } }
     if (boss && !boss.kind && !boss.hide) { const b = boss, x = b.x + b.w / 2 - X, y = b.y + b.h - Y + 1, k = { roar: 'roar', throw: 'roar', think: 'idle', charge0: 'ready', charge: 'walk', dizzy: 'dizzy', leap0: 'ready', leap: 'jump', dead: 'dizzy' }[b.st], f = BOSS[k]; blit(ctx, f[(k === 'walk' ? b.run : G.t / 12 | 0) % f.length | 0], x + (b.st === 'charge0' || b.st === 'dead' ? (G.t & 2) - 1 : 0), y, b.dir < 0, b.flash > 2); if (b.st === 'dizzy') for (let i = 0; i < 4; i++) { const a = G.t * .09 + i * TAU / 4; ctx.fillStyle = '#ffe28a'; ctx.fillRect(x + b.dir * 26 + Math.cos(a) * 18 | 0, y - 62 + Math.sin(a) * 5 | 0, 3, 3); } }
     if (G.state === 'dead' || !(p.inv && G.t >> 2 & 1)) { const s = heroSprite(); blit(ctx, s, p.x + 5 - X, p.y + 24 - Y, p.dir < 0); }
     if (p.atk >= 5 && p.atk <= 9) { const a = p.atk - 5, cx = p.x + 5 - X + p.dir * 4, cy = p.y + 9 - Y; ctx.fillStyle = a < 3 ? '#fff6d8' : '#ffd98a'; for (const ar of ZBRAN.arcs) for (let i = 0; i < 14; i++) { const an = -1.5 + i * .17; if (ZBRAN.glitter) ctx.fillStyle = ZBRAN.cols[(i + a) % 3]; if (i / 14 * 5 < a + 2) ctx.fillRect(cx + Math.cos(an) * ar * p.dir | 0, cy + Math.sin(an) * ar | 0, 1 + i / 5 | 0, 1 + i / 5 | 0); } }
-    for (const s of shots) { const x = s.x + s.w / 2 - X, y = s.y + s.h - Y; if (s.kind === 'wave') { const h = 12 + (G.t & 3); for (let i = 0; i < 5; i++) { ctx.fillStyle = LV.id === 2 ? (i % 2 ? '#e8622c' : '#ffd35c') : LV.id === 3 ? (i % 2 ? '#6f7ce0' : '#8fe8ff') : i % 2 ? '#a8dcf0' : '#fff'; const q = h * (1 - Math.abs(i - 2) * .3); ctx.fillRect(x - 8 + i * 3 | 0, y - q | 0, 3, q | 0); } } else if (s.kind === 'bolt') { const b = LV.floor * T - Y; if (s.t < s.delay) { ctx.fillStyle = G.t >> 2 & 1 ? '#8fe8ff' : '#ffe28a'; ctx.fillRect(x - 7 | 0, b - 2, 14, 2); } else for (let i = 0; i < 48; i++) { const q = Math.sin(i * 1.7 + s.x) * 5; ctx.fillStyle = '#8fe8ff'; ctx.fillRect(x + q - 3 | 0, b - i * 4 - 4, 6, 4); ctx.fillStyle = '#fff'; ctx.fillRect(x + q - 1 | 0, b - i * 4 - 4, 2, 4); } } else if (s.kind === 'feather') blit(ctx, ITEMS.feather, x, y + 6, s.vx < 0, false, -s.vx * .25); else if (s.kind === 'flame') blit(ctx, ITEMS.flame[G.t >> 3 & 1], x, y + 1); else if (s.kind === 'ice') { if (s.t < s.delay) { ctx.fillStyle = G.t >> 2 & 1 ? '#e8524a' : '#ffe28a'; ctx.fillRect(x - 6 | 0, LV.floor * T - Y - 2, 12, 2); } else blit(ctx, ITEMS.ice, x, y); } else blit(ctx, ITEMS[s.kind], x, y + 2, s.vx < 0, false, s.t * .25); }
+    for (const s of shots) { const x = s.x + s.w / 2 - X, y = s.y + s.h - Y; if (s.kind === 'wave') { const h = 12 + (G.t & 3); for (let i = 0; i < 5; i++) { ctx.fillStyle = LV.id === 2 ? (i % 2 ? '#e8622c' : '#ffd35c') : LV.id === 3 ? (i % 2 ? '#6f7ce0' : '#8fe8ff') : i % 2 ? '#a8dcf0' : '#fff'; const q = h * (1 - Math.abs(i - 2) * .3); ctx.fillRect(x - 8 + i * 3 | 0, y - q | 0, 3, q | 0); } } else if (s.kind === 'tent') { const b = LV.floor * T - Y, q = s.t - s.delay; if (q < 0) { ctx.fillStyle = G.t >> 2 & 1 ? '#ff9cc0' : '#ffe28a'; ctx.fillRect(x - 9 | 0, b - 2, 18, 2); } else { const h = 74 * Math.min(1, q / 5, (31 - q) / 6); for (let i = 0; i < h; i += 3) { const w = 12 * (1 - i / 92), o = Math.sin(i * .09 + G.t * .25) * 3 * i / 74; ctx.fillStyle = INK; ctx.fillRect(x - w / 2 + o - 1 | 0, b - i - 3 | 0, w + 2 | 0, 3); ctx.fillStyle = i % 12 < 3 ? '#ffc8d8' : '#d85c98'; ctx.fillRect(x - w / 2 + o | 0, b - i - 3 | 0, w | 0, 3); } } } else if (s.kind === 'bolt') { const b = LV.floor * T - Y; if (s.t < s.delay) { ctx.fillStyle = G.t >> 2 & 1 ? '#8fe8ff' : '#ffe28a'; ctx.fillRect(x - 7 | 0, b - 2, 14, 2); } else for (let i = 0; i < 48; i++) { const q = Math.sin(i * 1.7 + s.x) * 5; ctx.fillStyle = '#8fe8ff'; ctx.fillRect(x + q - 3 | 0, b - i * 4 - 4, 6, 4); ctx.fillStyle = '#fff'; ctx.fillRect(x + q - 1 | 0, b - i * 4 - 4, 2, 4); } } else if (s.kind === 'feather') blit(ctx, ITEMS.feather, x, y + 6, s.vx < 0, false, -s.vx * .25); else if (s.kind === 'flame') blit(ctx, ITEMS.flame[G.t >> 3 & 1], x, y + 1); else if (s.kind === 'ice') { if (s.t < s.delay) { ctx.fillStyle = G.t >> 2 & 1 ? '#e8524a' : '#ffe28a'; ctx.fillRect(x - 6 | 0, LV.floor * T - Y - 2, 12, 2); } else blit(ctx, ITEMS.ice, x, y); } else blit(ctx, ITEMS[s.kind], x, y + 2, s.vx < 0, false, s.kind === 'spine' ? 0 : s.t * .25); }
     // voda
     const x0 = X / T | 0, y0 = Y / T | 0; for (let y = y0; y <= y0 + 14; y++) for (let x = x0; x <= x0 + 24; x++) if (cell(L.g, x, y) === WATER) { const a = x * T - X, b = y * T - Y; ctx.globalAlpha = .78; ctx.fillStyle = '#2c5f6e'; const topW = cell(L.g, x, y - 1) !== WATER; ctx.fillRect(a, b + (topW ? 4 : 0), T, topW ? 12 : T); ctx.globalAlpha = 1; if (topW) for (let i = 0; i < T; i += 2) { const q = Math.round(Math.sin((x * T + i) * .13 + G.t * .05) * 1.5); ctx.fillStyle = '#3f8a93'; ctx.fillRect(a + i, b + 3 + q, 2, 3); ctx.fillStyle = '#a8e0d8'; ctx.fillRect(a + i, b + 2 + q, 2, 1); } }
+    const seas = (LV.tides || []).map(q => [q.x0, q.x1, tideY(q)]); if (G.flood !== null) seas.push([ARENA, LW - 2, G.flood]);
+    for (const [a, z, sy] of seas) for (let x = Math.max(a, x0); x <= Math.min(z, x0 + 24); x++) for (let y = Math.max(y0, sy / T | 0); y <= y0 + 14; y++) { if (solidV(cell(L.g, x, y))) break; const top = y === (sy / T | 0), b = (top ? sy : y * T) - Y; ctx.globalAlpha = .62; ctx.fillStyle = '#2878a0'; ctx.fillRect(x * T - X, b, T, (y + 1) * T - Y - b); ctx.globalAlpha = 1; if (top) for (let i = 0; i < T; i += 2) { const q = Math.round(Math.sin((x * T + i) * .12 + G.t * .06) * 1.6); ctx.fillStyle = '#e8ffff'; ctx.fillRect(x * T + i - X, b + q | 0, 2, 2); ctx.fillStyle = '#68c8d8'; ctx.fillRect(x * T + i - X, b + 2 + q | 0, 2, 2); } }
     for (let y = y0; y <= y0 + 14; y++) for (let x = x0; x <= x0 + 24; x++) if (cell(L.g, x, y) === LAVA) lavaCell(x * T - X, y * T - Y, x, cell(L.g, x, y - 1) !== LAVA);
     if (G.rise !== null) { const ly = G.rise - Y; for (let x = Math.max(x0, 157); x <= Math.min(x0 + 24, LV.rise.x1); x++) for (let y = Math.max(y0, G.rise / T | 0); y <= y0 + 14; y++) { const v = cell(L.g, x, y); if (y > 31 || solidV(v) || (x <= LV.rise.gx && y > 20)) continue; if (y === (G.rise / T | 0)) lavaCell(x * T - X, ly, x, true, (y + 1) * T - G.rise); else lavaCell(x * T - X, y * T - Y, x, false); } }
     for (const q of parts) { ctx.fillStyle = q.col; ctx.fillRect(q.x - X | 0, q.y - Y | 0, q.s, q.s); }
@@ -546,7 +605,7 @@ const Game = (() => {
     if (G.dark > .02) { // tma v jeskyni s kužely světla
       sc.globalCompositeOperation = 'source-over'; sc.clearRect(0, 0, VW, VH); sc.fillStyle = `rgba(10,7,24,${G.dark})`; sc.fillRect(0, 0, VW, VH); sc.globalCompositeOperation = 'destination-out'; sc.fillStyle = 'rgba(0,0,0,.34)';
       const glow = (x, y, r) => { if (x < -r || x > VW + r) return; for (let i = 0; i < 4; i++) { sc.beginPath(); sc.arc(x, y, r * (1 - i * .2), 0, TAU); sc.fill(); } }; const fl = Math.sin(G.t * .2) * 1.5;
-      glow(p.x + 5 - X, p.y + 8 - Y, 82 + fl); for (const k of L.crystals) glow(k.x - X, k.y - 8 - Y, 36 + Math.sin(G.t * .04 + k.x) * 3); for (const e of ents) if (e.type === 'brazier') glow(e.cx - X, e.y + 8 - Y, e.lit ? 90 : 34); else if (e.type === 'rune') glow(e.x + 24 - X, e.y + 4 - Y, 34); else if (e.type === 'idol') glow(e.x + 9 - X, e.y + 11 - Y, 30); 
+      glow(p.x + 5 - X, p.y + 8 - Y, 82 + fl); for (const k of L.crystals) glow(k.x - X, k.y - 8 - Y, 36 + Math.sin(G.t * .04 + k.x) * 3); for (const e of ents) if (e.type === 'brazier') glow(e.cx - X, e.y + 8 - Y, e.lit ? 90 : 34); else if (e.type === 'bub' && e.on) glow(e.x + 16 - X, e.y + 14 - Y, 26); else if (e.type === 'medujka') glow(e.x + 10 - X, e.y + 10 - Y, e.hot ? 48 : 26); else if (e.type === 'rune') glow(e.x + 24 - X, e.y + 4 - Y, 34); else if (e.type === 'idol') glow(e.x + 9 - X, e.y + 11 - Y, 30); 
       for (let y = y0; y <= y0 + 14; y++) for (let x = x0 - 1; x <= x0 + 25; x += 2) if (cell(L.g, x, y) === LAVA && cell(L.g, x, y - 1) !== LAVA) glow(x * T - X + 8, y * T - Y, 44 + Math.sin(G.t * .05 + x) * 4);
       sc.fillStyle = '#000'; if (G.rise !== null) sc.fillRect(157 * T - X, G.rise - Y - 4, (LV.rise.x1 - 156) * T, VH); sc.fillStyle = 'rgba(0,0,0,.34)'; if (G.rise !== null) for (let i = 1; i < 5; i++) sc.fillRect(157 * T - X, G.rise - Y - i * 16, (LV.rise.x1 - 156) * T, i * 16);
       sc.fillStyle = '#000'; let from = 0; for (const z of LV.zones) { if (!z.dark) sc.fillRect(from * T - X, 0, (z.to + 1 - from) * T, VH); from = z.to + 1; }
@@ -584,10 +643,13 @@ const Game = (() => {
   addEventListener('resize', fit); fit();
   if (PARAM.get('zvuk') === '0') Sound.toggle();
   let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch { }
-  if (old && old.carry && old.level >= 1 && old.level <= LAST) newGame(old.level, old.carry, old.gone); else newGame();
   let last = 0, acc = 0, auto = true;
   function frame(t) { requestAnimationFrame(frame); if (!auto) return; acc += Math.min(100, t - last); last = t; while (acc >= 1000 / 60) { step(); acc -= 1000 / 60; } draw(); }
-  requestAnimationFrame(t => { last = t; frame(t); });
+  withHero(() => {
+    const kolo = DOMA ? 0 : +PARAM.get('kolo'); // jen na zkoušku: index.html?kolo=4
+    if (kolo >= 1 && kolo <= LAST) newGame(kolo); else if (old && old.carry && old.level >= 1 && old.level <= LAST) newGame(old.level, old.carry, old.gone, old.drops); else newGame();
+    requestAnimationFrame(t => { last = t; frame(t); });
+  });
   /* háček pro testy a ladění z konzole */
   return { G, held, pressed, step, draw, newGame, get p() { return p; }, get L() { return L; }, get ents() { return ents; }, set ents(v) { ents = v; }, get boss() { return boss; }, get shots() { return shots; }, cam, manual() { auto = false; } };
 })();
