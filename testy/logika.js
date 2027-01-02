@@ -313,6 +313,23 @@ try {
       }
     }
     out.push('hlášek ' + n);
+    /* dokud nepadnou všechny, žádná se nezopakuje; hlášky podle situace se přimíchají */
+    for (const d in H.KINDS) {
+      const kolik = HLASKY.hrnec.length + HLASKY['hrnec-' + d].length,
+        sada = () => new Set(Array.from({ length: kolik }, () => H.hlaska('hrnec', d))).size;
+      delete videno['hrnec/' + d];
+      T('bez opakování ' + d, sada() === kolik && sada() === kolik);
+      const snih = [...HLASKY['okno-snih'], ...HLASKY['okno-snih-' + d]].map(t => sklonuj(t, d)),
+        padlo = Array.from({ length: 12 }, () => H.hlaska('okno', d, '', 'okno-snih')).filter(t => snih.includes(t)).length;
+      T('sníh v hláškách ' + d + padlo, padlo > 1);
+      T('bez sněhu ne ' + d, !Array.from({ length: 60 }, () => H.hlaska('okno', d)).some(t => snih.includes(t)));
+    }
+    for (const k in PRIBEHY)
+      for (const d in H.KINDS)
+        for (const p of PRIBEHY[k][d])
+          T('příběh ' + p[0], p.length > 2 && p.every(t => t.length < 75 && /[.!?]$/.test(t) && !/\[|\{p\}/.test(t)));
+    for (const k of ['malo-zdravi', 'serie', 'okno-snih', 'okno-noc'])
+      for (const d in H.KINDS) T('situace ' + k + d, HLASKY[k].length > 3 && HLASKY[k + '-' + d].length > 2);
     for (const k of ['utok', 'obrana']) T('jsou ' + k, H.HLASKY['uvod-' + k] && H.HLASKY['chyba-' + k]);
     for (const d in H.KINDS) {
       let n = 0;

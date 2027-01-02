@@ -200,6 +200,22 @@ if (DEV) {
         },
       ],
       [
+        'Příběh',
+        () => {
+          domu();
+          if (still.matches) return toast('V zařízení jsou vypnuté animace, postavička proto stojí.');
+          const [p, co] = [
+            ['kuchyn', 'hrnec'],
+            ['koupelna', 'kachna'],
+            ['loznice', 'okno'],
+          ][dalsi++ % 3];
+          jdi(p);
+          klid = 0;
+          napadlo(NAPADY[p].find(q => q.co === co));
+          sance = 1;
+        },
+      ],
+      [
         'Ať si něco dělá',
         () => {
           domu();

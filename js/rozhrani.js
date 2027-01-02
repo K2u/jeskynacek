@@ -111,8 +111,20 @@ function late() {
 const R = Math.random;
 let vtip = '';
 /* vymění hlášku doma bez překreslení panelu */
-function rekni(klic) {
-  vtip = hlaska(klic, S.kind);
+let pribeh = null, // rozvyprávěný příběh: {klic, casti: co ještě zbývá}
+  sance = 0.35; // jak často místo hlášky začne příběh
+const SANCE = sance;
+function rekni(klic, navic = '') {
+  const p = PRIBEHY[klic];
+  if (pribeh && (pribeh.klic !== klic || !pribeh.casti.length)) pribeh = null;
+  else if (pribeh) vtip = sklonuj(pribeh.casti.shift(), S.kind);
+  if (!pribeh) {
+    if (p && Math.random() < sance) {
+      sance = SANCE;
+      pribeh = { klic, casti: [...nove('pribeh-' + klic + S.kind, p[S.kind])] };
+      vtip = sklonuj(pribeh.casti.shift(), S.kind);
+    } else vtip = hlaska(klic, S.kind, '', navic);
+  }
   if ($('vtip')) $('vtip').textContent = vtip;
   return vtip;
 }
@@ -121,7 +133,8 @@ function vtipAct() {
   const f = S.run && S.run.fight;
   if (!f) return;
   const K = S.kind;
-  if (f.q) f.q.h = hlaska(f.act === 'spec' ? 'uvod-spec-' + K : 'uvod-' + f.act, K, f.m.n);
+  if (f.q)
+    f.q.h = hlaska(f.act === 'spec' ? 'uvod-spec-' + K : 'uvod-' + f.act, K, f.m.n, S.hp < maxHp(S) * 0.35 ? 'malo-zdravi' : '');
   else if (f.fb) f.fb.h = hlaska('lektvar', K, f.m.n);
 }
 function vtipAns(a, m) {
@@ -140,6 +153,7 @@ function vtipAns(a, m) {
             : ['trefa', 'trefa-' + m.k],
       K,
       m.n,
+      f.fb.k !== 'no' && a !== 'obrana' && S.run.streak > 2 ? 'serie' : '',
     );
 }
 function doAct(a) {

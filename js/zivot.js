@@ -99,6 +99,7 @@ function vyhled(x, y, w, h) {
 /* ----- postavička v klidu ----- */
 const KLID = 480, // po kolika snímcích bez klepnutí si začne něco dělat, asi 8 sekund
   PROSI = 600, // jak dlouho stojí u toho, co potřebuje, než se zase něčím zabaví
+  CAST = 300, // jak dlouho je vidět jedna část příběhu
   STRED = 60,
   BOJ = { co: 'boj', x: STRED, n: 450 }, // po výhře nad bossem doma předvede souboj
   UDERY = [90, 145, 200],
@@ -182,11 +183,16 @@ function zijDoma() {
   }
   if (cin && (stoji || cin.co === 'motyl')) {
     const n = cin.n++;
-    if (!n && HLASKY[cin.co]) rekni(cin.co);
+    if (!n && HLASKY[cin.co]) {
+      pribeh = null;
+      const o = cin.co === 'okno' && obloha(casDne(S), zkusDatum || new Date());
+      rekni(cin.co, o ? (o.snezi ? 'okno-snih' : o.noc ? 'okno-noc' : '') : '');
+      if (pribeh) cin.konec = CAST * (pribeh.casti.length + 1);
+    } else if (n % CAST === 0 && pribeh && pribeh.casti.length) rekni(cin.co);
     if (cin.co === 'boj') bojuje(n, ven);
     else if (cin.co === 'zivnuti') ven.nalada = 'zivnuti';
     else if (cin.co === 'okno') ven.y = Math.round(Math.abs(Math.sin((n / 40) * Math.PI)) * 10);
-    else if (n === 10 && HRACKY[cin.co]) hracka = { co: cin.co, n: 0 };
+    else if (n % 90 === 10 && HRACKY[cin.co]) hracka = { co: cin.co, n: 0 };
     else if (cin.co === 'jinam') jdi(pokoj === 'loznice' ? PORADI[Math.random() < 0.5 ? 0 : 2] : 'loznice');
     if (n >= cin.konec) {
       cin = null;

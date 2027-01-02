@@ -182,6 +182,17 @@
         }
         ck('předvádění nic nemění', stav() === S1);
         nech();
+        sance = 1;
+        H.doAct('home');
+        vyrus();
+        dojdi('kuchyn');
+        napadlo(NAPADY.kuchyn[0]);
+        const casti = [];
+        for (let i = 0; i < 1100 && (cin || !casti.length); i++) {
+          bez(1);
+          if (vtip && casti.at(-1) !== vtip) casti.push(vtip);
+        }
+        ck('příběh má tři části ' + casti.length, casti.length === 3 && sance < 1);
         const videl = new Set();
         for (let i = 0; i < 1e6 && videl.size < 8; i++) {
           bez(1);
