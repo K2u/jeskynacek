@@ -779,6 +779,7 @@ const HLASKY = {
     '{1} olizuje misku dlouhým jazykem. Syčí to!',
   ],
   'kase-golem': [
+    '{1} je spokojený, malta chutná skvěle.',
     '{1} se pustil do kaše z jílu a mlaská.',
     '{1} si s chutí dal misku bláta.',
     '{1} si žulovou kaši ochutil kouskem cihly.',
